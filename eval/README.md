@@ -114,6 +114,22 @@ baze birane među dokumentima **različitih** izvora sa sličnim naslovima, da b
 pravih poklapanja. Merenje traži istu bazu sa embeddingom; posle promene ulaza embeddinga
 treba nov skup parova.
 
+## `summaries_review.csv` (kapija F4, sažeci)
+
+30 nasumičnih sažetaka događaja iz baze. Šablon pravi `summaries_review.py make`; vlasnik
+upisuje `unsupported_claim` (`da` ako sažetak ima tvrdnju, broj ili ime koje tekst izvora ne
+sadrži) i `serbian_quality` (1–5). Za F4 nema skraćenog postupka: vernost proverava vlasnik
+(SPEC 13). Tekst koji je model video je u `summaries_review_meta.json` (u `.gitignore`,
+NFR-L-001); šablon se pravi pre nego što se tekst obriše, 7 dana posle obrade.
+
+```bash
+cd pipeline && uv run --env-file ../.env python ../eval/summaries_review.py make
+cd pipeline && uv run --env-file ../.env python ../eval/summaries_review.py score
+```
+
+`score` ispisuje udeo vernih i prosečnu ocenu srpskog (cilj ≥ 90% i ≥ 4,0) i odbija fajl sa
+neocenjenim redom.
+
 ## Blind test LLM-a (kapija F3)
 
 Isti 30 dokumenata iz baze ide kroz 2–3 kandidata preko prompta `event_summary_v1`. Uzorak je

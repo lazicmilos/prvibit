@@ -21,4 +21,5 @@ def test_migrate_pravi_sve_tabele_iz_specifikacije(conn: Conn) -> None:
 def test_migrate_ponovno_pokretanje_ne_primenjuje_nista(conn: Conn) -> None:
     # fixture je već primenio migracije
     assert migrate(conn) == []
-    assert conn.execute("SELECT version FROM schema_migrations").fetchall() == [("001_init",)]
+    rows = conn.execute("SELECT version FROM schema_migrations ORDER BY version").fetchall()
+    assert rows == [("001_init",), ("002_events_summarized_at",)]

@@ -1,0 +1,45 @@
+from datetime import timedelta
+
+import pytest
+from summaries_review import HEADER, Result, review_rows, score
+from test_summarize import NOW, T0, _event_with_doc
+
+from aitracker.db import Conn
+
+
+def _row(event_id: str, claim: str, quality: str) -> dict[str, str]:
+    return {"event_id": event_id, "unsupported_claim": claim, "serbian_quality": quality}
+
+
+def test_score_racuna_udeo_vernih_i_prosek_srpskog() -> None:
+    rows = [_row(str(i), "ne", "4") for i in range(9)] + [_row("9", "da", "5")]
+    result = score(rows)
+    assert result == Result(n=10, faithful=9, serbian_mean=4.1)
+    assert result.passes
+    assert not score([_row("1", "ne", "3")]).passes  # srpski ispod 4,0
+    assert not score([_row("1", "da", "5")]).passes  # vernost ispod 90%
+
+
+@pytest.mark.parametrize("row", [_row("7", "", "4"), _row("7", "ne", ""), _row("7", "Da", "6")])
+def test_score_odbija_neocenjen_ili_neispravan_red(row: dict[str, str]) -> None:
+    with pytest.raises(ValueError, match="7"):
+        score([_row("1", "ne", "4"), row])
+
+
+@pytest.mark.db
+def test_review_rows_redom_kao_header_samo_aktuelni_sazeci_sa_tekstom(conn: Conn) -> None:
+    current = _event_with_doc(conn, 1, "<p>tekst</p>")
+    stale = _event_with_doc(conn, 2, "tekst", T0 + timedelta(hours=1))
+    purged = _event_with_doc(conn, 3, None, T0 + timedelta(hours=2))
+    conn.execute("UPDATE events SET title_sr = 'Naslov', summary_sr = 'Sažetak', category = 'ai', "
+                 "summarized_at = %s", (NOW,))
+    conn.execute("UPDATE events SET updated_at = %s WHERE id = %s",
+                 (NOW + timedelta(days=1), stale))  # izmenjen posle sažetka
+
+    rows, texts, total = review_rows(conn)
+    assert total == 1 and str(purged) not in texts
+    assert dict(zip(HEADER, rows[0], strict=True)) == {
+        "event_id": str(current), "source_urls": "https://e.com/1", "title_sr": "Naslov",
+        "summary_sr": "Sažetak", "category": "ai", "unsupported_claim": "",
+        "serbian_quality": "", "notes": ""}
+    assert texts == {str(current): "d1\n\ntekst"}

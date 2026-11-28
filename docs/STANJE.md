@@ -62,18 +62,16 @@ Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.6); ovd
 ### F4
 
 1. Spojiti #17 (nalazi pregleda su ispravljeni, odgovori su komentar u PR-u).
-2. **Sažeci događaja:** LLM (`event_summary_v1`, Luna) za nove i izmenjene događaje.
-   - Otvoreno pitanje: kako znati da je događaj „izmenjen“ posle sažetka. Tabela `events`
-     nema kolonu za vreme sažetka; nova kolona je izmena šeme (pravilo 0.4, ADR i
-     odobrenje). Bez nje se može praviti sažetak samo kad je `title_sr IS NULL`.
-   - Šablon `eval/summaries_review.csv` (30 sažetaka). **Vlasnik ocenjuje vernost i
-     srpski, ~30 min**, ručno; za F4 nema skraćenog postupka (SPEC 13).
+2. **Sažeci događaja:** `summarize.py` (ADR-002, `events.summarized_at`), uključen u `run.py`
+   posle grupisanja, sa vezama sa modelima (`link_event`, samo pomeni iz teksta).
+   - Šablon `eval/summaries_review.csv` (30 sažetaka iz lokalnog runa 28. 11). **Vlasnik
+     ocenjuje vernost i srpski**, ručno; tekst koji je model video je u
+     `summaries_review_meta.json` (u `.gitignore`, gubi se resetom kontejnera).
+   - Lokalni run: 47 sažetaka, 0,008 USD za ceo run, 5 × HTTP 429 (run `partial`). LLM je
+     naveo samo jedan pomen modela, pa veza nema (FR-015 radi, ali retko pogađa).
 3. **`rank.py`:** skor iz SPEC 10.3 i izbor feeda (≤ 10 dnevno, ≤ 4 po kategoriji).
    `min_score` nema vrednost u SPEC-u, pa je treba izabrati i zapisati.
-4. **`link.py`:** `mentioned_models` → `model_aliases`, samo tačno poklapanje →
-   `model_events`. `link_event` je napisan (#18), ali ga još ništa ne poziva: uključuje se
-   u `run.py` sa PR-om sažetaka, uz proveru da se pomen nalazi u tekstu događaja. Do tada
-   FR-015 ne radi u produkciji.
+4. **`link.py`:** spojen (#18), poziva ga korak sažetaka.
 5. Kapija F4: vernost ≥ 90%, srpski ≥ 4,0; klasterisanje ostaje otvoreno.
 
 ### F5

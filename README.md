@@ -125,6 +125,7 @@ pipeline/
     budget.py             mesečni budžet LLM-a (5 USD), trošak se upisuje u `runs`
     embed.py              embedding dokumenata (multilingual-e5-small, zakucana revizija)
     cluster.py            grupisanje dokumenata u događaje (kosinusna sličnost, config/ranking.yaml)
+    summarize.py          LLM sažeci novih i izmenjenih događaja (ADR-002), pa veze sa modelima
     link.py               veze događaj–model iz pomena u sažetku (samo tačan alias)
     llm/                  klijent (OpenRouter, keš, retry), šeme izlaza, promptovi (verzija u imenu)
     sources/              klijenti izvora (RSS, Hacker News, OpenRouter, Hugging Face) i pun tekst najava
