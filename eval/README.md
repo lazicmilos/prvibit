@@ -68,6 +68,31 @@ para (priča o korisniku, 154 znaka RSS teksta) nije dao nijednu vrednost.
 Ograničenje: 10 vrednosti iz 3 najave je malo. Kapija formalno prolazi, ali je dokaz slab;
 popis treba ponoviti kad se skupi više najava.
 
+## `cluster_pairs.csv` (kapija F4, klasterisanje)
+
+100 parova dokumenata objavljenih u razmaku do 72 h, po slojevima kosinusne sličnosti
+(gušće oko verovatnog praga; oko pola iznad podrazumevanih 0,85). Šablon pravi
+`make_cluster_pairs.py`, a kolonu `label` (`isti` / `razlicit`) popunjava vlasnik, u Claude
+aplikaciji kroz panel „Parovi vesti“. Sličnost nije u CSV-u, da ne sugeriše oznaku; ona je,
+sa odlomcima teksta za panel, u `cluster_pairs_meta.json` (u `.gitignore`).
+
+**Isti događaj** = ista konkretna vest (ista najava, isti incident), koju bi u feedu spojio
+u jednu stavku sa više izvora. Ista tema (dve različite Black Friday liste, dve različite
+saradnje OpenAI-ja) nije isti događaj.
+
+```bash
+cd pipeline && uv run --env-file ../.env python ../eval/cluster_eval.py
+```
+
+Ispisuje preciznost i odziv po pragu (sličnost dokument–dokument), predlaže prag (najveći
+odziv uz P ≥ 0,90) i za njega pušta stvarno grupisanje nad svim dokumentima u bazi, u
+transakciji koja se poništava. Kapija F4 se meri na stvarnom grupisanju, jer pipeline
+poredi dokument sa centroidom događaja, a ne sa drugim dokumentom.
+
+Ograničenja: parovi su iz lokalne baze (164 dokumenta, 30 dana najava i vesti), a visokih
+sličnosti je malo, pa parova `isti` ima verovatno desetak i odziv je meren grubo. Merenje
+traži istu bazu sa embeddingom; posle promene ulaza embeddinga treba nov skup parova.
+
 ## Blind test LLM-a (kapija F3)
 
 Isti 30 dokumenata iz baze ide kroz 2–3 kandidata preko prompta `event_summary_v1`. Uzorak je
