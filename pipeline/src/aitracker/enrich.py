@@ -14,6 +14,8 @@ from aitracker.llm.schemas import ModelFields
 from aitracker.tracker import FIELDS
 
 LLM_FIELDS = ("org", *FIELDS, "summary_sr")
+# v2: više cena u tekstu (uvodna i kasnija) daje null; v1 je uzimao kasniju (eval/README).
+PROMPT = "model_fields_v2"
 MAX_CALLS = 50  # plaćenih poziva po pokretanju; dodatna ograda uz mesečni budžet
 MIN_ALIAS_LEN = 4  # kraći aliasi („o1“, „r1“) daju lažna poklapanja u običnom tekstu
 PAGE_TITLE_MAX = 200  # prvi red punog teksta je <title> stranice; duži red je tekst, ne naslov
@@ -144,7 +146,7 @@ def enrich_models(conn: Conn, llm: LLMClient) -> list[dict[str, str]]:
             break
         try:
             fields, _ = llm.complete_json(
-                "model_fields_v1", {"name": name, "text": content}, ModelFields
+                PROMPT, {"name": name, "text": content}, ModelFields
             )
             apply_fields(conn, model_id, fields, url)
         except BudgetExceeded as exc:  # FR-019: ostatak meseca bez LLM koraka
