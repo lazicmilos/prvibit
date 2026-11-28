@@ -79,6 +79,38 @@ ocena srpskog, broj neuspelih poziva i trošak.
 | `serbian_quality` | vlasnik | ocena srpskog 1–5 |
 | `notes` | vlasnik | slobodan tekst |
 
+### Pred-provera vernosti (sudija)
+
+Opciono, pre ocenjivanja: model koji nije kandidat ni iz porodice autora koda (podrazumevano
+`google/gemini-4-carbon`) označi tvrdnje koje izvor ne podržava. Ne vidi ključ.
+
+```bash
+uv run --env-file ../.env python ../eval/judge_claims.py
+```
+
+Piše `blind_test_judge.csv` (u `.gitignore`): po red za svaku tvrdnju, sa doslovnim delom
+sažetka (`claim`), najbližim citatom iz izvora (`evidence`) i kratkim razlogom. Skripta
+mašinski odbacuje tvrdnju koja nije doslovan deo sažetka i briše citat koji nije doslovan
+deo izvora (`evidence_verified = ne`). Trošak za 30 dokumenata je oko 0,12 USD.
+
+**Ovo je predlog, ne oznaka** (SPEC 0.6): skripta ne dira kolone u `blind_test.csv`. Kolonu
+`unsupported_claim` i dalje popunjava vlasnik, za svaki red, i za redove koje sudija nije
+označio. Sudija je namerno strog (radije označi previše nego što propusti), pa oznaka znači
+„proveri ovo“, ne „netačno“. Ocenu srpskog sudija ne daje, da ne bi sidrio vlasnika.
+
+### Zbirni rezultat
+
+Kad su svi redovi ocenjeni:
+
+```bash
+uv run python ../eval/score_blind_test.py
+```
+
+Skripta odbija da računa dok bilo koji sažetak nije ocenjen. Ispisuje Markdown tabelu po
+modelu (udeo vernih uz brojilac i imenilac, prosečna ocena srpskog, neuspeli pozivi, trošak)
+za README, a ako postoji `blind_test_judge.csv`, i odziv i preciznost sudije prema vlasniku.
+Taj broj odlučuje da li sudija sme da pomaže i kod `summaries_review.csv` u F4.
+
 Napomene za tumačenje rezultata:
 
 - `anthropic/claude-haiku-5.5` i `openai/gpt-6-luna` ne podržavaju `temperature` (prema

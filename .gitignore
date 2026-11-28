@@ -14,3 +14,4 @@ out/
 # Blind test sadrži pun tekst članaka (NFR-L-001): ostaje lokalno, u repo ide samo zbirni rezultat.
 eval/blind_test.csv
 eval/blind_test_key.json
+eval/blind_test_judge.csv

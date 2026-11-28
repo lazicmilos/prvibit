@@ -16,7 +16,7 @@ Status:           Odobreno za implementaciju
 | 1.2 | 10.11.2026. | Miloš Lazić | Odeljak 17: datum dodavanja na OpenRouter prihvaćen kao približan datum izdanja |
 | 1.3 | 15.11.2026. | Miloš Lazić | 11.1: trošak iz `usage.cost` OpenRouter odgovora umesto `llm_prices.yaml`; timeout i pravila ponavljanja LLM poziva |
 | 1.4 | 15.11.2026. | Miloš Lazić | 9: pun tekst najave sa stranice za RSS stavke laboratorija; 10: pravila LLM dopune; 11.2: granice vrednosti u `ModelFields` |
-| 1.5 | 28.11.2026. | Miloš Lazić | 0.10: pregled Fable 5.2 zamenjen nezavisnim pregledom u posebnoj sesiji (model više nije dostupan) |
+| 1.5 | 28.11.2026. | Miloš Lazić | 0.10: pregled Fable 5.2 zamenjen nezavisnim pregledom u posebnoj sesiji (model više nije dostupan); 13: pred-provera vernosti blind testa modelom sudijom |
 
 ---
 
@@ -562,7 +562,7 @@ Sve u `eval/`. Agent piše `run_eval.py` i šablone; **vlasnik popunjava oznake.
 
 `run_eval.py` ispisuje Markdown tabelu rezultata koja se kopira u README. Za `cluster_pairs.csv` agent bira kandidate parove tako da otprilike polovina ima sličnost iznad praga, a polovina ispod, da skup ne bude trivijalan.
 
-Blind test LLM-a (F3): isti 30 izvora kroz 2–3 kandidata; izlazi se mešaju i anonimizuju (`A`, `B`, `C`) pre ocenjivanja; mapiranje se otkriva tek posle ocena.
+Blind test LLM-a (F3): isti 30 izvora kroz 2–3 kandidata; izlazi se mešaju i anonimizuju (`A`, `B`, `C`) pre ocenjivanja; mapiranje se otkriva tek posle ocena. Pre ocenjivanja model sudija, koji nije kandidat ni iz porodice autora koda, sme da označi tvrdnje koje izvor ne podržava, uz doslovan citat sažetka i izvora koje skripta mašinski proverava. Oznake sudije su predlog u posebnom fajlu: `unsupported_claim` i ocenu srpskog za svaki red upisuje vlasnik (pravilo 0.6), a skripta rezultata meri slaganje sudije sa vlasnikom.
 
 ---
 
