@@ -163,9 +163,19 @@ Vernost **ne prolazi**. Osam nevernih sažetaka po vrsti greške:
 | Nijansa prevoda | 53 | „a couple of days“ → „nekoliko dana“ |
 
 Prve četiri vrste su pravila koja prompt v1 ima samo uopšteno („ne navodi nijednu tvrdnju
-koju tekst ne sadrži“); peta je ulaz, ne model. Sudija i konačna oznaka vlasnika slažu se u
-30/30 (sudija je označio tačno 8 nevernih). Vlasnik je predlog video posle svoje oznake, ali
-prva oznaka pre predloga nije sačuvana, pa ovo nije nezavisno merenje sudije.
+koju tekst ne sadrži“); peta je ulaz, ne model.
+
+**Kako je nastala oznaka (važno za tumačenje):** vlasnik je u prvom prolazu označio svih 30
+kao verne; svih 8 `da` je predlog sudije koji je vlasnik proverio uz citat iz izvora i
+prihvatio. Zato:
+
+- 8 nevernih su potvrđene greške (preciznost sudije 8/8 prema vlasniku);
+- šta je sudija propustio nije poznato: „ne“ na ostalih 22 nije nezavisna provera, jer
+  čitanje „za smisao“ ove greške ne hvata;
+- **73% je gornja granica vernosti**, a „slaganje 30/30“ iz `score` ne meri sudiju.
+
+Sledeće merenje (v2) čuva prvu oznaku vlasnika pre predloga, a stranica za ocenjivanje vodi
+proveru tvrdnju po tvrdnju (rečenice sažetka, istaknute reči opreza u izvoru).
 
 ## Blind test LLM-a (kapija F3)
 

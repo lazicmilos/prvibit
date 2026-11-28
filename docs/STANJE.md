@@ -70,6 +70,7 @@ Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.7); ovd
    - Lokalni run: 47 sažetaka, 0,008 USD za ceo run, 5 × HTTP 429 (run `partial`). LLM je
      naveo samo jedan pomen modela, pa veza nema (FR-015 radi, ali retko pogađa).
    - **Ocene vlasnika (28. 11):** srpski 4,57 (prolazi), vernost **73% (22/30), ne prolazi**.
+     Svih 8 nevernih našao je sudija, vlasnik ih je potvrdio; 73% je gornja granica.
      Greške: izgubljena ograda, izmišljena uzročna veza, znanje van teksta, tumačenje u
      naslovu, dopunjen odsečen RSS tekst (`eval/README.md`). Sledeće: `event_summary_v2` sa
      tim pravilima, isti 30 tekstova, ponovna ocena (stranica za ocenjivanje i sudija postoje).
