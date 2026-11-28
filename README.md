@@ -37,6 +37,37 @@ Ako su postavljeni `LLM_MODEL` i `OPENROUTER_API_KEY`, pokretanje dopunjuje `NUL
 iz najava laboratorija (mesečni budžet 5 USD). Bez njih se korak preskače. U GitHub Actions ključ
 je secret `OPENROUTER_API_KEY`, a model promenljiva repozitorijuma `LLM_MODEL`.
 
+## Izbor LLM modela (blind test, F3)
+
+Izabran je `openai/gpt-6-luna`. Test je urađen 28. 11. 2026: 30 dokumenata (15 najava
+laboratorija, 15 vesti), tri kandidata, prompt `event_summary_v1`, mapiranje oznaka
+nasumično za svaki dokument. Postupak je skraćen odlukom vlasnika (SPEC 13): vernost je
+ocenio model sudija bez provere čoveka, a srpski vlasnik, na prvih 10 dokumenata.
+
+| Model | Verni sažeci (sudija `google/gemini-4-carbon`) | Srpski, prosek 1–5 (vlasnik) | Neuspeli pozivi | Trošak 30 poziva (USD) |
+| --- | --- | --- | --- | --- |
+| `anthropic/claude-haiku-5.5` | 60% (18/30) | 4.20 (n=10) | 0 | 0.0088 |
+| `openai/gpt-6-luna` | 60% (18/30) | 4.00 (n=10) | 0 | 0.0049 |
+| `deepseek/deepseek-v4.1-flash` | 57% (17/30) | 3.80 (n=10) | 0 | 0.0067 |
+
+**Obrazloženje.** Test ne razdvaja modele: vernost se razlikuje za jedan sažetak, a srpski
+za manje od 0,5 poena na 10 ocena, što je u granicama šuma. Kad razlike nisu merljive,
+pravilo postavljeno pre otvaranja ključa bira niži trošak, pa manje oznaka sudije. Po oba
+je prvi `gpt-6-luna` (44% jeftiniji od Haiku-a; 13 oznaka sudije prema 17 i 17). Ocena
+srpskog nije korišćena za izbor: tu je Haiku prvi, a kod pisao Claude, pa tesan izbor u
+korist modela iste porodice ne bi bio uverljiv.
+
+**Ograničenja.**
+
+- Apsolutni udeo vernih nije merenje. Sudija je strog i označava i bezopasne stvari (npr.
+  „tekst ne navodi da je SpaceX kompanija“), pa 60% ne znači da 40% sažetaka izmišlja.
+  Da li bilo koji model ispunjava cilj od 90%, utvrđuje kapija F4 uz proveru vlasnika.
+- Kod `gpt-6-luna` OpenRouter ne podržava `temperature`; ponovljivost se oslanja na keš.
+- Izbor je reverzibilan: promenljiva `LLM_MODEL` (lokalno `.env`, u produkciji promenljiva
+  repozitorijuma).
+
+Postupak i skripte: [eval/README.md](eval/README.md).
+
 ## Pregled sličnih imena modela
 
 Model čije ime liči na postojeći model iste organizacije ne ulazi u tracker sam, nego u
