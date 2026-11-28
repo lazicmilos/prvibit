@@ -78,7 +78,9 @@ za CPU, ~1,3 GB okruženja. Ako se model ne učita, tok vesti se preskače, pokr
 `partial`, a tracker radi normalno. Testovi koriste lažni embedder i ne pristupaju mreži.
 
 Kod e5 i nepovezani tekstovi imaju kosinusnu sličnost oko 0,80 (izmereno: 0,96 za istu vest,
-0,80 za nepovezane), pa prag klasterisanja mora da se podesi na označenim parovima (F4).
+0,80 za nepovezane). Merenje na 100 označenih parova nije našlo prag koji razdvaja isti
+događaj od iste teme, pa grupisanje radi sa pragom 0,95, što je praktično isključeno: skoro
+svaka vest je svoj događaj. Stavka je otvorena do F6 (SPEC 14, `eval/README.md`).
 
 ## Pregled sličnih imena modela
 

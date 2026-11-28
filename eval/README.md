@@ -89,9 +89,23 @@ odziv uz P ≥ 0,90) i za njega pušta stvarno grupisanje nad svim dokumentima u
 transakciji koja se poništava. Kapija F4 se meri na stvarnom grupisanju, jer pipeline
 poredi dokument sa centroidom događaja, a ne sa drugim dokumentom.
 
-Ograničenja: parovi su iz lokalne baze (164 dokumenta, 30 dana najava i vesti), a visokih
-sličnosti je malo, pa parova `isti` ima verovatno desetak i odziv je meren grubo. Merenje
-traži istu bazu sa embeddingom; posle promene ulaza embeddinga treba nov skup parova.
+**Rezultat 28. 11. 2026** (oznake vlasnika, 100 parova iz 164 lokalna dokumenta):
+
+- Samo 4 para su `isti`, a tri od njih su Black Friday liste istog sajta. Među izvorima u
+  30 dana gotovo nema vesti koju pokriva više sajtova, pa **odziv nije merljiv**: jedan par
+  je 25 poena.
+- Po parovima, preciznost ≥ 0,90 daje tek prag 0,95, uz odziv 2/4. Na 0,94 je P = 3/5.
+- Nijedan ulaz embeddinga ne razdvaja isti događaj od iste teme (probano: naslov,
+  naslov + 300 znakova, naslov + 2000). U svakoj varijanti neki različiti parovi su
+  sličniji od istih, npr. dve različite DeepMind najave 0,947.
+- Oznake nisu sasvim dosledne definiciji: tri para Black Friday lista su `isti`, dva
+  `razlicit`. Uz 4 pozitivna para to menja rezultat.
+
+Odluka vlasnika (SPEC 14): prag 0,95, što je praktično isključeno grupisanje; stavka
+klasterisanja u kapiji F4 ostaje otvorena i zatvara se u F6, na parovima iz produkcijske
+baze birane među dokumentima **različitih** izvora sa sličnim naslovima, da bude dovoljno
+pravih poklapanja. Merenje traži istu bazu sa embeddingom; posle promene ulaza embeddinga
+treba nov skup parova.
 
 ## Blind test LLM-a (kapija F3)
 

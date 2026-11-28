@@ -49,8 +49,9 @@ def test_centroid_je_normalizovan_prosek() -> None:
     assert parse(literal(c))[:2] == pytest.approx(c[:2], rel=1e-6)
 
 
-def test_ranking_yaml_je_ispravan_i_grupisanje_iskljuceno_do_podesavanja() -> None:
-    assert load_ranking().cluster == PARAMS.model_copy(update={"enabled": False})
+def test_ranking_yaml_je_ispravan() -> None:
+    # SPEC 14: 0,95 do merenja u F6; promena praga je odluka vlasnika, ne usputna izmena.
+    assert load_ranking().cluster == PARAMS.model_copy(update={"similarity": 0.95})
 
 
 @pytest.mark.db
