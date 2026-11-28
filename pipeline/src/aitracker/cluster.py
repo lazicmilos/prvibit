@@ -1,7 +1,7 @@
 """Klasterisanje dokumenata u događaje po kosinusnoj sličnosti embeddinga (SPEC 10.2)."""
 
 import math
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from aitracker.config import ClusterConfig
 from aitracker.db import Conn
@@ -25,22 +25,20 @@ def centroid(vectors: list[Vector]) -> Vector:
     return [x / norm for x in mean] if norm else mean
 
 
-def _assign(conn: Conn, doc_id: int, embedding: str, params: ClusterConfig) -> int:
+def _assign(conn: Conn, doc_id: int, embedding: str, params: ClusterConfig,
+            now: datetime) -> int:
     """Dodeljuje dokument događaju ili otvara nov; vraća id događaja."""
-    window = timedelta(hours=params.window_hours)
-    # Vreme dokumenta, ne vreme pokretanja: i dokumenti stariji od prozora (prvi ingest,
-    # pauza pipeline-a) se grupišu međusobno, umesto da svaki otvori svoj događaj.
+    # SPEC 10.2: kandidati su događaji sa `first_seen` u poslednjih `window_hours` pre
+    # pokretanja. Dokumenti stariji od prozora (prvi ingest, pauza) otvaraju svoje događaje;
+    # oni su ionako prestari za feed.
     best = conn.execute(
         """
-        SELECT e.id, 1 - (e.centroid <=> %(v)s::vector)
-        FROM events e, documents d
-        WHERE d.id = %(doc)s
-          AND e.first_seen BETWEEN coalesce(d.published_at, d.fetched_at) - %(w)s
-                               AND coalesce(d.published_at, d.fetched_at) + %(w)s
-        ORDER BY e.centroid <=> %(v)s::vector, e.id
+        SELECT id, 1 - (centroid <=> %(v)s::vector) FROM events
+        WHERE first_seen >= %(since)s
+        ORDER BY centroid <=> %(v)s::vector, id
         LIMIT 1
         """,
-        {"v": embedding, "doc": doc_id, "w": window},
+        {"v": embedding, "since": now - timedelta(hours=params.window_hours)},
     ).fetchone()
     if best is not None and best[1] >= params.similarity:
         event_id: int = best[0]
@@ -51,21 +49,16 @@ def _assign(conn: Conn, doc_id: int, embedding: str, params: ClusterConfig) -> i
             "JOIN documents d ON d.id = ed.document_id WHERE ed.event_id = %s",
             (event_id,),
         ).fetchall()
-        conn.execute(
-            """
-            UPDATE events SET centroid = %s::vector, updated_at = now(),
-                first_seen = least(first_seen, (SELECT coalesce(published_at, fetched_at)
-                                                FROM documents WHERE id = %s))
-            WHERE id = %s
-            """,
-            (literal(centroid([parse(m[0]) for m in members])), doc_id, event_id),
-        )
+        # `first_seen` se ne pomera unazad: dokument sa starim datumom objave koji se priključi
+        # kasnije bi inače naglo ostario događaj i oborio mu skor (exp(-age/tau), SPEC 10.3).
+        conn.execute("UPDATE events SET centroid = %s::vector, updated_at = %s WHERE id = %s",
+                     (literal(centroid([parse(m[0]) for m in members])), now, event_id))
         return event_id
     row = conn.execute(
-        "INSERT INTO events (centroid, first_seen) "
-        "SELECT %s::vector, coalesce(published_at, fetched_at) FROM documents WHERE id = %s "
+        "INSERT INTO events (centroid, first_seen, updated_at) "
+        "SELECT %s::vector, coalesce(published_at, fetched_at), %s FROM documents WHERE id = %s "
         "RETURNING id",
-        (embedding, doc_id),
+        (embedding, now, doc_id),
     ).fetchone()
     assert row is not None
     conn.execute("INSERT INTO event_documents (event_id, document_id) VALUES (%s, %s)",
@@ -73,11 +66,12 @@ def _assign(conn: Conn, doc_id: int, embedding: str, params: ClusterConfig) -> i
     return int(row[0])
 
 
-def cluster_documents(conn: Conn, params: ClusterConfig) -> set[int]:
+def cluster_documents(conn: Conn, params: ClusterConfig, now: datetime) -> set[int]:
     """Grupiše dokumente sa embeddingom koji nisu ni u jednom događaju; vraća izmenjene događaje.
 
     Redom po vremenu dokumenta, svaki u svojoj transakciji: događaj koji otvori jedan dokument
-    je kandidat za sledeće. Dokument dobija `processed_at`.
+    je kandidat za sledeće. Dokument dobija `processed_at = now` (vreme pokretanja, kao rok za
+    brisanje teksta u run.purge_content).
     """
     docs = conn.execute(
         """
@@ -90,6 +84,6 @@ def cluster_documents(conn: Conn, params: ClusterConfig) -> set[int]:
     touched = set()
     for doc_id, embedding in docs:
         with conn.transaction():
-            touched.add(_assign(conn, doc_id, embedding, params))
-            conn.execute("UPDATE documents SET processed_at = now() WHERE id = %s", (doc_id,))
+            touched.add(_assign(conn, doc_id, embedding, params, now))
+            conn.execute("UPDATE documents SET processed_at = %s WHERE id = %s", (now, doc_id))
     return touched

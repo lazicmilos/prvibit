@@ -7,6 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 
+import psycopg
 from psycopg.types.json import Jsonb
 
 from aitracker.budget import Budget
@@ -166,7 +167,8 @@ def empty_streak(conn: Conn, run_id: int, source: str, now: datetime) -> bool:
 def purge_content(conn: Conn, now: datetime) -> int:
     """Briše interni tekst dokumenata starijih od 7 dana od obrade (NFR-L-001, SPEC 10 korak 6).
 
-    Dok obrada vesti (F4) ne upisuje `processed_at`, rok se računa od preuzimanja.
+    Rok se računa od grupisanja (`processed_at`), a za dokument koji nije grupisan (nema
+    vektor, grupisanje isključeno) od preuzimanja, da tekst nikad ne ostane neograničeno.
     """
     cursor = conn.execute(
         "UPDATE documents SET content = NULL WHERE content IS NOT NULL "
@@ -188,6 +190,16 @@ def embed_step(conn: Conn, load: Callable[[], Embedder]) -> list[dict[str, str]]
     return []
 
 
+def cluster_step(conn: Conn, ctx: Ctx) -> list[dict[str, str]]:
+    """Grupisanje u događaje; greška baze ne obara run i ne preskače brisanje (NFR-R-002)."""
+    try:
+        events = cluster_documents(conn, ctx.ranking.cluster, ctx.now)
+    except psycopg.Error as exc:
+        return [{"source": "cluster", "kind": "error", "message": type(exc).__name__}]
+    log.info("klasterisanje", extra={"data": {"events": len(events)}})
+    return []
+
+
 def run(conn: Conn, ctx: Ctx) -> str:
     """Izvršava pipeline, upisuje red u `runs` (NFR-O-001) i vraća status."""
     migrate(conn)
@@ -202,9 +214,9 @@ def run(conn: Conn, ctx: Ctx) -> str:
             result.errors += enrich_models(conn, ctx.llm(conn, Budget(conn, run_id, ctx.now)))
         if ctx.embedder is not None:
             result.errors += embed_step(conn, ctx.embedder)
-        # I kad embedding padne: dokumenti sa vektorom iz ranijih dana se grupišu.
-        events = cluster_documents(conn, ctx.ranking.cluster)
-        log.info("klasterisanje", extra={"data": {"events": len(events)}})
+            # I kad embedding padne: dokumenti sa vektorom iz ranijih dana se grupišu.
+            if ctx.ranking.cluster.enabled:
+                result.errors += cluster_step(conn, ctx)
         purge_content(conn, ctx.now)  # posle dopune i embeddinga, kojima treba tekst (korak 6)
     except Exception as exc:
         fatal = [{"kind": "fatal", "message": type(exc).__name__}]
