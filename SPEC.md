@@ -3,8 +3,8 @@
 ```
 Naziv dokumenta:  Specifikacija za implementaciju — AI Tracker (radni naziv)
 Oznaka:           SPEC-AIT-001
-Verzija:          1.4
-Datum:            10.11.2026.
+Verzija:          1.5
+Datum:            28.11.2026.
 Autor:            Miloš Lazić
 Status:           Odobreno za implementaciju
 ```
@@ -16,6 +16,7 @@ Status:           Odobreno za implementaciju
 | 1.2 | 10.11.2026. | Miloš Lazić | Odeljak 17: datum dodavanja na OpenRouter prihvaćen kao približan datum izdanja |
 | 1.3 | 15.11.2026. | Miloš Lazić | 11.1: trošak iz `usage.cost` OpenRouter odgovora umesto `llm_prices.yaml`; timeout i pravila ponavljanja LLM poziva |
 | 1.4 | 15.11.2026. | Miloš Lazić | 9: pun tekst najave sa stranice za RSS stavke laboratorija; 10: pravila LLM dopune; 11.2: granice vrednosti u `ModelFields` |
+| 1.5 | 28.11.2026. | Miloš Lazić | 0.10: pregled Fable 5.2 zamenjen nezavisnim pregledom u posebnoj sesiji (model više nije dostupan) |
 
 ---
 
@@ -34,7 +35,7 @@ Ovaj dokument je jedini izvor istine za projekat. Pročitaj ga ceo pre prvog com
 7. Tajne idu isključivo u env promenljive i GitHub Secrets. `.env` je u `.gitignore`. Nikad ne loguj ključeve.
 8. Kad naiđeš na odluku koju ovaj dokument ne pokriva: ako je reverzibilna i lokalna, odluči i zapiši je u opis PR-a; ako utiče na šemu, troškove, izvore ili javni interfejs, **pitaj**.
 9. Testovi nikad ne pristupaju mreži. Svi testovi rade nad fixture fajlovima.
-10. **Podela uloga modela.** Kod piše Opus 5.5 (`/model opus 5.5`). Fable 5.2 (`/model fable 5.2`) pregleda velike i bitne delove pre spajanja u `main`. Model menja vlasnik; agent ne može sam da ga promeni. Pregled je obavezan za:
+10. **Nezavisan pregled.** Kod piše Opus 5.5. Velike i bitne delove pre spajanja u `main` pregleda posebna sesija sa svežim kontekstom (`/code-review`), koja vidi samo diff i ovaj dokument, ne i obrazloženja autora. Autor ne pregleda sopstveni PR. Pregled je obavezan za:
     - svaki PR na kapiji faze (odeljak 14);
     - šemu baze i migracije (odeljak 8);
     - identitet modela (10.1) i upis u `review_queue`;
@@ -42,7 +43,7 @@ Ovaj dokument je jedini izvor istine za projekat. Pročitaj ga ceo pre prvog com
     - format JSON izvoza (12.1);
     - svaki PR veći od ~400 linija.
 
-    Nalaz pregleda se upisuje u PR kao komentar; autor odgovara na svaki nalaz izmenom ili obrazloženjem.
+    Nalaz pregleda se upisuje u PR kao komentar; autor odgovara na svaki nalaz izmenom ili obrazloženjem. Pregledač je isti model kao autor, pa deli njegove slepe tačke: odluku o spajanju donosi vlasnik.
 
 ---
 
