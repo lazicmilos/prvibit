@@ -3,8 +3,8 @@
 ```
 Naziv dokumenta:  Specifikacija za implementaciju — AI Tracker (radni naziv)
 Oznaka:           SPEC-AIT-001
-Verzija:          1.4
-Datum:            10.11.2026.
+Verzija:          1.5
+Datum:            28.11.2026.
 Autor:            Miloš Lazić
 Status:           Odobreno za implementaciju
 ```
@@ -16,6 +16,7 @@ Status:           Odobreno za implementaciju
 | 1.2 | 10.11.2026. | Miloš Lazić | Odeljak 17: datum dodavanja na OpenRouter prihvaćen kao približan datum izdanja |
 | 1.3 | 15.11.2026. | Miloš Lazić | 11.1: trošak iz `usage.cost` OpenRouter odgovora umesto `llm_prices.yaml`; timeout i pravila ponavljanja LLM poziva |
 | 1.4 | 15.11.2026. | Miloš Lazić | 9: pun tekst najave sa stranice za RSS stavke laboratorija; 10: pravila LLM dopune; 11.2: granice vrednosti u `ModelFields` |
+| 1.5 | 28.11.2026. | Miloš Lazić | 0.10: pregled Fable 5.2 zamenjen nezavisnim pregledom u posebnoj sesiji (model više nije dostupan); 13: pred-provera vernosti blind testa modelom sudijom i skraćen postupak ocenjivanja; 14: kapija F3 meri ekstrakciju popisom svih vrednosti dopune (`models_extraction.csv`) |
 
 ---
 
@@ -34,7 +35,7 @@ Ovaj dokument je jedini izvor istine za projekat. Pročitaj ga ceo pre prvog com
 7. Tajne idu isključivo u env promenljive i GitHub Secrets. `.env` je u `.gitignore`. Nikad ne loguj ključeve.
 8. Kad naiđeš na odluku koju ovaj dokument ne pokriva: ako je reverzibilna i lokalna, odluči i zapiši je u opis PR-a; ako utiče na šemu, troškove, izvore ili javni interfejs, **pitaj**.
 9. Testovi nikad ne pristupaju mreži. Svi testovi rade nad fixture fajlovima.
-10. **Podela uloga modela.** Kod piše Opus 5.5 (`/model opus 5.5`). Fable 5.2 (`/model fable 5.2`) pregleda velike i bitne delove pre spajanja u `main`. Model menja vlasnik; agent ne može sam da ga promeni. Pregled je obavezan za:
+10. **Nezavisan pregled.** Kod piše Opus 5.5. Velike i bitne delove pre spajanja u `main` pregleda posebna sesija sa svežim kontekstom (`/code-review`), koja vidi samo diff i ovaj dokument, ne i obrazloženja autora. Autor ne pregleda sopstveni PR. Pregled je obavezan za:
     - svaki PR na kapiji faze (odeljak 14);
     - šemu baze i migracije (odeljak 8);
     - identitet modela (10.1) i upis u `review_queue`;
@@ -42,7 +43,7 @@ Ovaj dokument je jedini izvor istine za projekat. Pročitaj ga ceo pre prvog com
     - format JSON izvoza (12.1);
     - svaki PR veći od ~400 linija.
 
-    Nalaz pregleda se upisuje u PR kao komentar; autor odgovara na svaki nalaz izmenom ili obrazloženjem.
+    Nalaz pregleda se upisuje u PR kao komentar; autor odgovara na svaki nalaz izmenom ili obrazloženjem. Pregledač je isti model kao autor, pa deli njegove slepe tačke: odluku o spajanju donosi vlasnik.
 
 ---
 
@@ -561,7 +562,9 @@ Sve u `eval/`. Agent piše `run_eval.py` i šablone; **vlasnik popunjava oznake.
 
 `run_eval.py` ispisuje Markdown tabelu rezultata koja se kopira u README. Za `cluster_pairs.csv` agent bira kandidate parove tako da otprilike polovina ima sličnost iznad praga, a polovina ispod, da skup ne bude trivijalan.
 
-Blind test LLM-a (F3): isti 30 izvora kroz 2–3 kandidata; izlazi se mešaju i anonimizuju (`A`, `B`, `C`) pre ocenjivanja; mapiranje se otkriva tek posle ocena.
+Blind test LLM-a (F3): isti 30 izvora kroz 2–3 kandidata; izlazi se mešaju i anonimizuju (`A`, `B`, `C`) pre ocenjivanja; mapiranje se otkriva tek posle ocena. Pre ocenjivanja model sudija, koji nije kandidat ni iz porodice autora koda, sme da označi tvrdnje koje izvor ne podržava, uz doslovan citat sažetka i izvora koje skripta mašinski proverava. Oznake sudije su predlog u posebnom fajlu: `unsupported_claim` i ocenu srpskog za svaki red upisuje vlasnik (pravilo 0.6), a skripta rezultata meri slaganje sudije sa vlasnikom.
+
+**Skraćen postupak za blind test (odluka vlasnika, 28. 11. 2026, izuzetak od pravila 0.6):** vernost daju oznake sudije za sve redove, bez provere čoveka; vlasnik ocenjuje samo srpski, za prvih 10 dokumenata u nasumičnom redosledu fajla. Rezultat se objavljuje sa naznakom ko je šta ocenio i da je vernost procena modela. Izbor modela je reverzibilan (`LLM_MODEL`), pa je slabije merenje prihvatljivo za njega; ne važi za kapiju F4, gde vernost sažetaka i dalje proverava vlasnik.
 
 ---
 
@@ -599,7 +602,9 @@ Kapija = merljiv kriterijum. Na kapiji agent staje i podnosi izveštaj (pravilo 
 - [ ] Skripta za blind test 2–3 kandidata
 - [ ] LLM dopuna `NULL` polja i `summary_sr` za modele
 
-**Kapija F3:** blind test ocenjen, izabran model upisan u `.env.example` i README sa obrazloženjem; ekstrakcija ≥ 95% tačnih ne-null polja i 0 izmišljenih na `models_gold.csv`.
+**Kapija F3:** blind test ocenjen, izabran model upisan u `.env.example` i README sa obrazloženjem; ekstrakcija ≥ 95% tačnih ne-null polja i 0 izmišljenih na `models_extraction.csv`.
+
+Izmena 28. 11. 2026 (odluka vlasnika): ekstrakcija se ne meri na 50 nasumičnih modela iz `models_gold.csv`, jer njihova polja većinom daju strukturirani izvori, a dopuna nalazi tek nekoliko parova (model, najava) mesečno. Meri se popis: svaka ne-null vrednost koju LLM izvuče iz svih parova dopune (`eval/extraction_check.py`). Skripta predlaže doslovan citat iz najave; presudu za svaku vrednost upisuje proverilac, uz citat, u koloni `checked_by`. Proverilac sme biti asistent, jer je presuda proverljiva iz citata, a model koji izvlači polja nije iz porodice asistenta. `models_gold.csv` ostaje skup kapije F2 (duplikati).
 
 ### F4 — Vesti
 

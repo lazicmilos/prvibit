@@ -72,6 +72,25 @@ def test_success_is_cached_and_charged(conn: Conn, tmp_path: Path) -> None:
     assert budget.spent() == COST
 
 
+def test_reasoning_effort_ide_u_zahtev_i_u_kljuc_kesa(conn: Conn, tmp_path: Path) -> None:
+    ok = httpx.Response(200, content=fixture_bytes("openrouter_chat.json"))
+    client, requests, budget = _client(conn, tmp_path, [ok, ok])
+    client.complete_json("fields_v1", {"text": "Primer Lab"}, Fields)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return ok
+
+    judge = LLMClient(conn, budget, client.model, "dummy", sleep=lambda _: None, prompts=tmp_path,
+                      transport=httpx.MockTransport(handler), reasoning_effort="low")
+
+    _, usage = judge.complete_json("fields_v1", {"text": "Primer Lab"}, Fields)
+
+    # Isti model i prompt sa drugim rezonovanjem nije pogodak u kešu bez rezonovanja.
+    assert not usage.cached and len(requests) == 2
+    assert json.loads(requests[1].content)["reasoning"] == {"effort": "low"}
+
+
 def test_invalid_output_gets_one_retry_with_error(conn: Conn, tmp_path: Path) -> None:
     responses = [_reply('{"org": 1}'), _reply('{"org": "X", "context_window": null}')]
     client, requests, budget = _client(conn, tmp_path, responses)

@@ -4,7 +4,7 @@ Skupove u ovom folderu **označava vlasnik ručno** (SPEC 0.6 i odeljak 13). Skr
 šablone sa kandidatima i računaju metrike; oznake koje bi generisao model čine evaluaciju
 besmislenom.
 
-## `models_gold.csv` (kapija F2 i F3)
+## `models_gold.csv` (kapija F2)
 
 50 nasumičnih modela iz trackera. Šablon pravi `make_models_gold.py`.
 
@@ -31,6 +31,42 @@ Za svaki model iz uzorka skripta prikaže do 5 najsličnijih modela iz cele baze
 organizacija. Upiši broj kandidata ako je isti model, Enter ako nije, `p` da preskočiš, `q` da
 sačuvaš i izađeš (nastavak sa `--start N`). Skripta upisuje samo kolonu `duplicate_of` i samo
 ono što izabereš. Kandidati su pomoć, nisu odluka: ako sumnjaš, otvori oba linka.
+
+## `models_extraction.csv` (kapija F3, ekstrakcija)
+
+Popis, ne uzorak: svaka ne-null vrednost koju LLM (`model_fields_v2`) izvuče iz svih parova
+(model, najava) koje dopuna nađe. Najava je zvanični izvor, pa je vrednost tačna kad je
+najava navodi za taj model i za sadašnji trenutak.
+
+```bash
+cd pipeline && uv run --env-file ../.env python ../eval/extraction_check.py extract
+uv run python ../eval/extraction_check.py score
+```
+
+`extract` predlaže doslovan citat (`quote`) za svaku vrednost, ali ne daje presudu: broj u
+tekstu ne znači da važi za taj model i trenutak. Proverilac upisuje `verdict` (`podržano`,
+`netačno`, `izmišljeno`), `checked_by` i napomenu. Tekst najava se briše posle 7 dana
+(NFR-L-001), pa `extract` mora da radi nad svežim podacima. `models_extraction.csv` sadrži
+citate iz najava, pa je u `.gitignore`; u repo ide samo zbirna tabela ispod.
+
+Popis uzima sve parove po pravilu naslova (`enrich.match_pairs`), i one čiji je model već
+popunjen ili koji su u `review_queue`, jer meri i vrednosti koje su već upisane. Par bez
+izlaza (greška, budžet) ima red `*` i obara kapiju; par bez ijedne vrednosti ima red `-`.
+
+**Rezultat 28. 11. 2026** (najave iz poslednjih 30 dana, lokalni ingest, proverio Claude):
+
+| Prompt | Parova | Vrednosti | Tačno | Netačno | Izmišljeno |
+| --- | --- | --- | --- | --- | --- |
+| `model_fields_v1` | 4 | 11 | 9 | 2 | 0 |
+| `model_fields_v2` | 4 | 10 | 10 | 0 | 0 |
+
+Obe greške v1 su ista greška: najava za Gemini 4 Carbon navodi uvodnu cenu ($2/$10) i cenu
+posle 30. 11. ($4/$20), a model je uzeo kasniju. Mašinski citat je to propustio (broj jeste u
+tekstu), pa skripta više ne daje presudu sama. v2 za više cena vraća `null`. Jedan od četiri
+para (priča o korisniku, 154 znaka RSS teksta) nije dao nijednu vrednost.
+
+Ograničenje: 10 vrednosti iz 3 najave je malo. Kapija formalno prolazi, ali je dokaz slab;
+popis treba ponoviti kad se skupi više najava.
 
 ## Blind test LLM-a (kapija F3)
 
@@ -78,6 +114,56 @@ ocena srpskog, broj neuspelih poziva i trošak.
 | `unsupported_claim` | vlasnik | `da` ako sažetak ili naslov tvrdi nešto čega nema u `source_text`; inače `ne` |
 | `serbian_quality` | vlasnik | ocena srpskog 1–5 |
 | `notes` | vlasnik | slobodan tekst |
+
+### Pred-provera vernosti (sudija)
+
+Opciono, pre ocenjivanja: model koji nije kandidat ni iz porodice autora koda (podrazumevano
+`google/gemini-4-carbon`) označi tvrdnje koje izvor ne podržava. Ne vidi ključ.
+
+```bash
+uv run --env-file ../.env python ../eval/judge_claims.py
+```
+
+Piše `blind_test_judge.csv` (u `.gitignore`): po red za svaku tvrdnju, sa doslovnim delom
+sažetka (`claim`), najbližim citatom iz izvora (`evidence`) i kratkim razlogom. Skripta
+mašinski odbacuje tvrdnju koja nije doslovan deo sažetka i briše citat koji nije doslovan
+deo izvora (`evidence_verified = ne`). Tvrdnja koju sudija nije prepisao doslovno ostaje,
+sa `claim_verified = ne`, i sažetak se i dalje računa kao označen. Uz CSV ide
+`blind_test_judge_meta.json` sa sudijom i spiskom ocenjenih dokumenata: rezultat odbija da
+računa ako neki dokument sa izlazom nije ocenjen, jer bi se računao kao veran. Trošak za 30
+dokumenata je oko 0,12 USD.
+
+**Ovo je predlog, ne oznaka** (SPEC 0.6): skripta ne dira kolone u `blind_test.csv`. Kolonu
+`unsupported_claim` i dalje popunjava vlasnik, za svaki red, i za redove koje sudija nije
+označio. Sudija je namerno strog (radije označi previše nego što propusti), pa oznaka znači
+„proveri ovo“, ne „netačno“. Ocenu srpskog sudija ne daje, da ne bi sidrio vlasnika.
+
+### Skraćen postupak (odluka vlasnika, SPEC 13)
+
+Vernost daje sudija za svih 90 redova; vlasnik ocenjuje samo `serbian_quality`, za prvih
+10 dokumenata u fajlu (redosled je nasumičan). U Claude aplikaciji to ide kroz panel
+„Blind test: srpski“, koji upisuje ocene pravo u `blind_test.csv`. Rezultat:
+
+```bash
+uv run python ../eval/score_blind_test.py --vernost sudija --srpski 10
+```
+
+Tabela tada u zaglavlju kaže da vernost daje sudija i, uz prosek srpskog, broj ocenjenih
+redova (`n`). Sudija je strog, pa apsolutni udeo vernih potcenjuje vernost; za poređenje
+modela je pouzdaniji nego kao broj.
+
+### Zbirni rezultat
+
+Kad su svi redovi ocenjeni:
+
+```bash
+uv run python ../eval/score_blind_test.py
+```
+
+Skripta odbija da računa dok bilo koji sažetak nije ocenjen. Ispisuje Markdown tabelu po
+modelu (udeo vernih uz brojilac i imenilac, prosečna ocena srpskog, neuspeli pozivi, trošak)
+za README, a ako postoji `blind_test_judge.csv`, i odziv i preciznost sudije prema vlasniku.
+Taj broj odlučuje da li sudija sme da pomaže i kod `summaries_review.csv` u F4.
 
 Napomene za tumačenje rezultata:
 

@@ -14,6 +14,8 @@ from aitracker.llm.schemas import ModelFields
 from aitracker.tracker import FIELDS
 
 LLM_FIELDS = ("org", *FIELDS, "summary_sr")
+# v2: više cena u tekstu (uvodna i kasnija) daje null; v1 je uzimao kasniju (eval/README).
+PROMPT = "model_fields_v2"
 MAX_CALLS = 50  # plaćenih poziva po pokretanju; dodatna ograda uz mesečni budžet
 MIN_ALIAS_LEN = 4  # kraći aliasi („o1“, „r1“) daju lažna poklapanja u običnom tekstu
 PAGE_TITLE_MAX = 200  # prvi red punog teksta je <title> stranice; duži red je tekst, ne naslov
@@ -24,8 +26,14 @@ _SEP = r"[ \t\u00a0_\u2010\u2011-]+"
 # ponytail: ručna lista; dopuniti kad se pojavi sufiks koji pravi lažno poklapanje.
 _SUFFIXES = (
     "instruct|chat|base|mini|nano|micro|small|medium|large|pro|max|plus|ultra|lite|flash|"
-    "turbo|preview|exp|experimental|vision|coder|code|thinking|reasoning|omni|fast|air"
+    "turbo|preview|exp|experimental|vision|coder|code|thinking|reasoning|omni|fast|air|"
+    "image|audio|native|realtime|embed|embedding|codex|heavy|tts|transcribe|search|guard"
 )
+# Broj verzije iza aliasa („Mistral Large 5“, „v2“, „2.1“) je drugi model. Nije verzija:
+# količina (broj iza kog sledi slovo, cifra, decimalni deo ili reč količine: „128k“, „1.5m“,
+# „128,000“, „1 million“) ni godina („2026“).
+_QUANTITY = r"[a-z0-9]|[.,]\d|[ \t]*(?:million|billion|thousand|tokens?|parameters?)\b"
+_VERSION = rf"v?(?!(?:19|20)\d\d(?!\d))\d+(?:\.\d+)*(?!{_QUANTITY})"
 
 
 def spans(text: str, alias: str) -> list[tuple[int, int]]:
@@ -33,12 +41,13 @@ def spans(text: str, alias: str) -> list[tuple[int, int]]:
 
     Crtica u aliasu pogađa razmak, crticu ili `_` („mistral-large-4“ ↔ „Mistral Large 4“), a
     nastavak spojen crticom ili tačkom se odbija: „gpt-5“ ne pogađa „gpt-5-mini“, „gpt-5.1“ ni
-    „chatgpt-5“. Odbija se i nastavak posle razmaka iz `_SUFFIXES` („Large 4 Instruct“), a
-    nastavak koji je drugi model iz trackera rešava `_longest`.
+    „chatgpt-5“. Odbija se i nastavak posle razmaka iz `_SUFFIXES` („Large 4 Instruct“) ili broj
+    verzije („Large 5“ za alias „mistral-large“), a nastavak koji je drugi model iz trackera
+    rešava `_longest`.
     """
     body = _SEP.join(map(re.escape, alias.split("-")))
     pattern = (rf"(?<![a-z0-9]){body}"
-               rf"(?![a-z0-9]|[.\u2010\u2011-][a-z0-9]|{_SEP}(?:{_SUFFIXES})\b)")
+               rf"(?![a-z0-9]|[.\u2010\u2011-][a-z0-9]|{_SEP}(?:{_SUFFIXES}\b|{_VERSION}))")
     return [m.span() for m in re.finditer(pattern, text)]
 
 
@@ -73,13 +82,16 @@ def _title_zone(title: str, content: str) -> str:
     return f"{title}\n{page_title}".lower()
 
 
-def find_pairs(conn: Conn) -> list[tuple[int, str, int, str, str]]:
-    """(model_id, ime, document_id, url, tekst) za modele sa NULL poljem i najave o njima.
+Match = tuple[int, str, int, str, str, bool]  # model_id, ime, document_id, url, tekst, nepotpun
+
+
+def match_pairs(conn: Conn) -> list[Match]:
+    """Svi parovi (model, najava) po pravilu naslova, bez obzira na to da li model ima NULL polje.
 
     Par nastaje samo za model imenovan u naslovu: najava novog modela često pominje prethodni
     („Following Mistral Large 4…“), a novi model možda još nije u trackeru, pa ni pravilo
-    dvosmislenosti ne bi videlo da je najava o nečem drugom.
-    Par sa nerešenim `extraction_failed` u review_queue se preskače (NFR-R-004).
+    dvosmislenosti ne bi videlo da je najava o nečem drugom. Popis u eval/extraction_check.py
+    koristi ovu funkciju, da vidi i parove čija su polja već upisana.
     """
     missing = sql.SQL(" OR ").join(sql.SQL("m.{} IS NULL").format(sql.Identifier(f))
                                    for f in LLM_FIELDS)
@@ -93,17 +105,25 @@ def find_pairs(conn: Conn) -> list[tuple[int, str, int, str, str]]:
         "JOIN sources s ON s.id = d.source_id "
         "WHERE s.role = 'both' AND d.content IS NOT NULL ORDER BY d.id"
     ).fetchall()
+    pairs = []
+    for doc_id, url, title, content in docs:
+        matched = _longest(_title_zone(title, content), aliases)
+        pairs += [(model_id, name, doc_id, url, content, incomplete)
+                  for model_id, name, incomplete in sorted(matched)]
+    return pairs
+
+
+def find_pairs(conn: Conn) -> list[tuple[int, str, int, str, str]]:
+    """(model_id, ime, document_id, url, tekst) za dopunu: modeli sa NULL poljem.
+
+    Par sa nerešenim `extraction_failed` u review_queue se preskače (NFR-R-004).
+    """
     failed = set(conn.execute(
         "SELECT candidate_model_id, (payload->>'document_id')::bigint FROM review_queue "
         "WHERE reason = 'extraction_failed' AND resolved_at IS NULL"
     ).fetchall())
-    pairs = []
-    for doc_id, url, title, content in docs:
-        matched = _longest(_title_zone(title, content), aliases)
-        pairs += [(model_id, name, doc_id, url, content)
-                  for model_id, name, incomplete in sorted(matched)
-                  if incomplete and (model_id, doc_id) not in failed]
-    return pairs
+    return [(m, name, d, url, text) for m, name, d, url, text, incomplete in match_pairs(conn)
+            if incomplete and (m, d) not in failed]
 
 
 def apply_fields(conn: Conn, model_id: int, fields: ModelFields, url: str) -> list[str]:
@@ -139,15 +159,19 @@ def enrich_models(conn: Conn, llm: LLMClient) -> list[dict[str, str]]:
             break
         try:
             fields, _ = llm.complete_json(
-                "model_fields_v1", {"name": name, "text": content}, ModelFields
+                PROMPT, {"name": name, "text": content}, ModelFields
             )
             apply_fields(conn, model_id, fields, url)
         except BudgetExceeded as exc:  # FR-019: ostatak meseca bez LLM koraka
             errors.append({"source": "llm", "kind": "budget", "message": str(exc)})
             break
         # Odsečen izlaz je ValidationFailed; DataError je vrednost koju baza ne prima (NUL u
-        # tekstu, broj van opsega). Sve je plaćeno, pa se par ne ponavlja sutra.
-        except (ValidationFailed, psycopg.DataError):
+        # tekstu). Sve je plaćeno, pa se par ne ponavlja sutra. DataError se beleži i u
+        # runs.errors, jer može doći i iz keša ili budžeta, a tada bi tiho blokirao svaki par.
+        except (ValidationFailed, psycopg.DataError) as exc:
+            if isinstance(exc, psycopg.DataError):
+                errors.append({"source": "llm", "kind": "error",
+                               "message": f"{name}: {type(exc).__name__}"})
             conn.execute(
                 "INSERT INTO review_queue (raw_name, candidate_model_id, reason, payload) "
                 "VALUES (%s, %s, 'extraction_failed', %s)",
