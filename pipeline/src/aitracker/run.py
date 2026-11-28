@@ -21,7 +21,7 @@ from aitracker.config import (
 )
 from aitracker.db import Conn, connect, migrate
 from aitracker.dedup import insert_new, update_hn_points
-from aitracker.embed import Embedder, EmbedError, embed_documents, load_e5
+from aitracker.embed import Embedder, EmbedError, embed_documents, load_e5, pending
 from aitracker.enrich import enrich_models
 from aitracker.llm.client import LLMClient
 from aitracker.sources.base import (
@@ -174,6 +174,8 @@ def purge_content(conn: Conn, now: datetime) -> int:
 
 def embed_step(conn: Conn, load: Callable[[], Embedder]) -> list[dict[str, str]]:
     """Embedding novih dokumenata; kvar modela preskače tok vesti, ne i ostatak (NFR-R-002)."""
+    if not pending(conn):
+        return []  # model od ~470 MB se ne učitava kad nema šta da se računa
     try:
         count = embed_documents(conn, load())
     except EmbedError as exc:

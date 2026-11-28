@@ -1,8 +1,10 @@
 """Embedding novih dokumenata za klasterisanje vesti (SPEC 10, korak 4.1)."""
 
 import html
+import math
 import re
 from collections.abc import Callable, Sequence
+from typing import Any, Protocol
 
 from aitracker.db import Conn
 
@@ -31,6 +33,23 @@ def embed_text(title: str, content: str | None) -> str:
     return f"{PREFIX}{title}\n{body}"[:MAX_CHARS]
 
 
+class _Model(Protocol):
+    def encode(self, sentences: Any, /, *args: Any, **kwargs: Any) -> Any: ...
+
+
+def wrap(model: _Model) -> Embedder:
+    """Embedder nad modelom; svaka greška pri računanju je `EmbedError` (NFR-R-002)."""
+
+    def embed(texts: Sequence[str]) -> list[list[float]]:
+        try:
+            vectors = model.encode(list(texts), normalize_embeddings=True, batch_size=32)
+            return [list(map(float, v)) for v in vectors]
+        except Exception as exc:  # memorija, tokenizer, oštećena instalacija
+            raise EmbedError(f"{MODEL} ne računa embedding: {type(exc).__name__}") from exc
+
+    return embed
+
+
 def load_e5() -> Embedder:
     """Pravi embedder; uvoz je lenj jer `sentence-transformers` vuče PyTorch."""
     try:
@@ -39,18 +58,23 @@ def load_e5() -> Embedder:
         model = SentenceTransformer(MODEL, revision=REVISION, device="cpu")
     except Exception as exc:  # mreža, keš, nekompatibilan paket: korak se preskače
         raise EmbedError(f"{MODEL} se ne učitava: {type(exc).__name__}") from exc
-
-    def embed(texts: Sequence[str]) -> list[list[float]]:
-        vectors = model.encode(list(texts), normalize_embeddings=True, batch_size=32)
-        return [list(map(float, v)) for v in vectors]
-
-    return embed
+    return wrap(model)
 
 
 def _literal(vector: list[float]) -> str:
     if len(vector) != DIM:
         raise EmbedError(f"vektor dimenzije {len(vector)}, očekivano {DIM}")
+    # pgvector odbija NaN i beskonačnost; nula-vektor posle normalizacije daje NaN.
+    if not all(map(math.isfinite, vector)):
+        raise EmbedError("vektor sadrži NaN ili beskonačnost")
     return "[" + ",".join(f"{x:.7g}" for x in vector) + "]"
+
+
+def pending(conn: Conn) -> int:
+    """Broj dokumenata bez embeddinga; bez njih se model i ne učitava."""
+    row = conn.execute("SELECT count(*) FROM documents WHERE embedding IS NULL").fetchone()
+    assert row is not None
+    return int(row[0])
 
 
 def embed_documents(conn: Conn, embed: Embedder, batch: int = BATCH) -> int:

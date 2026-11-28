@@ -1,11 +1,12 @@
 from collections.abc import Sequence
 from datetime import UTC, datetime
+from typing import Any
 
 import pytest
 
 from aitracker.config import SourcesFile
 from aitracker.db import Conn
-from aitracker.embed import DIM, PREFIX, EmbedError, embed_documents, embed_text
+from aitracker.embed import DIM, PREFIX, EmbedError, embed_documents, embed_text, wrap
 from aitracker.run import Ctx, run
 
 NOW = datetime(2026, 11, 28, 5, tzinfo=UTC)
@@ -82,6 +83,8 @@ def test_kvar_modela_daje_partial_a_tekst_se_i_dalje_brise(conn: Conn) -> None:
 @pytest.mark.db
 def test_run_upisuje_vektore_pre_brisanja_teksta(conn: Conn) -> None:
     _docs(conn, 3)
+    # Dovoljno stari da ih brisanje očisti: test pada ako brisanje ide pre embeddinga.
+    conn.execute("UPDATE documents SET fetched_at = %s", (datetime(2026, 11, 1, tzinfo=UTC),))
     embed = FakeEmbedder()
     ctx = Ctx(now=NOW, config=SourcesFile(sources=[]), client=None,  # type: ignore[arg-type]
               embedder=lambda: embed)
@@ -90,3 +93,39 @@ def test_run_upisuje_vektore_pre_brisanja_teksta(conn: Conn) -> None:
     assert any("tekst" in t for t in embed.calls[0])
     assert conn.execute("SELECT count(*) FROM documents WHERE embedding IS NULL"
                         ).fetchone() == (0,)
+
+
+class BrokenModel:
+    def __init__(self, result: Any = None) -> None:
+        self.result = result
+
+    def encode(self, texts: list[str], **kwargs: Any) -> Any:
+        if self.result is None:
+            raise RuntimeError("out of memory")
+        return self.result
+
+
+def test_greska_modela_pri_racunanju_je_embed_error() -> None:
+    # Nalaz 1 iz pregleda #15: inače RuntimeError obara ceo run (failed umesto partial).
+    with pytest.raises(EmbedError, match="RuntimeError"):
+        wrap(BrokenModel())(["tekst"])
+
+
+@pytest.mark.db
+def test_nan_iz_modela_se_ne_upisuje(conn: Conn) -> None:
+    # Nalaz 2: pgvector odbija NaN; greška mora biti EmbedError, ne psycopg greška.
+    _docs(conn, 1)
+    nan = wrap(BrokenModel([[float("nan")] * DIM]))
+    with pytest.raises(EmbedError, match="NaN"):
+        embed_documents(conn, nan)
+
+
+@pytest.mark.db
+def test_model_se_ne_ucitava_kad_nema_novih_dokumenata(conn: Conn) -> None:
+    # Nalaz 3: dan bez novih vesti i nedostupan Hugging Face ne sme dati partial.
+    def broken() -> FakeEmbedder:
+        raise EmbedError("model se ne učitava")
+
+    ctx = Ctx(now=NOW, config=SourcesFile(sources=[]), client=None,  # type: ignore[arg-type]
+              embedder=broken)
+    assert run(conn, ctx) == "ok"
