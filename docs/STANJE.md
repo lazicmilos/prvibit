@@ -71,7 +71,9 @@ Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.6); ovd
 3. **`rank.py`:** skor iz SPEC 10.3 i izbor feeda (≤ 10 dnevno, ≤ 4 po kategoriji).
    `min_score` nema vrednost u SPEC-u, pa je treba izabrati i zapisati.
 4. **`link.py`:** `mentioned_models` → `model_aliases`, samo tačno poklapanje →
-   `model_events`.
+   `model_events`. `link_event` je napisan (#18), ali ga još ništa ne poziva: uključuje se
+   u `run.py` sa PR-om sažetaka, uz proveru da se pomen nalazi u tekstu događaja. Do tada
+   FR-015 ne radi u produkciji.
 5. Kapija F4: vernost ≥ 90%, srpski ≥ 4,0; klasterisanje ostaje otvoreno.
 
 ### F5

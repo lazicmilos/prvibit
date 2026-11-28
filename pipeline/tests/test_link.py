@@ -48,6 +48,13 @@ def test_slican_ili_nepoznat_pomen_ne_pravi_vezu_ni_model(conn: Conn) -> None:
     assert conn.execute("SELECT count(*) FROM models").fetchone() == (1,)
 
 
+def test_pomen_prazan_posle_normalizacije_ne_trazi_se(conn: Conn) -> None:
+    _model(conn, "Bez imena", "lab/")  # alias koji se normalizuje u ""
+    event = _event(conn)
+    assert link_event(conn, event, ["openai/", "/"]) == set()
+    assert _links(conn, event) == []
+
+
 def test_vise_pomena_istog_modela_daje_jednu_vezu(conn: Conn) -> None:
     luna = _model(conn, "GPT-6 Luna", "gpt-6-luna-latest")
     event = _event(conn)

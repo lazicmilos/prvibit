@@ -13,9 +13,16 @@ def link_event(conn: Conn, event_id: int, mentioned: Iterable[str]) -> set[int]:
     Sličan pomen („GPT-6 Luna Mini“ za alias `gpt-6-luna`) ne pravi vezu, a nepoznat model se
     ne kreira. Veze se zamenjuju, ne dopunjuju: posle novog sažetka izmenjenog događaja važe
     samo pomeni iz tog sažetka.
+
+    Prefiks organizacije se odbacuje kao u identitetu modela: alias je jedinstven u celom
+    trackeru (`model_aliases.alias_norm`), pa „mistral/large-4“ vodi do modela čiji je alias
+    `large-4`, ma čiji da je.
     """
-    names = sorted({normalize(name) for name in mentioned if name.strip()})
+    names = sorted({alias for alias in map(normalize, mentioned) if alias})
     with conn.transaction():
+        # Zaključavanje događaja: dva istovremena poziva bi oba obrisala, pa oba upisala iste
+        # veze i drugi bi pao na primarnom ključu.
+        conn.execute("SELECT 1 FROM events WHERE id = %s FOR UPDATE", (event_id,))
         conn.execute("DELETE FROM model_events WHERE event_id = %s", (event_id,))
         rows = conn.execute(
             "INSERT INTO model_events (model_id, event_id) "
