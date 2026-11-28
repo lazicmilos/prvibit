@@ -60,8 +60,9 @@ def test_event_text_spaja_dokumente_po_vremenu(conn: Conn) -> None:
                  (first, later))  # drugi dokument istog događaja, bez teksta
     text = event_text(conn, first)
     head, tail = text.split(summarize.SEPARATOR)
-    assert head.startswith("d1\n\naaa") and len(head) == summarize.MAX_CHARS // 2
-    assert tail == "d2\n\n"
+    # Obrisan dokument daje samo naslov; ostatak ide dokumentu sa tekstom, ukupno MAX_CHARS.
+    assert head.startswith("d1\n\naaa") and tail == "d2"
+    assert len(text) == summarize.MAX_CHARS
 
 
 @pytest.mark.db
@@ -77,9 +78,14 @@ def test_pending_novi_i_izmenjeni_najnoviji_prvi_bez_obrisanog_teksta(conn: Conn
     assert pending(conn) == [old]
 
 
-def test_named_in_propusta_samo_pomene_iz_teksta() -> None:
-    assert named_in("OpenAI objavljuje GPT-6 Luna", ["gpt-6 luna", "Gemini 4", " "]) == [
-        "gpt-6 luna"]
+def test_named_in_propusta_samo_cela_imena_iz_teksta() -> None:
+    text = "OpenAI objavljuje GPT-6 Luna, o3-mini i GPT-7 Mini."
+    assert named_in(text, ["gpt-6 luna", "openai/GPT-6-Luna", "Gemini 4", " ", "/"]) == [
+        "gpt-6 luna", "openai/GPT-6-Luna"]
+    # Nastavak crticom ili poznatim sufiksom nije pomen kraćeg modela (pravilo enrich.mentions).
+    assert named_in(text, ["o3", "GPT-7"]) == []
+    # Granica: nastavak proizvoljnom rečju („Luna“) pravilo ne vidi bez aliasa iz trackera.
+    assert named_in(text, ["GPT-6"]) == ["GPT-6"]
 
 
 @pytest.mark.db
@@ -110,6 +116,43 @@ def test_neispravan_izlaz_oznacava_dogadjaj_i_ne_ponavlja_se(conn: Conn) -> None
 
 
 @pytest.mark.db
+@pytest.mark.parametrize(("feed_date", "kept"), [(None, False), ("2026-11-19", True)])
+def test_neuspeo_nov_sazetak_izmenjenog_dogadjaja_brise_stari_osim_objavljenog(
+    conn: Conn, feed_date: str | None, kept: bool
+) -> None:
+    luna = _model(conn, "GPT-6 Luna")
+    event = _event_with_doc(conn, 1, "OpenAI objavljuje GPT-6 Luna, dostupan preko API-ja.")
+    llm, _ = _llm(conn, _run_id(conn), [_reply(json.dumps(SUMMARY))])
+    summarize_events(conn, llm, NOW)
+    later = NOW + timedelta(days=1)
+    joined = _doc(conn, 2, vec(1, 1), T0 + timedelta(hours=1))  # nov izvor, nov tekst
+    conn.execute("UPDATE documents SET content = 'drugi izvor' WHERE id = %s", (joined,))
+    conn.execute("INSERT INTO event_documents (event_id, document_id) VALUES (%s, %s)",
+                 (event, joined))
+    conn.execute("UPDATE events SET updated_at = %s, feed_date = %s", (later, feed_date))
+    llm, _ = _llm(conn, _run_id(conn), [_reply("{}"), _reply("{}")])
+
+    assert [e["kind"] for e in summarize_events(conn, llm, later)] == ["invalid"]
+    title, _, _, summarized_at = _event(conn, event)
+    assert summarized_at == later and pending(conn) == []
+    assert (title == SUMMARY["title_sr"]) is kept
+    links = conn.execute("SELECT model_id FROM model_events").fetchall()
+    assert links == ([(luna,)] if kept else [])
+
+
+@pytest.mark.db
+def test_uzastopne_greske_provajdera_prekidaju_korak(conn: Conn) -> None:
+    for n in range(1, 5):
+        _event_with_doc(conn, n, "tekst", T0 + timedelta(hours=n))
+    llm, calls = _llm(conn, _run_id(conn), [httpx.Response(400)] * 3)
+
+    errors = summarize_events(conn, llm, NOW)
+    assert len(calls) == 3
+    assert errors[-1] == {"source": "summary", "kind": "error",
+                          "message": "3 uzastopne greške provajdera; bez sažetka ostaje 1 događaja"}
+
+
+@pytest.mark.db
 def test_greska_provajdera_ostavlja_dogadjaj_za_sutra(conn: Conn) -> None:
     event = _event_with_doc(conn, 1, "tekst")
     llm, _ = _llm(conn, _run_id(conn), [httpx.Response(400)])
@@ -129,6 +172,7 @@ def test_limit_poziva_po_pokretanju(conn: Conn, monkeypatch: pytest.MonkeyPatch)
 
     errors = summarize_events(conn, llm, NOW)
     assert [e["kind"] for e in errors] == ["limit"]
+    assert errors[0]["message"].endswith("bez sažetka ostaje 1 događaja")
     assert len(calls) == 1 and len(pending(conn)) == 1
 
 

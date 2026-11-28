@@ -14,7 +14,9 @@ Migracija `002` dodaje `events.summarized_at TIMESTAMPTZ` (NULL = nema sažetka)
 sažetaka obrađuje događaje sa `summarized_at IS NULL OR summarized_at < updated_at` i posle
 sažetka upisuje `summarized_at = now` pokretanja. Isto se upisuje i kad izlaz ne prođe šemu:
 poziv je plaćen, a ponavljanje istog teksta bi palo isto, pa se događaj ponovo obrađuje tek
-kad se promeni.
+kad se promeni. Tada se brišu i `title_sr`, `summary_sr`, `category` i veze sa modelima, jer
+stari sažetak izmenjenog događaja ne opisuje nove dokumente; izuzetak je događaj već objavljen
+u feedu (`feed_date`), koji zadržava objavljen sažetak.
 
 ## Razlozi
 
@@ -28,7 +30,8 @@ kad se promeni.
 - (+) Izmenjen događaj dobija nov sažetak, a veze sa modelima (`link.py`) se zamenjuju.
 - (+) Neuspeo sažetak se ne plaća svaki dan.
 - (−) Događaj sa neuspelim sažetkom (`summarized_at` postavljen, `title_sr` NULL) ostaje bez
-  naslova dok se ne promeni; ne ulazi u feed jer nema kategoriju (SPEC 10.3).
+  naslova dok se ne promeni; ne ulazi u feed jer nema kategoriju (SPEC 10.3). Za već objavljen
+  događaj ostaje objavljen sažetak, koji ne pokriva dokumente pridružene posle objave.
 - (−) Izmena šeme: SPEC 8 i `001_init.sql` više nisu cela šema; važi `001` + `002`.
 
 ## Razmotrene alternative

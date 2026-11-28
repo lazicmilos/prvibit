@@ -1,7 +1,10 @@
 from datetime import timedelta
+from pathlib import Path
 
 import pytest
+import summaries_review
 from summaries_review import HEADER, Result, review_rows, score
+from test_cluster import _doc, vec
 from test_summarize import NOW, T0, _event_with_doc
 
 from aitracker.db import Conn
@@ -31,15 +34,24 @@ def test_review_rows_redom_kao_header_samo_aktuelni_sazeci_sa_tekstom(conn: Conn
     current = _event_with_doc(conn, 1, "<p>tekst</p>")
     stale = _event_with_doc(conn, 2, "tekst", T0 + timedelta(hours=1))
     purged = _event_with_doc(conn, 3, None, T0 + timedelta(hours=2))
+    partly = _event_with_doc(conn, 4, "tekst", T0 + timedelta(hours=3))
+    conn.execute("INSERT INTO event_documents (event_id, document_id) VALUES (%s, %s)",
+                 (partly, _doc(conn, 5, vec(1, 5), T0)))  # jedan dokument bez teksta
     conn.execute("UPDATE events SET title_sr = 'Naslov', summary_sr = 'Sažetak', category = 'ai', "
                  "summarized_at = %s", (NOW,))
     conn.execute("UPDATE events SET updated_at = %s WHERE id = %s",
                  (NOW + timedelta(days=1), stale))  # izmenjen posle sažetka
 
     rows, texts, total = review_rows(conn)
-    assert total == 1 and str(purged) not in texts
+    assert total == 1 and str(purged) not in texts and str(partly) not in texts
     assert dict(zip(HEADER, rows[0], strict=True)) == {
         "event_id": str(current), "source_urls": "https://e.com/1", "title_sr": "Naslov",
         "summary_sr": "Sažetak", "category": "ai", "unsupported_claim": "",
         "serbian_quality": "", "notes": ""}
     assert texts == {str(current): "d1\n\ntekst"}
+
+
+def test_score_bez_sablona_daje_poruku(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(summaries_review, "OUT_CSV", tmp_path / "nema.csv")
+    monkeypatch.setattr("sys.argv", ["summaries_review.py", "score"])
+    assert summaries_review.main() == 1

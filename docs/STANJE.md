@@ -1,6 +1,6 @@
 # Stanje projekta (28. 11. 2026.)
 
-Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.6); ovde je samo
+Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.7); ovde je samo
 šta je urađeno, šta je otvoreno i čime se nastavlja.
 
 ## Pregled po fazama

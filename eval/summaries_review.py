@@ -4,7 +4,7 @@ Pokretanje (iz pipeline/):
     uv run --env-file ../.env python ../eval/summaries_review.py make   # 30 sažetaka iz baze
     uv run --env-file ../.env python ../eval/summaries_review.py score  # posle ocena vlasnika
 
-`make` bira nasumično 30 događaja sa sažetkom čiji tekst još postoji (briše se 7 dana posle
+`make` bira nasumično 30 događaja sa sažetkom čiji tekst još postoji ceo (briše se 7 dana posle
 obrade, NFR-L-001), pa se pušta pre isteka tog roka. U CSV ide sažetak i URL-ovi izvora; tekst
 koji je model video ide u `summaries_review_meta.json` (u .gitignore). Kolone
 `unsupported_claim` (`da` / `ne`) i `serbian_quality` (1–5) popunjava vlasnik (SPEC 0.6).
@@ -35,7 +35,9 @@ HEADER = ["event_id", "source_urls", "title_sr", "summary_sr", "category",
 
 def review_rows(conn: Conn) -> tuple[list[list[str]], dict[str, str], int]:
     """Redovi CSV-a redom kao HEADER, tekst koji je model video po događaju i broj mogućih."""
-    # Samo sažetak koji odgovara trenutnom skupu dokumenata (ADR-002) i čiji tekst postoji.
+    # Samo sažetak koji odgovara trenutnom skupu dokumenata (ADR-002) i čiji je ceo tekst
+    # sačuvan: tada je `event_text` tačno ono što je model video. Sa delimično obrisanim tekstom
+    # bi tvrdnja iz obrisanog dokumenta izgledala nepodržano.
     events = conn.execute(
         """
         SELECT e.id, string_agg(d.url_canonical, ' ' ORDER BY d.id), e.title_sr,
@@ -44,7 +46,7 @@ def review_rows(conn: Conn) -> tuple[list[list[str]], dict[str, str], int]:
         JOIN event_documents ed ON ed.event_id = e.id
         JOIN documents d ON d.id = ed.document_id
         WHERE e.title_sr IS NOT NULL AND e.summarized_at >= e.updated_at
-        GROUP BY e.id HAVING bool_or(d.content IS NOT NULL)
+        GROUP BY e.id HAVING bool_and(d.content IS NOT NULL)
         ORDER BY e.id
         """
     ).fetchall()
@@ -96,6 +98,9 @@ def main() -> int:
     parser.add_argument("command", choices=("make", "score"))
     if parser.parse_args().command == "make":
         return make()
+    if not OUT_CSV.exists():
+        print(f"{OUT_CSV.name} ne postoji; prvo `make`.")
+        return 1
     with OUT_CSV.open(encoding="utf-8", newline="") as handle:
         try:
             r = score(csv.DictReader(handle))
