@@ -10,6 +10,7 @@ VARIABLES = {
     "model_fields_v1": {"name", "text", "glossary"},
     "model_fields_v2": {"name", "text", "glossary"},
     "event_summary_v1": {"text", "glossary"},
+    "event_summary_v2": {"text", "glossary"},
 }
 
 

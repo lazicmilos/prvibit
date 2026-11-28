@@ -16,7 +16,8 @@ from aitracker.llm.client import LLMClient, LLMError, ValidationFailed
 from aitracker.llm.schemas import EventSummary
 
 log = logging.getLogger(__name__)
-PROMPT = "event_summary_v1"
+# v2: pravila za ogradu, uzročnu vezu, preciziranje, naslov i odsečen tekst (eval/README).
+PROMPT = "event_summary_v2"
 MAX_CALLS = 50  # plaćenih poziva po pokretanju; dodatna ograda uz mesečni budžet
 # Greška provajdera (429, 5xx, veza) se ne naplaćuje, pa je MAX_CALLS ne broji; posle ovoliko
 # uzastopnih korak staje, umesto da svaki preostali događaj plati tri pokušaja i pauze.
