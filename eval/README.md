@@ -98,6 +98,20 @@ deo izvora (`evidence_verified = ne`). Trošak za 30 dokumenata je oko 0,12 USD.
 označio. Sudija je namerno strog (radije označi previše nego što propusti), pa oznaka znači
 „proveri ovo“, ne „netačno“. Ocenu srpskog sudija ne daje, da ne bi sidrio vlasnika.
 
+### Skraćen postupak (odluka vlasnika, SPEC 13)
+
+Vernost daje sudija za svih 90 redova; vlasnik ocenjuje samo `serbian_quality`, za prvih
+10 dokumenata u fajlu (redosled je nasumičan). U Claude aplikaciji to ide kroz panel
+„Blind test: srpski“, koji upisuje ocene pravo u `blind_test.csv`. Rezultat:
+
+```bash
+uv run python ../eval/score_blind_test.py --vernost sudija --srpski 10
+```
+
+Tabela tada u zaglavlju kaže da vernost daje sudija i, uz prosek srpskog, broj ocenjenih
+redova (`n`). Sudija je strog, pa apsolutni udeo vernih potcenjuje vernost; za poređenje
+modela je pouzdaniji nego kao broj.
+
 ### Zbirni rezultat
 
 Kad su svi redovi ocenjeni:

@@ -11,7 +11,7 @@ from judge_claims import (
     render_summaries,
     verify,
 )
-from score_blind_test import Agreement, agreement, render, score, validate
+from score_blind_test import Agreement, agreement, first_docs, render, score, validate
 
 from aitracker.budget import BudgetExceeded
 from aitracker.llm.client import LLMError
@@ -132,3 +132,24 @@ def test_oznaka_cilja(faithful: int, quality: str, mark: str) -> None:
     rows = [_row(str(i), "A", "ne" if i < faithful else "da", quality) for i in range(10)]
     scores = score(rows, {str(i): {"A": "m/x"} for i in range(10)}, STATS)
     assert f"`m/x` {mark}" in render(scores[:1], None)
+
+
+def test_skraceni_postupak_vernost_od_sudije_srpski_za_prve_dokumente() -> None:
+    # Vlasnik je ocenio samo srpski, i samo za dokument 1; vernost daje sudija.
+    rows = [_row("1", "A", "", "5"), _row("1", "B", "", "3"),
+            _row("2", "A", "", ""), _row("2", "B", "", "")]
+    quality_docs = first_docs(rows, 1)
+    assert quality_docs == {"1"}
+    assert validate(rows, quality_docs, owner_claims=False) == []
+    assert validate(rows, None, owner_claims=False)  # bez skraćenja fali srpski za dok. 2
+
+    mapping = {"1": {"A": "m/x", "B": "m/y"}, "2": {"A": "m/y", "B": "m/x"}}
+    scores = score(rows, mapping, STATS, judge_flags={("2", "B")}, quality_docs=quality_docs)
+    by_model = {s.model: s for s in scores}
+    # m/x: dok. 1 A veran, dok. 2 B označen; srpski samo iz dok. 1.
+    assert (by_model["m/x"].faithful, by_model["m/x"].graded) == (1, 2)
+    assert (by_model["m/x"].quality, by_model["m/x"].rated) == (5.0, 1)
+    assert (by_model["m/y"].faithful, by_model["m/y"].quality) == (2, 3.0)
+    text = render(scores, None, "g/judge")
+    assert "Verni sažeci (sudija `g/judge`)" in text and "bez provere čoveka" in text
+    assert "5.00 (n=1)" in text

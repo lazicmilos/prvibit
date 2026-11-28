@@ -5,8 +5,12 @@ Pokretanje (iz pipeline/):  uv run python ../eval/score_blind_test.py
 Čita `blind_test.csv` (ocene vlasnika) i `blind_test_key.json`, i ispisuje Markdown tabelu za
 README. Odbija da računa dok bilo koji sažetak nije ocenjen: delimičan rezultat bi se čitao kao
 konačan. Ako postoji `blind_test_judge.csv`, ispisuje i koliko se sudija slaže sa vlasnikom.
+
+Skraćen postupak (odluka vlasnika, SPEC 13):  ... score_blind_test.py --vernost sudija --srpski 10
+vernost daju oznake sudije za sve redove, a srpski vlasnik za prvih N dokumenata u fajlu.
 """
 
+import argparse
 import csv
 import json
 import sys
@@ -15,7 +19,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from blind_test import OUT_CSV, OUT_KEY
-from judge_claims import OUT_JUDGE
+from judge_claims import JUDGE_MODEL, OUT_JUDGE
 
 FAITHFUL_TARGET = 0.90  # SPEC 13
 QUALITY_TARGET = 4.0
@@ -23,16 +27,27 @@ QUALITY_TARGET = 4.0
 Row = dict[str, str]
 
 
-def validate(rows: Iterable[Row]) -> list[str]:
-    """Problemi u ocenama; prazna lista znači da je sve ocenjeno."""
+def first_docs(rows: Iterable[Row], n: int) -> set[str]:
+    """Prvih `n` dokumenata redom iz fajla; redosled je nasumičan (blind_test.anonymize)."""
+    return set(list(dict.fromkeys(r["doc_id"] for r in rows))[:n])
+
+
+def validate(rows: Iterable[Row], quality_docs: set[str] | None = None,
+             owner_claims: bool = True) -> list[str]:
+    """Problemi u ocenama; prazna lista znači da je ocenjeno sve što postupak traži.
+
+    `quality_docs`: dokumenti za koje se traži ocena srpskog (None = svi). `owner_claims`:
+    da li vlasnik daje i `unsupported_claim` (inače ih daje sudija).
+    """
     problems = []
     for r in rows:
         where = f"dokument {r['doc_id']}, {r['label']}"
         if r["error"]:
             continue  # neuspeo poziv nema šta da se oceni; ulazi u kolonu neuspelih poziva
-        if r["unsupported_claim"].strip().lower() not in ("da", "ne"):
+        if owner_claims and r["unsupported_claim"].strip().lower() not in ("da", "ne"):
             problems.append(f"{where}: unsupported_claim mora biti da/ne")
-        if r["serbian_quality"].strip() not in ("1", "2", "3", "4", "5"):
+        rated = quality_docs is None or r["doc_id"] in quality_docs
+        if rated and r["serbian_quality"].strip() not in ("1", "2", "3", "4", "5"):
             problems.append(f"{where}: serbian_quality mora biti 1–5")
     return problems
 
@@ -42,6 +57,7 @@ class ModelScore:
     model: str
     graded: int = 0
     faithful: int = 0
+    rated: int = 0  # redovi sa ocenom srpskog; u skraćenom postupku manje od `graded`
     quality_sum: int = 0
     failed: int = 0
     cost: Decimal = Decimal(0)
@@ -52,12 +68,16 @@ class ModelScore:
 
     @property
     def quality(self) -> float:
-        return self.quality_sum / self.graded if self.graded else 0.0
+        return self.quality_sum / self.rated if self.rated else 0.0
 
 
 def score(rows: Iterable[Row], mapping: dict[str, dict[str, str]],
-          stats: dict[str, dict[str, str]]) -> list[ModelScore]:
-    """Rezultat po modelu, najbolji prvi (udeo vernih, pa ocena srpskog, pa trošak)."""
+          stats: dict[str, dict[str, str]], judge_flags: set[tuple[str, str]] | None = None,
+          quality_docs: set[str] | None = None) -> list[ModelScore]:
+    """Rezultat po modelu, najbolji prvi (udeo vernih, pa ocena srpskog, pa trošak).
+
+    Sa `judge_flags` vernost daje sudija (označen red = nepodržana tvrdnja), a ne vlasnik.
+    """
     scores = {m: ModelScore(m, failed=int(s["failed"]), cost=Decimal(s["cost_usd"]))
               for m, s in stats.items()}
     for r in rows:
@@ -65,8 +85,13 @@ def score(rows: Iterable[Row], mapping: dict[str, dict[str, str]],
             continue
         s = scores[mapping[r["doc_id"]][r["label"]]]
         s.graded += 1
-        s.faithful += r["unsupported_claim"].strip().lower() == "ne"
-        s.quality_sum += int(r["serbian_quality"])
+        if judge_flags is None:
+            s.faithful += r["unsupported_claim"].strip().lower() == "ne"
+        else:
+            s.faithful += (r["doc_id"], r["label"]) not in judge_flags
+        if quality_docs is None or r["doc_id"] in quality_docs:
+            s.rated += 1
+            s.quality_sum += int(r["serbian_quality"])
     return sorted(scores.values(), key=lambda s: (-s.faithful_share, -s.quality, s.cost))
 
 
@@ -98,18 +123,23 @@ def _ratio(num: int, den: int) -> str:
     return f"{num / den:.0%} ({num}/{den})" if den else "—"
 
 
-def render(scores: list[ModelScore], agree: Agreement | None) -> str:
+def render(scores: list[ModelScore], agree: Agreement | None, judge_model: str = "") -> str:
+    faithful_by = f"sudija `{judge_model}`" if judge_model else "vlasnik"
     lines = [
-        "| Model | Verni sažeci | Srpski (prosek 1–5) | Neuspeli pozivi | Trošak (USD) |",
+        f"| Model | Verni sažeci ({faithful_by}) | Srpski, prosek 1–5 (vlasnik) "
+        "| Neuspeli pozivi | Trošak (USD) |",
         "| --- | --- | --- | --- | --- |",
     ]
     for s in scores:
         ok = "✓" if s.faithful_share >= FAITHFUL_TARGET and s.quality >= QUALITY_TARGET else "✗"
-        lines.append(f"| `{s.model}` {ok} | {_ratio(s.faithful, s.graded)} | {s.quality:.2f} "
-                     f"| {s.failed} | {s.cost:.4f} |")
+        lines.append(f"| `{s.model}` {ok} | {_ratio(s.faithful, s.graded)} "
+                     f"| {s.quality:.2f} (n={s.rated}) | {s.failed} | {s.cost:.4f} |")
     lines.append("")
     lines.append(f"✓ = ispunjava cilj iz SPEC 13 (verni ≥ {FAITHFUL_TARGET:.0%}, "
                  f"srpski ≥ {QUALITY_TARGET}).")
+    if judge_model:
+        lines.append("Vernost je procena modela sudije bez provere čoveka: sudija je strog, pa "
+                     "apsolutni udeo potcenjuje vernost; poređenje modela je pouzdanije od broja.")
     if agree is not None:
         lines += [
             "",
@@ -123,18 +153,33 @@ def render(scores: list[ModelScore], agree: Agreement | None) -> str:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--vernost", choices=("vlasnik", "sudija"), default="vlasnik",
+                        help="ko daje unsupported_claim")
+    parser.add_argument("--srpski", type=int, default=0,
+                        help="srpski je ocenjen samo za prvih N dokumenata (0 = svi)")
+    args = parser.parse_args()
     with OUT_CSV.open(encoding="utf-8", newline="") as handle:
         rows = list(csv.DictReader(handle))
-    if problems := validate(rows):
+    quality_docs = first_docs(rows, args.srpski) if args.srpski else None
+    by_judge = args.vernost == "sudija"
+    if by_judge and not OUT_JUDGE.exists():
+        print(f"--vernost sudija traži {OUT_JUDGE.name}; pokreni judge_claims.py.")
+        return 1
+    if problems := validate(rows, quality_docs, owner_claims=not by_judge):
         print(f"Nije sve ocenjeno ({len(problems)}):")
         print("\n".join(f"  {p}" for p in problems[:20]))
         return 1
     key = json.loads(OUT_KEY.read_text(encoding="utf-8"))
-    agree = None
+    flagged = None
     if OUT_JUDGE.exists():
         with OUT_JUDGE.open(encoding="utf-8", newline="") as handle:
-            agree = agreement(rows, {(r["doc_id"], r["label"]) for r in csv.DictReader(handle)})
-    print(render(score(rows, key["mapping"], key["stats"]), agree))
+            flagged = {(r["doc_id"], r["label"]) for r in csv.DictReader(handle)}
+    # Slaganje sa vlasnikom ima smisla samo kad je vlasnik davao oznake vernosti.
+    agree = agreement(rows, flagged) if flagged is not None and not by_judge else None
+    scores = score(rows, key["mapping"], key["stats"], flagged if by_judge else None,
+                   quality_docs)
+    print(render(scores, agree, JUDGE_MODEL if by_judge else ""))
     return 0
 
 
