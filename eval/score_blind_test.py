@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from blind_test import OUT_CSV, OUT_KEY
-from judge_claims import JUDGE_MODEL, OUT_JUDGE
+from judge_claims import OUT_JUDGE, OUT_META
 
 FAITHFUL_TARGET = 0.90  # SPEC 13
 QUALITY_TARGET = 4.0
@@ -30,6 +30,11 @@ Row = dict[str, str]
 def first_docs(rows: Iterable[Row], n: int) -> set[str]:
     """Prvih `n` dokumenata redom iz fajla; redosled je nasumičan (blind_test.anonymize)."""
     return set(list(dict.fromkeys(r["doc_id"] for r in rows))[:n])
+
+
+def unjudged_docs(rows: Iterable[Row], judged: set[str]) -> set[str]:
+    """Dokumenti sa bar jednim izlazom koje sudija nije ocenio."""
+    return {r["doc_id"] for r in rows if not r["error"]} - judged
 
 
 def validate(rows: Iterable[Row], quality_docs: set[str] | None = None,
@@ -163,8 +168,18 @@ def main() -> int:
         rows = list(csv.DictReader(handle))
     quality_docs = first_docs(rows, args.srpski) if args.srpski else None
     by_judge = args.vernost == "sudija"
-    if by_judge and not OUT_JUDGE.exists():
+    meta = json.loads(OUT_META.read_text(encoding="utf-8")) if OUT_META.exists() else None
+    if OUT_JUDGE.exists() and meta is None:
+        print(f"{OUT_JUDGE.name} nema {OUT_META.name}; pokreni judge_claims.py ponovo.")
+        return 1
+    if by_judge and meta is None:
         print(f"--vernost sudija traži {OUT_JUDGE.name}; pokreni judge_claims.py.")
+        return 1
+    judged = set(meta["judged"]) if meta else set()
+    if by_judge and (unjudged := unjudged_docs(rows, judged)):
+        # Dokument bez oznaka koji sudija nije ocenio bi se računao kao veran.
+        print(f"Sudija nije ocenio {len(unjudged)} dokumenata sa izlazom: "
+              f"{', '.join(sorted(unjudged))}. Pokreni judge_claims.py ponovo.")
         return 1
     if problems := validate(rows, quality_docs, owner_claims=not by_judge):
         print(f"Nije sve ocenjeno ({len(problems)}):")
@@ -175,11 +190,13 @@ def main() -> int:
     if OUT_JUDGE.exists():
         with OUT_JUDGE.open(encoding="utf-8", newline="") as handle:
             flagged = {(r["doc_id"], r["label"]) for r in csv.DictReader(handle)}
-    # Slaganje sa vlasnikom ima smisla samo kad je vlasnik davao oznake vernosti.
-    agree = agreement(rows, flagged) if flagged is not None and not by_judge else None
+    # Slaganje sa vlasnikom ima smisla samo kad je vlasnik davao oznake vernosti, i samo na
+    # dokumentima koje je sudija ocenio.
+    agree = (agreement([r for r in rows if r["doc_id"] in judged], flagged)
+             if flagged is not None and not by_judge else None)
     scores = score(rows, key["mapping"], key["stats"], flagged if by_judge else None,
                    quality_docs)
-    print(render(scores, agree, JUDGE_MODEL if by_judge else ""))
+    print(render(scores, agree, meta["model"] if by_judge and meta else ""))
     return 0
 
 

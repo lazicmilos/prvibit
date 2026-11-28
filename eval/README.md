@@ -46,7 +46,12 @@ uv run python ../eval/extraction_check.py score
 `extract` predlaže doslovan citat (`quote`) za svaku vrednost, ali ne daje presudu: broj u
 tekstu ne znači da važi za taj model i trenutak. Proverilac upisuje `verdict` (`podržano`,
 `netačno`, `izmišljeno`), `checked_by` i napomenu. Tekst najava se briše posle 7 dana
-(NFR-L-001), pa `extract` mora da radi nad svežim podacima.
+(NFR-L-001), pa `extract` mora da radi nad svežim podacima. `models_extraction.csv` sadrži
+citate iz najava, pa je u `.gitignore`; u repo ide samo zbirna tabela ispod.
+
+Popis uzima sve parove po pravilu naslova (`enrich.match_pairs`), i one čiji je model već
+popunjen ili koji su u `review_queue`, jer meri i vrednosti koje su već upisane. Par bez
+izlaza (greška, budžet) ima red `*` i obara kapiju; par bez ijedne vrednosti ima red `-`.
 
 **Rezultat 28. 11. 2026** (najave iz poslednjih 30 dana, lokalni ingest, proverio Claude):
 
@@ -122,7 +127,11 @@ uv run --env-file ../.env python ../eval/judge_claims.py
 Piše `blind_test_judge.csv` (u `.gitignore`): po red za svaku tvrdnju, sa doslovnim delom
 sažetka (`claim`), najbližim citatom iz izvora (`evidence`) i kratkim razlogom. Skripta
 mašinski odbacuje tvrdnju koja nije doslovan deo sažetka i briše citat koji nije doslovan
-deo izvora (`evidence_verified = ne`). Trošak za 30 dokumenata je oko 0,12 USD.
+deo izvora (`evidence_verified = ne`). Tvrdnja koju sudija nije prepisao doslovno ostaje,
+sa `claim_verified = ne`, i sažetak se i dalje računa kao označen. Uz CSV ide
+`blind_test_judge_meta.json` sa sudijom i spiskom ocenjenih dokumenata: rezultat odbija da
+računa ako neki dokument sa izlazom nije ocenjen, jer bi se računao kao veran. Trošak za 30
+dokumenata je oko 0,12 USD.
 
 **Ovo je predlog, ne oznaka** (SPEC 0.6): skripta ne dira kolone u `blind_test.csv`. Kolonu
 `unsupported_claim` i dalje popunjava vlasnik, za svaki red, i za redove koje sudija nije

@@ -11,7 +11,7 @@ from aitracker import enrich
 from aitracker.budget import Budget
 from aitracker.config import SourcesFile
 from aitracker.db import Conn
-from aitracker.enrich import enrich_models, find_pairs, mentions
+from aitracker.enrich import enrich_models, find_pairs, match_pairs, mentions
 from aitracker.llm.client import MAX_TOKENS, LLMClient
 from aitracker.run import Ctx, run
 from aitracker.sources.base import ModelItem
@@ -66,6 +66,10 @@ def test_nastavak_imena_nije_pomen_kraceg_aliasa(text: str, alias: str) -> None:
 
 
 @pytest.mark.parametrize("text", [
+    "mistral large 4 1.5m context",  # decimalna količina (nalaz 3 iz pregleda #14)
+    "mistral large 4 1 million tokens",
+    "mistral large 4 128,000 tokens",
+    "mistral large 4 2026 update",  # godina nije verzija
     "mistral large 4 128k context",  # količina, ne verzija
     "introducing mistral large 4: open weights",
     "devstral small (preview build)",
@@ -321,3 +325,16 @@ def test_duzi_naziv_drugog_modela_nije_pomen_kraceg(conn: Conn) -> None:
     _another_model(conn, "mistralai/mistral-large-4-instruct", "Mistral Large 4 Instruct", True)
     # U naslovu je samo Instruct (potpun), pa Mistral Large 4 ne dobija tuđu najavu.
     assert find_pairs(conn) == []
+
+
+@pytest.mark.db
+def test_popis_vidi_i_par_potpunog_modela(conn: Conn) -> None:
+    # Nalaz 6 iz pregleda #14: popis ekstrakcije meri i vrednosti koje su već upisane.
+    _setup(conn)
+    conn.execute("UPDATE documents SET title = 'Introducing Mistral Large 4'")
+    conn.execute(
+        "UPDATE models SET org = 'o', released_at = '2026-11-01', params_b = 1, license = 'l', "
+        "open_weights = true, summary_sr = 's'"
+    )
+    assert find_pairs(conn) == []
+    assert [(p[1], p[5]) for p in match_pairs(conn)] == [("Mistral Large 4", False)]

@@ -29,9 +29,11 @@ _SUFFIXES = (
     "turbo|preview|exp|experimental|vision|coder|code|thinking|reasoning|omni|fast|air|"
     "image|audio|native|realtime|embed|embedding|codex|heavy|tts|transcribe|search|guard"
 )
-# Broj verzije iza aliasa („Mistral Large 5“, „v2“, „2.1“) je drugi model. Broj iza kog sledi
-# slovo ili cifra je količina („128k“), ne verzija.
-_VERSION = r"v?\d+(?:\.\d+)*(?![a-z0-9])"
+# Broj verzije iza aliasa („Mistral Large 5“, „v2“, „2.1“) je drugi model. Nije verzija:
+# količina (broj iza kog sledi slovo, cifra, decimalni deo ili reč količine: „128k“, „1.5m“,
+# „128,000“, „1 million“) ni godina („2026“).
+_QUANTITY = r"[a-z0-9]|[.,]\d|[ \t]*(?:million|billion|thousand|tokens?|parameters?)\b"
+_VERSION = rf"v?(?!(?:19|20)\d\d(?!\d))\d+(?:\.\d+)*(?!{_QUANTITY})"
 
 
 def spans(text: str, alias: str) -> list[tuple[int, int]]:
@@ -80,13 +82,16 @@ def _title_zone(title: str, content: str) -> str:
     return f"{title}\n{page_title}".lower()
 
 
-def find_pairs(conn: Conn) -> list[tuple[int, str, int, str, str]]:
-    """(model_id, ime, document_id, url, tekst) za modele sa NULL poljem i najave o njima.
+Match = tuple[int, str, int, str, str, bool]  # model_id, ime, document_id, url, tekst, nepotpun
+
+
+def match_pairs(conn: Conn) -> list[Match]:
+    """Svi parovi (model, najava) po pravilu naslova, bez obzira na to da li model ima NULL polje.
 
     Par nastaje samo za model imenovan u naslovu: najava novog modela često pominje prethodni
     („Following Mistral Large 4…“), a novi model možda još nije u trackeru, pa ni pravilo
-    dvosmislenosti ne bi videlo da je najava o nečem drugom.
-    Par sa nerešenim `extraction_failed` u review_queue se preskače (NFR-R-004).
+    dvosmislenosti ne bi videlo da je najava o nečem drugom. Popis u eval/extraction_check.py
+    koristi ovu funkciju, da vidi i parove čija su polja već upisana.
     """
     missing = sql.SQL(" OR ").join(sql.SQL("m.{} IS NULL").format(sql.Identifier(f))
                                    for f in LLM_FIELDS)
@@ -100,17 +105,25 @@ def find_pairs(conn: Conn) -> list[tuple[int, str, int, str, str]]:
         "JOIN sources s ON s.id = d.source_id "
         "WHERE s.role = 'both' AND d.content IS NOT NULL ORDER BY d.id"
     ).fetchall()
+    pairs = []
+    for doc_id, url, title, content in docs:
+        matched = _longest(_title_zone(title, content), aliases)
+        pairs += [(model_id, name, doc_id, url, content, incomplete)
+                  for model_id, name, incomplete in sorted(matched)]
+    return pairs
+
+
+def find_pairs(conn: Conn) -> list[tuple[int, str, int, str, str]]:
+    """(model_id, ime, document_id, url, tekst) za dopunu: modeli sa NULL poljem.
+
+    Par sa nerešenim `extraction_failed` u review_queue se preskače (NFR-R-004).
+    """
     failed = set(conn.execute(
         "SELECT candidate_model_id, (payload->>'document_id')::bigint FROM review_queue "
         "WHERE reason = 'extraction_failed' AND resolved_at IS NULL"
     ).fetchall())
-    pairs = []
-    for doc_id, url, title, content in docs:
-        matched = _longest(_title_zone(title, content), aliases)
-        pairs += [(model_id, name, doc_id, url, content)
-                  for model_id, name, incomplete in sorted(matched)
-                  if incomplete and (model_id, doc_id) not in failed]
-    return pairs
+    return [(m, name, d, url, text) for m, name, d, url, text, incomplete in match_pairs(conn)
+            if incomplete and (m, d) not in failed]
 
 
 def apply_fields(conn: Conn, model_id: int, fields: ModelFields, url: str) -> list[str]:

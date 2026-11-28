@@ -17,15 +17,18 @@ import argparse
 import csv
 import re
 import sys
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
-from aitracker.budget import Budget
+import psycopg
+
+from aitracker.budget import Budget, BudgetExceeded
 from aitracker.config import database_url, llm_settings
 from aitracker.db import connect
-from aitracker.enrich import PROMPT, find_pairs
+from aitracker.enrich import PROMPT, Match, match_pairs
 from aitracker.llm.client import LLMClient, LLMError
 from aitracker.llm.schemas import ModelFields
 
@@ -36,6 +39,8 @@ FIELDS = ("org", "released_at", "params_b", "context_window", "price_in", "price
 HEADER = ["model", "url", "field", "value", "verdict", "quote", "checked_by", "notes"]
 # `quote` je predlog skripte (prazno = nije nađen); `verdict` i `checked_by` upisuje proverilac.
 VERDICTS = ("podržano", "netačno", "izmišljeno")
+FAILED = "*"  # par bez izlaza; razlog u `notes`
+NO_VALUES = "-"  # par za koji LLM nije vratio nijednu vrednost
 CONTEXT = 90  # znakova citata sa svake strane pogotka
 MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august",
           "september", "october", "november", "december")
@@ -59,7 +64,7 @@ def forms(field: str, value: Any) -> list[str]:
         month = MONTHS[d.month - 1]
         return [re.escape(d.isoformat()),
                 rf"{month[:3]}[a-z]*\.? {d.day},? {d.year}",
-                rf"{d.day} {month[:3]}[a-z]* {d.year}"]
+                rf"(?<!\d){d.day} {month[:3]}[a-z]* {d.year}"]
     n = float(value)
     unit = r"[\s-]?"
     out: list[str] = []
@@ -68,16 +73,16 @@ def forms(field: str, value: Any) -> list[str]:
         out.append(rf"(?<![\d.,]){int(n)}(?![\d,])")
         for k in (1000, 1024):
             if n % k == 0:
-                out.append(rf"(?<![\d.]){_num(n / k)}{unit}k\b")
+                out.append(rf"(?<![\d.]){re.escape(_num(n / k))}{unit}k\b")
         for m in (1_000_000, 1_048_576):
             if n % (m / 4) == 0:  # 1M, 1.25M, 1.5M, 2M …
-                out.append(rf"(?<![\d.]){_num(n / m)}{unit}(?:m\b|million)")
+                out.append(rf"(?<![\d.]){re.escape(_num(n / m))}{unit}(?:m\b|million)")
     elif field == "params_b":
-        out.append(rf"(?<![\d.]){_num(n)}{unit}(?:b\b|billion)")
+        out.append(rf"(?<![\d.]){re.escape(_num(n))}{unit}(?:b\b|billion)")
         if n >= 1000:
-            out.append(rf"(?<![\d.]){_num(n / 1000)}{unit}(?:t\b|trillion)")
+            out.append(rf"(?<![\d.]){re.escape(_num(n / 1000))}{unit}(?:t\b|trillion)")
         if n < 1:
-            out.append(rf"(?<![\d.]){_num(n * 1000)}{unit}(?:m\b|million)")
+            out.append(rf"(?<![\d.]){re.escape(_num(n * 1000))}{unit}(?:m\b|million)")
     else:  # cene u USD po 1M tokena
         # „$1“ ne sme da pogodi „$1.50“: iza broja ne sme cifra ni decimalni deo.
         out.append(rf"\$\s?{re.escape(_num(n))}(?![\d]|[.,]\d)")
@@ -110,20 +115,35 @@ def rows_for(model: str, url: str, fields: ModelFields, text: str) -> list[list[
     return rows
 
 
-def score(rows: Iterable[dict[str, str]]) -> tuple[dict[str, dict[str, int]], list[str]]:
-    """Broj presuda po polju i spisak neproverenih redova."""
+@dataclass
+class Score:
+    counts: dict[str, dict[str, int]]
+    missing: list[str]  # vrednosti bez presude
+    failed: list[str]  # parovi bez izlaza (greška, budžet): blokiraju kapiju
+    pairs: int
+
+
+def score(rows: Iterable[dict[str, str]]) -> Score:
+    """Presude po polju; red `*` je par bez izlaza, red `-` par bez ijedne vrednosti."""
     counts: dict[str, dict[str, int]] = {}
-    missing = []
+    missing, failed, pairs = [], [], set()
     for r in rows:
+        pairs.add((r["model"], r["url"]))
+        if r["field"] == NO_VALUES:
+            continue
+        if r["field"] == FAILED:
+            failed.append(f"{r['model']} | {r['url']}: {r['notes']}")
+            continue
         if r["verdict"] not in VERDICTS:
             missing.append(f"{r['model']} / {r['field']} = {r['value']}")
             continue
         per = counts.setdefault(r["field"], dict.fromkeys(VERDICTS, 0))
         per[r["verdict"]] += 1
-    return counts, missing
+    return Score(counts, missing, failed, len(pairs))
 
 
-def render(counts: dict[str, dict[str, int]], pairs: int) -> str:
+def render(result: Score) -> str:
+    counts = result.counts
     lines = ["| Polje | Vrednosti | Tačno | Netačno | Izmišljeno |",
              "| --- | --- | --- | --- | --- |"]
     total = dict.fromkeys(VERDICTS, 0)
@@ -139,10 +159,42 @@ def render(counts: dict[str, dict[str, int]], pairs: int) -> str:
     share = f"{total['podržano'] / n:.0%}" if n else "—"
     lines.append(f"| **ukupno** | {n} | {total['podržano']} ({share}) | {total['netačno']} "
                  f"| {total['izmišljeno']} |")
-    gate = n > 0 and total["podržano"] / n >= 0.95 and total["izmišljeno"] == 0
-    lines += ["", f"Parova (model, najava): {pairs}. Kapija F3 (≥ 95% tačnih, 0 izmišljenih): "
-              f"{'prolazi' if gate else 'ne prolazi'}."]
+    gate = (n > 0 and total["podržano"] / n >= 0.95 and total["izmišljeno"] == 0
+            and not result.failed)
+    lines += ["", f"Parova (model, najava): {result.pairs}, od toga bez izlaza: "
+              f"{len(result.failed)}. Kapija F3 (≥ 95% tačnih, 0 izmišljenih, svi parovi "
+              f"obrađeni): {'prolazi' if gate else 'ne prolazi'}."]
+    lines += [f"- bez izlaza: {f}" for f in result.failed]
     return "\n".join(lines)
+
+
+Extract = Callable[[str, str], ModelFields]
+
+
+def extract_pairs(pairs: list[Match], call: Extract) -> tuple[list[list[str]], str]:
+    """Redovi za CSV za svaki par i status pokretanja; nijedan par ne nestaje bez traga.
+
+    Par bez vrednosti dobija red `-`, a par bez izlaza red `*` sa razlogom: greška
+    provajdera ili vrednost koju baza ne prima (DataError) za taj par, a posle
+    prekoračenog budžeta svaki preostali par.
+    """
+    rows: list[list[str]] = []
+    status = "ok"
+    for i, (_, name, _, url, text, _) in enumerate(pairs):
+        print(f"{name} | {url}")
+        try:
+            values = rows_for(name, url, call(name, text), text)
+        except BudgetExceeded as exc:
+            rows += [[n, u, FAILED, "", "", "", "", f"budžet: {exc}"]
+                     for _, n, _, u, _, _ in pairs[i:]]
+            return rows, "partial"
+        except (LLMError, psycopg.DataError) as exc:
+            print(f"  greška: {type(exc).__name__}")
+            rows.append([name, url, FAILED, "", "", "", "", type(exc).__name__])
+            status = "partial"
+            continue
+        rows += values or [[name, url, NO_VALUES, "", "", "", "", "sva polja null"]]
+    return rows, status
 
 
 def extract() -> int:
@@ -152,6 +204,7 @@ def extract() -> int:
     model, api_key = llm_settings()
     now = datetime.now(UTC)
     rows: list[list[str]] = []
+    pairs: list[Match] = []
     with connect(database_url()) as conn:
         run_id = conn.execute(
             "INSERT INTO runs (started_at) VALUES (%s) RETURNING id", (now,)
@@ -159,18 +212,10 @@ def extract() -> int:
         client = LLMClient(conn, Budget(conn, run_id, now), model, api_key)
         status = "failed"
         try:
-            pairs = find_pairs(conn)
-            for _, name, _, url, text in pairs:
-                print(f"{name} | {url}")
-                try:
-                    fields, _ = client.complete_json(
-                        PROMPT, {"name": name, "text": text}, ModelFields)
-                except LLMError as exc:
-                    print(f"  greška: {type(exc).__name__}")
-                    rows.append([name, url, "*", "", "", "", "", type(exc).__name__])
-                    continue
-                rows += rows_for(name, url, fields, text)
-            status = "ok"
+            # Svi parovi, i oni čiji je model već popunjen: popis meri i upisane vrednosti.
+            pairs = match_pairs(conn)
+            rows, status = extract_pairs(pairs, lambda name, text: client.complete_json(
+                PROMPT, {"name": name, "text": text}, ModelFields)[0])
         finally:
             conn.execute("UPDATE runs SET finished_at = now(), status = %s WHERE id = %s",
                          (status, run_id))
@@ -178,9 +223,10 @@ def extract() -> int:
         writer = csv.writer(handle)
         writer.writerow(HEADER)
         writer.writerows(rows)
-    quoted = sum(1 for r in rows if r[5])
-    print(f"{len(pairs)} parova, {len(rows)} vrednosti; citat predložen za {quoted}. "
-          "Presude upisuje proverilac.")
+    values = [r for r in rows if r[2] not in (FAILED, NO_VALUES)]
+    print(f"{len(pairs)} parova, {len(values)} vrednosti, "
+          f"{sum(r[2] == FAILED for r in rows)} parova bez izlaza; citat predložen za "
+          f"{sum(1 for r in values if r[5])}. Presude upisuje proverilac.")
     return 0
 
 
@@ -192,12 +238,12 @@ def main() -> int:
         return extract()
     with OUT.open(encoding="utf-8", newline="") as handle:
         rows = list(csv.DictReader(handle))
-    counts, missing = score(r for r in rows if r["field"] != "*")
-    if missing:
-        print(f"Neprovereno ({len(missing)}):")
-        print("\n".join(f"  {m}" for m in missing))
+    result = score(rows)
+    if result.missing:
+        print(f"Neprovereno ({len(result.missing)}):")
+        print("\n".join(f"  {m}" for m in result.missing))
         return 1
-    print(render(counts, len({(r["model"], r["url"]) for r in rows})))
+    print(render(result))
     return 0
 
 

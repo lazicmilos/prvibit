@@ -10,13 +10,15 @@ izvora doslovan deo izvora; to proverava skripta, ne sudija.
 
 import argparse
 import csv
+import json
 import sys
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
+import psycopg
 from blind_test import OUT_CSV
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -32,7 +34,9 @@ JUDGE_MODEL = "google/gemini-4-carbon"
 MAX_USD = Decimal("0.50")
 # Sudija ne dozvoljava isključeno rezonovanje; `low` ostavlja dovoljno od MAX_TOKENS za izlaz.
 REASONING_EFFORT = "low"
-JUDGE_HEADER = ["doc_id", "label", "claim", "evidence", "evidence_verified", "reason"]
+OUT_META = HERE / "blind_test_judge_meta.json"  # sudija, status i dokumenti koje je ocenio
+JUDGE_HEADER = ["doc_id", "label", "claim", "claim_verified", "evidence", "evidence_verified",
+                "reason"]
 
 
 class Claim(BaseModel):
@@ -75,22 +79,24 @@ def render_summaries(doc: DocOutputs) -> str:
 
 
 def verify(doc: DocOutputs, claims: list[Claim]) -> tuple[list[list[str]], int]:
-    """Redovi za izlazni CSV i broj odbačenih tvrdnji.
+    """Redovi za izlazni CSV i broj tvrdnji bez oznake koja postoji.
 
-    Tvrdnja koja nije doslovan deo sažetka sa tom oznakom se odbacuje: sudija ju je izmislio
-    ili prepričao, pa vlasnik ne bi mogao da je nađe. Citat koji nije doslovan deo izvora se
-    briše, ali tvrdnja ostaje, jer je tvrdnja ono što vlasnik proverava.
+    Tvrdnja koja nije doslovan deo sažetka ostaje, sa `claim_verified = ne`: sudija ju je
+    prepričao, ali ju je prijavio, pa se sažetak i dalje računa kao označen. Citat koji nije
+    doslovan deo izvora se briše. Odbacuje se samo tvrdnja čija oznaka ne postoji, jer je
+    nije moguće pripisati nijednom sažetku.
     """
     rows, dropped = [], 0
     source = _norm(doc.source)
     for c in claims:
         output = doc.outputs.get(c.label)
-        if output is None or _norm(c.claim) not in _norm(output):
+        if output is None:
             dropped += 1
             continue
+        verified = _norm(c.claim) in _norm(output)
         evidence = c.evidence if c.evidence and _norm(c.evidence) in source else ""
-        rows.append([doc.doc_id, c.label, c.claim, evidence, "da" if evidence else "ne",
-                     c.reason])
+        rows.append([doc.doc_id, c.label, c.claim, "da" if verified else "ne", evidence,
+                     "da" if evidence else "ne", c.reason])
     return rows, dropped
 
 
@@ -100,6 +106,7 @@ Judge = Callable[[DocOutputs], list[Claim]]
 @dataclass
 class JudgeResult:
     rows: list[list[str]]
+    judged: list[str] = field(default_factory=list)  # dokumenti za koje sudija ima odgovor
     dropped: int = 0
     failed: int = 0
     status: str = "ok"
@@ -118,12 +125,14 @@ def judge_all(docs: list[DocOutputs], judge: Judge, spent: Callable[[], Decimal]
             print(f"[{i}/{len(docs)}] dokument {doc.doc_id}")
             try:
                 rows, dropped = verify(doc, judge(doc))
-            except LLMError as exc:
+            # DataError: vrednost koju baza (keš) ne prima, npr. NUL u tekstu.
+            except (LLMError, psycopg.DataError) as exc:
                 print(f"  greška: {type(exc).__name__}")
                 result.failed += 1
                 result.status = "partial"
                 continue
             result.rows += rows
+            result.judged.append(doc.doc_id)
             result.dropped += dropped
     except BudgetExceeded as exc:
         result.status = "partial"
@@ -137,8 +146,8 @@ def main() -> int:
     parser.add_argument("--docs", type=int, default=0, help="samo prvih N dokumenata (proba)")
     parser.add_argument("--max-usd", type=Decimal, default=MAX_USD)
     args = parser.parse_args()
-    if OUT_JUDGE.exists():
-        print(f"{OUT_JUDGE.name} već postoji; obriši ručno za novo pokretanje.")
+    if OUT_JUDGE.exists() or OUT_META.exists():
+        print(f"{OUT_JUDGE.name} ili {OUT_META.name} već postoji; obriši ručno.")
         return 1
     with OUT_CSV.open(encoding="utf-8", newline="") as handle:
         docs = group(csv.DictReader(handle))
@@ -174,10 +183,18 @@ def main() -> int:
         writer = csv.writer(handle)
         writer.writerow(JUDGE_HEADER)
         writer.writerows(result.rows)
+    # Bez spiska ocenjenih dokumenata rezultat ne bi znao da je dokument bez oznaka zapravo
+    # neocenjen (greška, budžet, --docs), pa bi ga računao kao veran.
+    OUT_META.write_text(json.dumps({
+        "model": args.model, "status": result.status, "judged": result.judged,
+        "dropped_unattributed": result.dropped,
+    }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     flagged = {(r[0], r[1]) for r in result.rows}
-    print(f"Sažetaka sa bar jednom tvrdnjom: {len(flagged)}; tvrdnji: {len(result.rows)}; "
-          f"odbačeno (nije doslovan citat): {result.dropped}; neuspelih poziva: {result.failed}; "
-          f"trošak {cost} USD")
+    unverified = sum(r[3] == "ne" for r in result.rows)
+    print(f"Ocenjeno dokumenata: {len(result.judged)}/{len(docs)}; sažetaka sa bar jednom "
+          f"tvrdnjom: {len(flagged)}; tvrdnji: {len(result.rows)} (nije doslovan citat: "
+          f"{unverified}); bez postojeće oznake: {result.dropped}; neuspelih poziva: "
+          f"{result.failed}; trošak {cost} USD")
     return 0
 
 

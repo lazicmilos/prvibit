@@ -11,7 +11,15 @@ from judge_claims import (
     render_summaries,
     verify,
 )
-from score_blind_test import Agreement, agreement, first_docs, render, score, validate
+from score_blind_test import (
+    Agreement,
+    agreement,
+    first_docs,
+    render,
+    score,
+    unjudged_docs,
+    validate,
+)
 
 from aitracker.budget import BudgetExceeded
 from aitracker.llm.client import LLMError
@@ -30,24 +38,24 @@ def _row(doc: str, label: str, claim: str = "ne", quality: str = "4", error: str
             "serbian_quality": quality, **extra}
 
 
-def test_tvrdnja_mora_biti_doslovan_deo_sazetka_te_oznake() -> None:
+def test_preprican_tvrdnja_ostaje_oznacena_a_tudja_oznaka_se_odbacuje() -> None:
     claims = [
         Claim(label="B", claim="Model je  najbolji na tržištu.",  # razmaci se normalizuju
               evidence="OpenAI released GPT-6 Luna with", reason="ocena"),
+        # Nalaz 2 iz pregleda #14: prepričana tvrdnja ne sme da učini sažetak vernim.
         Claim(label="A", claim="Model je najbolji na tržištu.", evidence=None, reason="x"),
-        Claim(label="B", claim="Model je najbrži.", evidence=None, reason="prepričano"),
         Claim(label="C", claim="OpenAI", evidence=None, reason="nema oznake"),
     ]
     rows, dropped = verify(DOC, claims)
-    assert [r[:2] for r in rows] == [["7", "B"]]
-    assert rows[0][3:5] == ["OpenAI released GPT-6 Luna with", "da"]
-    assert dropped == 3
+    assert [(r[1], r[3]) for r in rows] == [("B", "da"), ("A", "ne")]
+    assert rows[0][4:6] == ["OpenAI released GPT-6 Luna with", "da"]
+    assert dropped == 1
 
 
 def test_izmisljen_citat_se_brise_a_tvrdnja_ostaje() -> None:
     claim = Claim(label="B", claim="najbolji na tržištu", evidence="the best model", reason="r")
     rows, dropped = verify(DOC, [claim])
-    assert (rows[0][3], rows[0][4], dropped) == ("", "ne", 0)
+    assert (rows[0][4], rows[0][5], dropped) == ("", "ne", 0)
 
 
 def test_group_izostavlja_neuspele_pozive_i_prazne_dokumente() -> None:
@@ -77,6 +85,14 @@ def test_judge_all_nastavlja_posle_greske_i_staje_na_budzetu() -> None:
     result = judge_all(docs, judge, lambda: Decimal(0))
     assert seen == ["0", "1", "2"]
     assert (len(result.rows), result.failed, result.status) == (1, 1, "partial")
+    assert result.judged == ["0"]  # 1 je pao, 2 je prekinut budžetom, 3 nije ni stigao
+
+
+def test_neocenjen_dokument_se_ne_racuna_kao_veran() -> None:
+    # Nalaz 1: dokument bez oznaka koji sudija nije ocenio blokira rezultat.
+    rows = [_row("1", "A"), _row("2", "A"), _row("3", "A", error="LLMError")]
+    assert unjudged_docs(rows, {"1"}) == {"2"}
+    assert unjudged_docs(rows, {"1", "2"}) == set()
 
 
 def test_judge_all_postuje_granicu_troska() -> None:
