@@ -47,6 +47,34 @@ def test_mentions_pogadja_obican_tekst(text: str) -> None:
     assert mentions(text, alias)
 
 
+@pytest.mark.parametrize(("text", "alias"), [
+    # Novi model nastavlja alias brojem verzije; stari model ne sme da dobije njegovu najavu.
+    ("introducing devstral small 2", "devstral-small"),
+    ("introducing mistral large 5", "mistral-large"),
+    ("mistral large 2.1 is here", "mistral-large"),
+    ("mistral large v2", "mistral-large"),
+    # Varijante koje nisu bile na listi sufiksa (nalaz 2 iz pregleda #12).
+    ("introducing gemini 2.5 flash image", "gemini-2.5-flash"),
+    ("gemini 2.5 flash native audio", "gemini-2.5-flash"),
+    ("gpt-5 codex", "gpt-5"),
+    ("grok 4 heavy", "grok-4"),
+    ("gpt-4o realtime", "gpt-4o"),
+    ("mistral embed", "mistral"),
+])
+def test_nastavak_imena_nije_pomen_kraceg_aliasa(text: str, alias: str) -> None:
+    assert not mentions(text, alias)
+
+
+@pytest.mark.parametrize("text", [
+    "mistral large 4 128k context",  # količina, ne verzija
+    "introducing mistral large 4: open weights",
+    "devstral small (preview build)",
+])
+def test_broj_koji_nije_verzija_ne_odbija_pomen(text: str) -> None:
+    alias = "devstral-small" if text.startswith("devstral") else "mistral-large-4"
+    assert mentions(text, alias)
+
+
 PAGE = "Mistral Large 4 (Le Chonk) is now open weight | Mistral\nThe weights are now open."
 
 
@@ -228,6 +256,15 @@ def test_model_van_naslova_ne_dobija_najavu(conn: Conn, title: str, content: str
 
 
 @pytest.mark.db
+def test_starija_verzija_bez_broja_ne_dobija_najavu_nove(conn: Conn) -> None:
+    # Jedini model u trackeru je „Mistral Large“; najava je o „Mistral Large 5“.
+    _setup(conn, content="Mistral Large 5 | Mistral\nText.")
+    conn.execute("UPDATE model_aliases SET alias_norm = 'mistral-large'")
+    conn.execute("UPDATE documents SET title = 'Introducing Mistral Large 5'")
+    assert find_pairs(conn) == []
+
+
+@pytest.mark.db
 def test_odseceni_izlaz_ide_u_review_queue_i_ne_placa_se_ponovo(conn: Conn) -> None:
     llm, calls = _llm(conn, _setup(conn), [_reply('{"org": "Mis', "length")])
 
@@ -251,8 +288,12 @@ def test_vrednost_van_opsega_se_ne_upisuje_ni_ne_kesira(
     bad = json.dumps(FIELDS | bad_field).replace('"INF"', "1e999")
     llm, _ = _llm(conn, _setup(conn), [_reply(bad), _reply(bad)])
 
-    assert enrich_models(conn, llm) == []  # ranije: NumericValueOutOfRange i pad svakog dana
+    errors = enrich_models(conn, llm)  # ranije: NumericValueOutOfRange i pad svakog dana
 
+    # DataError ostavlja trag u runs.errors: tiho slanje u review_queue bi sakrilo kvar u
+    # kešu ili budžetu. Validaciona greška je očekivana i ide samo u review_queue.
+    expected = ["error"] if "license" in bad_field else []
+    assert [e["kind"] for e in errors] == expected
     assert conn.execute("SELECT count(*) FROM llm_cache").fetchone() == (0,)
     assert conn.execute("SELECT reason FROM review_queue").fetchone() == ("extraction_failed",)
     assert _model(conn)["license"] is None

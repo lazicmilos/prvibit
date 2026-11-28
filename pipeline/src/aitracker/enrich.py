@@ -24,8 +24,12 @@ _SEP = r"[ \t\u00a0_\u2010\u2011-]+"
 # ponytail: ručna lista; dopuniti kad se pojavi sufiks koji pravi lažno poklapanje.
 _SUFFIXES = (
     "instruct|chat|base|mini|nano|micro|small|medium|large|pro|max|plus|ultra|lite|flash|"
-    "turbo|preview|exp|experimental|vision|coder|code|thinking|reasoning|omni|fast|air"
+    "turbo|preview|exp|experimental|vision|coder|code|thinking|reasoning|omni|fast|air|"
+    "image|audio|native|realtime|embed|embedding|codex|heavy|tts|transcribe|search|guard"
 )
+# Broj verzije iza aliasa („Mistral Large 5“, „v2“, „2.1“) je drugi model. Broj iza kog sledi
+# slovo ili cifra je količina („128k“), ne verzija.
+_VERSION = r"v?\d+(?:\.\d+)*(?![a-z0-9])"
 
 
 def spans(text: str, alias: str) -> list[tuple[int, int]]:
@@ -33,12 +37,13 @@ def spans(text: str, alias: str) -> list[tuple[int, int]]:
 
     Crtica u aliasu pogađa razmak, crticu ili `_` („mistral-large-4“ ↔ „Mistral Large 4“), a
     nastavak spojen crticom ili tačkom se odbija: „gpt-5“ ne pogađa „gpt-5-mini“, „gpt-5.1“ ni
-    „chatgpt-5“. Odbija se i nastavak posle razmaka iz `_SUFFIXES` („Large 4 Instruct“), a
-    nastavak koji je drugi model iz trackera rešava `_longest`.
+    „chatgpt-5“. Odbija se i nastavak posle razmaka iz `_SUFFIXES` („Large 4 Instruct“) ili broj
+    verzije („Large 5“ za alias „mistral-large“), a nastavak koji je drugi model iz trackera
+    rešava `_longest`.
     """
     body = _SEP.join(map(re.escape, alias.split("-")))
     pattern = (rf"(?<![a-z0-9]){body}"
-               rf"(?![a-z0-9]|[.\u2010\u2011-][a-z0-9]|{_SEP}(?:{_SUFFIXES})\b)")
+               rf"(?![a-z0-9]|[.\u2010\u2011-][a-z0-9]|{_SEP}(?:{_SUFFIXES}\b|{_VERSION}))")
     return [m.span() for m in re.finditer(pattern, text)]
 
 
@@ -146,8 +151,12 @@ def enrich_models(conn: Conn, llm: LLMClient) -> list[dict[str, str]]:
             errors.append({"source": "llm", "kind": "budget", "message": str(exc)})
             break
         # Odsečen izlaz je ValidationFailed; DataError je vrednost koju baza ne prima (NUL u
-        # tekstu, broj van opsega). Sve je plaćeno, pa se par ne ponavlja sutra.
-        except (ValidationFailed, psycopg.DataError):
+        # tekstu). Sve je plaćeno, pa se par ne ponavlja sutra. DataError se beleži i u
+        # runs.errors, jer može doći i iz keša ili budžeta, a tada bi tiho blokirao svaki par.
+        except (ValidationFailed, psycopg.DataError) as exc:
+            if isinstance(exc, psycopg.DataError):
+                errors.append({"source": "llm", "kind": "error",
+                               "message": f"{name}: {type(exc).__name__}"})
             conn.execute(
                 "INSERT INTO review_queue (raw_name, candidate_model_id, reason, payload) "
                 "VALUES (%s, %s, 'extraction_failed', %s)",
