@@ -68,6 +68,52 @@ para (priča o korisniku, 154 znaka RSS teksta) nije dao nijednu vrednost.
 Ograničenje: 10 vrednosti iz 3 najave je malo. Kapija formalno prolazi, ali je dokaz slab;
 popis treba ponoviti kad se skupi više najava.
 
+## `cluster_pairs.csv` (kapija F4, klasterisanje)
+
+100 parova dokumenata objavljenih u razmaku do 72 h, po slojevima kosinusne sličnosti
+(gušće oko verovatnog praga; oko pola iznad podrazumevanih 0,85). Šablon pravi
+`make_cluster_pairs.py`, a kolonu `label` (`isti` / `razlicit`) popunjava vlasnik, u Claude
+aplikaciji kroz panel „Parovi vesti“. Sličnost nije u CSV-u, da ne sugeriše oznaku; ona je,
+sa odlomcima teksta za panel, u `cluster_pairs_meta.json` (u `.gitignore`).
+
+Skripta uzima samo parove **različitih izvora**, jer grupisanje treba da spoji istu vest sa
+dva sajta. Skup od 28. 11. 2026 je napravljen bez tog uslova (kao sa `--isti-izvor`). U
+produkciji je tekst obrisan 7 dana posle obrade (NFR-L-001), pa je odlomak tada samo naslov i
+par se proverava preko URL-a; skripta ispisuje koliko takvih dokumenata ima.
+
+**Isti događaj** = ista konkretna vest (ista najava, isti incident), koju bi u feedu spojio
+u jednu stavku sa više izvora. Ista tema (dve različite Black Friday liste, dve različite
+saradnje OpenAI-ja) nije isti događaj.
+
+```bash
+cd pipeline && uv run --env-file ../.env python ../eval/cluster_eval.py
+```
+
+Ispisuje preciznost i odziv po pragu (sličnost dokument–dokument), predlaže prag (najveći
+odziv uz P ≥ 0,90) i za njega pušta stvarno grupisanje nad svim dokumentima u bazi. Kapija
+F4 se meri na stvarnom grupisanju, jer pipeline poredi dokument sa centroidom događaja, a ne
+sa drugim dokumentom. Grupisanje se pušta run po run kao u dnevnom radu (svaki dokument u
+prvom runu posle objave, u 05:00 UTC), jer je prozor kandidata 72 h pre pokretanja. Radi nad
+privremenim tabelama sesije, pa prave tabele samo čita i sme da se pusti nad produkcijom.
+
+**Rezultat 28. 11. 2026** (oznake vlasnika, 100 parova iz 164 lokalna dokumenta):
+
+- Samo 4 para su `isti`, a tri od njih su Black Friday liste istog sajta. Među izvorima u
+  30 dana gotovo nema vesti koju pokriva više sajtova, pa **odziv nije merljiv**: jedan par
+  je 25 poena.
+- Po parovima, preciznost ≥ 0,90 daje tek prag 0,95, uz odziv 2/4. Na 0,94 je P = 3/5.
+- Nijedan ulaz embeddinga ne razdvaja isti događaj od iste teme (probano: naslov,
+  naslov + 300 znakova, naslov + 2000). U svakoj varijanti neki različiti parovi su
+  sličniji od istih, npr. dve različite DeepMind najave 0,947.
+- Oznake nisu sasvim dosledne definiciji: tri para Black Friday lista su `isti`, dva
+  `razlicit`. Uz 4 pozitivna para to menja rezultat.
+
+Odluka vlasnika (SPEC 14): prag 0,95, što je praktično isključeno grupisanje; stavka
+klasterisanja u kapiji F4 ostaje otvorena i zatvara se u F6, na parovima iz produkcijske
+baze birane među dokumentima **različitih** izvora sa sličnim naslovima, da bude dovoljno
+pravih poklapanja. Merenje traži istu bazu sa embeddingom; posle promene ulaza embeddinga
+treba nov skup parova.
+
 ## Blind test LLM-a (kapija F3)
 
 Isti 30 dokumenata iz baze ide kroz 2–3 kandidata preko prompta `event_summary_v1`. Uzorak je

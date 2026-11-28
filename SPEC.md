@@ -3,7 +3,7 @@
 ```
 Naziv dokumenta:  Specifikacija za implementaciju — AI Tracker (radni naziv)
 Oznaka:           SPEC-AIT-001
-Verzija:          1.5
+Verzija:          1.6
 Datum:            28.11.2026.
 Autor:            Miloš Lazić
 Status:           Odobreno za implementaciju
@@ -17,6 +17,7 @@ Status:           Odobreno za implementaciju
 | 1.3 | 15.11.2026. | Miloš Lazić | 11.1: trošak iz `usage.cost` OpenRouter odgovora umesto `llm_prices.yaml`; timeout i pravila ponavljanja LLM poziva |
 | 1.4 | 15.11.2026. | Miloš Lazić | 9: pun tekst najave sa stranice za RSS stavke laboratorija; 10: pravila LLM dopune; 11.2: granice vrednosti u `ModelFields` |
 | 1.5 | 28.11.2026. | Miloš Lazić | 0.10: pregled Fable 5.2 zamenjen nezavisnim pregledom u posebnoj sesiji (model više nije dostupan); 13: pred-provera vernosti blind testa modelom sudijom i skraćen postupak ocenjivanja; 14: kapija F3 meri ekstrakciju popisom svih vrednosti dopune (`models_extraction.csv`) |
+| 1.6 | 28.11.2026. | Miloš Lazić | 14: stavka klasterisanja kapije F4 ostaje otvorena do F6; do tada prag 0,95 (praktično isključeno grupisanje) |
 
 ---
 
@@ -615,6 +616,8 @@ Izmena 28. 11. 2026 (odluka vlasnika): ekstrakcija se ne meri na 50 nasumičnih 
 
 **Kapija F4:** klasterisanje P ≥ 0,90 i R ≥ 0,80; ≥ 90% vernih sažetaka; prosečna ocena srpskog ≥ 4,0.
 
+Stanje 28. 11. 2026 (odluka vlasnika): **stavka klasterisanja je otvorena**, kriterijum se ne menja. Na `cluster_pairs.csv` (100 parova iz 164 lokalna dokumenta) samo 4 para su isti događaj, pa odziv nije merljiv, a nijedan prag ni ulaz embeddinga ne razdvaja isti događaj od iste teme (`eval/README.md`). Do merenja radi prag 0,95, što je praktično isključeno grupisanje: skoro svaki dokument je svoj događaj, a `n_sources` u skoru je skoro uvek 1. Stavka se zatvara u F6, na parovima iz produkcijske baze birane među dokumentima različitih izvora sa sličnim naslovima. Ostale stavke F4 se ocenjuju normalno, a kapija se vodi kao delimično prošla dok se ova ne zatvori.
+
 ### F5 — Frontend i deploy
 
 - [ ] `export.py` po 12.1, deterministički
@@ -627,6 +630,7 @@ Izmena 28. 11. 2026 (odluka vlasnika): ekstrakcija se ne meri na 50 nasumičnih 
 ### F6 — 30 dana u produkciji
 
 - [ ] Praćenje `runs`, ispravke grešaka kao issue + PR
+- [ ] Zatvaranje otvorene stavke kapije F4: parovi iz produkcije (različiti izvori, slični naslovi), merenje P i R klasterisanja, izbor praga
 - [ ] README: opis, arhitektonski dijagram, uputstvo za lokalno pokretanje, rezultati evaluacije, ograničenja
 
 **Kapija F6:** 30 od 30 dana uspešno; trošak ≤ 5 USD mesečno; README kompletan.

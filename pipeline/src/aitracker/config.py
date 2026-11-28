@@ -42,8 +42,8 @@ def load_sources(path: Path = PIPELINE_ROOT / "config" / "sources.yaml") -> Sour
 
 
 class ClusterConfig(BaseModel):
-    # Isključeno dok prag nije podešen: dokument koji uđe u događaj se više ne grupiše, pa bi
-    # događaji napravljeni lošim pragom ostali zauvek.
+    # Podrazumevano isključeno, da ga ne uključi fajl bez ove sekcije; vrednost je u
+    # config/ranking.yaml. Dokument koji uđe u događaj se više ne grupiše.
     enabled: bool = False
     window_hours: int = Field(default=72, gt=0)
     similarity: float = Field(default=0.85, gt=0, le=1)
