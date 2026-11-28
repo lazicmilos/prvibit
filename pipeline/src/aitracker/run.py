@@ -10,12 +10,15 @@ from datetime import UTC, datetime, timedelta
 from psycopg.types.json import Jsonb
 
 from aitracker.budget import Budget
+from aitracker.cluster import cluster_documents
 from aitracker.config import (
     ConfigError,
+    RankingFile,
     SourceConfig,
     SourcesFile,
     database_url,
     llm_settings,
+    load_ranking,
     load_sources,
     setup_logging,
 )
@@ -54,6 +57,7 @@ class Ctx:
     llm: Callable[[Conn, Budget], LLMClient] | None = None
     # Učitava embedder (sporo, mreža pri prvom pokretanju); None preskače tok vesti.
     embedder: Callable[[], Embedder] | None = None
+    ranking: RankingFile = field(default_factory=RankingFile)
 
 
 @dataclass
@@ -198,6 +202,9 @@ def run(conn: Conn, ctx: Ctx) -> str:
             result.errors += enrich_models(conn, ctx.llm(conn, Budget(conn, run_id, ctx.now)))
         if ctx.embedder is not None:
             result.errors += embed_step(conn, ctx.embedder)
+        # I kad embedding padne: dokumenti sa vektorom iz ranijih dana se grupišu.
+        events = cluster_documents(conn, ctx.ranking.cluster)
+        log.info("klasterisanje", extra={"data": {"events": len(events)}})
         purge_content(conn, ctx.now)  # posle dopune i embeddinga, kojima treba tekst (korak 6)
     except Exception as exc:
         fatal = [{"kind": "fatal", "message": type(exc).__name__}]
@@ -238,7 +245,7 @@ def main() -> int:
         log.warning("LLM nije podešen", extra={"data": {"message": str(exc)}})
     with connect(database_url()) as conn:
         ctx = Ctx(now=datetime.now(UTC), config=load_sources(), client=PoliteClient(), llm=llm,
-                  embedder=load_e5)
+                  embedder=load_e5, ranking=load_ranking())
         run(conn, ctx)
     # `partial` je ispravan ishod (izlaz 0); `failed` izlazi kroz izuzetak.
     return 0

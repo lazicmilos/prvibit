@@ -41,6 +41,19 @@ def load_sources(path: Path = PIPELINE_ROOT / "config" / "sources.yaml") -> Sour
     return SourcesFile.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
 
 
+class ClusterConfig(BaseModel):
+    window_hours: int = Field(default=72, gt=0)
+    similarity: float = Field(default=0.85, gt=0, le=1)
+
+
+class RankingFile(BaseModel):
+    cluster: ClusterConfig = ClusterConfig()
+
+
+def load_ranking(path: Path = PIPELINE_ROOT / "config" / "ranking.yaml") -> RankingFile:
+    return RankingFile.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+
+
 def database_url() -> str:
     url = os.environ.get("DATABASE_URL")
     if not url:

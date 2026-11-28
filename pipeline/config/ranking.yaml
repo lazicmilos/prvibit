@@ -1,0 +1,7 @@
+# Parametri klasterisanja i skora (SPEC 10.2, 10.3). Konačne vrednosti se podešavaju na
+# eval/cluster_pairs.csv u F4; ovo su podrazumevane vrednosti iz SPEC-a.
+cluster:
+  window_hours: 72   # kandidati: događaji sa first_seen najviše ovoliko od vremena dokumenta
+  # Kod multilingual-e5-small i nepovezani tekstovi imaju sličnost oko 0,80 (README), pa je
+  # 0,85 blizu šuma; vrednost se bira na označenim parovima.
+  similarity: 0.85
