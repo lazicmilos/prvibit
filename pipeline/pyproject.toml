@@ -10,7 +10,19 @@ dependencies = [
     "pydantic>=2.7",
     "pyyaml>=6.0",
     "rapidfuzz>=3.14.6",
+    "sentence-transformers>=5.0",
+    "torch>=2.4",  # direktno, da bi važio CPU indeks iz [tool.uv.sources]
 ]
+
+# PyTorch samo za CPU: podrazumevani točak sa PyPI-ja vuče CUDA biblioteke (nekoliko GB), a
+# pipeline radi na GitHub Actions bez GPU-a.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [dependency-groups]
 dev = ["mypy>=1.11", "pytest>=8", "pytest-cov>=5", "ruff>=0.6", "types-PyYAML"]
@@ -35,7 +47,7 @@ files = ["src", "tests", "../eval/blind_test.py", "../eval/judge_claims.py", "..
 mypy_path = "../eval"
 
 [[tool.mypy.overrides]]
-module = "feedparser"
+module = ["feedparser", "sentence_transformers"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

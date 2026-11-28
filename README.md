@@ -69,6 +69,17 @@ korist modela iste porodice ne bi bio uverljiv.
 
 Postupak i skripte: [eval/README.md](eval/README.md).
 
+## Embedding vesti
+
+Korak posle ingest-a upisuje `documents.embedding` (384 dimenzije) za svaki dokument koji ga
+nema, modelom `intfloat/multilingual-e5-small` na zakucanoj reviziji (SPEC 4). Model je ~470 MB
+i preuzima se pri prvom pokretanju (u GitHub Actions jednom, pa iz keša); PyTorch je verzija
+za CPU, ~1,3 GB okruženja. Ako se model ne učita, tok vesti se preskače, pokretanje je
+`partial`, a tracker radi normalno. Testovi koriste lažni embedder i ne pristupaju mreži.
+
+Kod e5 i nepovezani tekstovi imaju kosinusnu sličnost oko 0,80 (izmereno: 0,96 za istu vest,
+0,80 za nepovezane), pa prag klasterisanja mora da se podesi na označenim parovima (F4).
+
 ## Pregled sličnih imena modela
 
 Model čije ime liči na postojeći model iste organizacije ne ulazi u tracker sam, nego u
@@ -110,6 +121,7 @@ pipeline/
     tracker.py            upis modela, aliasa i istorije cena
     review.py             CLI za review_queue
     budget.py             mesečni budžet LLM-a (5 USD), trošak se upisuje u `runs`
+    embed.py              embedding dokumenata (multilingual-e5-small, zakucana revizija)
     llm/                  klijent (OpenRouter, keš, retry), šeme izlaza, promptovi (verzija u imenu)
     sources/              klijenti izvora (RSS, Hacker News, OpenRouter, Hugging Face) i pun tekst najava
   tests/fixtures/         stvarni odgovori izvora

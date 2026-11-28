@@ -21,6 +21,7 @@ from aitracker.config import (
 )
 from aitracker.db import Conn, connect, migrate
 from aitracker.dedup import insert_new, update_hn_points
+from aitracker.embed import Embedder, EmbedError, embed_documents, load_e5
 from aitracker.enrich import enrich_models
 from aitracker.llm.client import LLMClient
 from aitracker.sources.base import (
@@ -51,6 +52,8 @@ class Ctx:
     client: PoliteClient
     # Pravi LLM klijent za dati budžet; None kad LLM_MODEL ili ključ nisu postavljeni.
     llm: Callable[[Conn, Budget], LLMClient] | None = None
+    # Učitava embedder (sporo, mreža pri prvom pokretanju); None preskače tok vesti.
+    embedder: Callable[[], Embedder] | None = None
 
 
 @dataclass
@@ -169,6 +172,16 @@ def purge_content(conn: Conn, now: datetime) -> int:
     return cursor.rowcount
 
 
+def embed_step(conn: Conn, load: Callable[[], Embedder]) -> list[dict[str, str]]:
+    """Embedding novih dokumenata; kvar modela preskače tok vesti, ne i ostatak (NFR-R-002)."""
+    try:
+        count = embed_documents(conn, load())
+    except EmbedError as exc:
+        return [{"source": "embed", "kind": "error", "message": str(exc)}]
+    log.info("embedding", extra={"data": {"documents": count}})
+    return []
+
+
 def run(conn: Conn, ctx: Ctx) -> str:
     """Izvršava pipeline, upisuje red u `runs` (NFR-O-001) i vraća status."""
     migrate(conn)
@@ -181,7 +194,9 @@ def run(conn: Conn, ctx: Ctx) -> str:
                                   "message": "LLM nije podešen; dopuna preskočena"})
         else:
             result.errors += enrich_models(conn, ctx.llm(conn, Budget(conn, run_id, ctx.now)))
-        purge_content(conn, ctx.now)  # posle dopune, kojoj treba tekst (SPEC 10 korak 6)
+        if ctx.embedder is not None:
+            result.errors += embed_step(conn, ctx.embedder)
+        purge_content(conn, ctx.now)  # posle dopune i embeddinga, kojima treba tekst (korak 6)
     except Exception as exc:
         fatal = [{"kind": "fatal", "message": type(exc).__name__}]
         _close_run(conn, run_id, "failed", StepResult(), fatal)
@@ -220,7 +235,8 @@ def main() -> int:
     except ConfigError as exc:
         log.warning("LLM nije podešen", extra={"data": {"message": str(exc)}})
     with connect(database_url()) as conn:
-        ctx = Ctx(now=datetime.now(UTC), config=load_sources(), client=PoliteClient(), llm=llm)
+        ctx = Ctx(now=datetime.now(UTC), config=load_sources(), client=PoliteClient(), llm=llm,
+                  embedder=load_e5)
         run(conn, ctx)
     # `partial` je ispravan ishod (izlaz 0); `failed` izlazi kroz izuzetak.
     return 0
