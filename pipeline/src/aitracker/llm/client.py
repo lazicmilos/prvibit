@@ -37,6 +37,10 @@ class ValidationFailed(LLMError):
     """Izlaz modela ni posle ponovljenog pokušaja ne prolazi šemu."""
 
 
+class OutputTruncated(ValidationFailed):
+    """Izlaz je odsečen na MAX_TOKENS; plaćen je, a ponovni pokušaj bi pao isto."""
+
+
 @dataclass(frozen=True)
 class Usage:
     """Šta je ovaj poziv potrošio; pogodak u kešu ne troši ništa."""
@@ -80,8 +84,14 @@ class LLMClient:
         sleep: Callable[[float], None] = time.sleep,
         prompts: Path = PROMPTS,
         glossary: Path = GLOSSARY,
+        reasoning_effort: str = "none",
     ) -> None:
-        self._conn, self._budget, self.model = conn, budget, model
+        self._conn, self.budget, self.model = conn, budget, model
+        # Neki modeli (npr. sudija u eval/) ne dozvoljavaju isključeno rezonovanje.
+        self._effort = reasoning_effort
+        # Ključ keša se menja samo kad rezonovanje nije isključeno, pa postojeći zapisi važe.
+        self._cache_model = model if reasoning_effort == "none" else (
+            f"{model}#reasoning={reasoning_effort}")
         self._http = httpx.Client(
             transport=transport, timeout=TIMEOUT_S, headers={"Authorization": f"Bearer {api_key}"}
         )
@@ -95,7 +105,7 @@ class LLMClient:
         """Keš → budžet → poziv; neispravan izlaz dobija jedan retry sa porukom o grešci."""
         template = Template((self._prompts / f"{prompt_name}.md").read_text(encoding="utf-8"))
         prompt = template.substitute(variables, glossary=self._glossary)
-        key = cache.cache_key(prompt, prompt_name, self.model)
+        key = cache.cache_key(prompt, prompt_name, self._cache_model)
         if (hit := cache.get(self._conn, key)) is not None:
             try:
                 return schema.model_validate(hit), Usage(cached=True)
@@ -104,12 +114,12 @@ class LLMClient:
         messages = [{"role": "user", "content": prompt}]
         total = Usage()
         for _ in range(2):
-            self._budget.check()
+            self.budget.check()
             content, truncated, usage = self._call(messages)
-            self._budget.charge(usage.cost_usd)
+            self.budget.charge(usage.cost_usd)
             if truncated:
                 # Retry sa istim limitom bi pao isto i bio plaćen drugi put.
-                raise LLMError(f"{prompt_name}: izlaz odsečen na {MAX_TOKENS} tokena")
+                raise OutputTruncated(f"{prompt_name}: izlaz odsečen na {MAX_TOKENS} tokena")
             total = Usage(
                 total.input_tokens + usage.input_tokens,
                 total.output_tokens + usage.output_tokens,
@@ -124,7 +134,8 @@ class LLMClient:
                      "Vrati samo ispravljen JSON."},
                 ]
                 continue
-            cache.put(self._conn, key, prompt_name, self.model, result.model_dump(mode="json"),
+            cache.put(self._conn, key, prompt_name, self._cache_model,
+                      result.model_dump(mode="json"),
                       total.input_tokens, total.output_tokens, total.cost_usd)
             return result, total
         raise ValidationFailed(f"{prompt_name}: izlaz ne prolazi {schema.__name__} posle retry-ja")
@@ -136,7 +147,7 @@ class LLMClient:
             "max_tokens": MAX_TOKENS, "response_format": {"type": "json_object"},
             # Rezonovanje je izmereno trošilo svih 2048 tokena nad tekstom od 200 znakova
             # (finish_reason=length, 7× skuplje); za ekstrakciju i sažetak nije potrebno.
-            "reasoning": {"effort": "none"},
+            "reasoning": {"effort": self._effort},
         }
         error = "nepoznata greška"
         for attempt in range(ATTEMPTS):

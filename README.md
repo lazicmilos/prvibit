@@ -4,8 +4,9 @@ Tracker AI modela i dnevni feed tech vesti na srpskom. Pipeline se pokreće jedn
 prikuplja podatke iz izvora, i (od faze F5) izvozi statički sajt. Specifikacija je u
 [SPEC.md](SPEC.md), arhitektonske odluke u [docs/adr/](docs/adr/).
 
-**Stanje:** F1 (ingest, deduplikacija) radi u produkciji i čeka kapiju od 7 dana; F2 (tracker
-modela) je prošao kapiju; F3 je u toku (LLM klijent). LLM obrada, vesti i sajt dolaze u fazama F3–F5.
+**Stanje:** F1 (ingest, deduplikacija) radi u produkciji; F2 (tracker modela) je prošao
+kapiju; F3 (LLM obrada) ima rezultat blind testa i provere ekstrakcije i čeka potvrdu kapije.
+Vesti i sajt dolaze u fazama F4–F5.
 
 ## Preduslovi
 
@@ -32,6 +33,41 @@ uv run --env-file ../.env python -m aitracker.run
 
 Pokretanje primenjuje migracije, preuzima vesti i modele iz izvora u `config/sources.yaml` i
 upisuje red u tabelu `runs`. Ponovno pokretanje ne pravi duplikate.
+
+Ako su postavljeni `LLM_MODEL` i `OPENROUTER_API_KEY`, pokretanje dopunjuje `NULL` polja modela
+iz najava laboratorija (mesečni budžet 5 USD). Bez njih se korak preskače. U GitHub Actions ključ
+je secret `OPENROUTER_API_KEY`, a model promenljiva repozitorijuma `LLM_MODEL`.
+
+## Izbor LLM modela (blind test, F3)
+
+Izabran je `openai/gpt-6-luna`. Test je urađen 28. 11. 2026: 30 dokumenata (15 najava
+laboratorija, 15 vesti), tri kandidata, prompt `event_summary_v1`, mapiranje oznaka
+nasumično za svaki dokument. Postupak je skraćen odlukom vlasnika (SPEC 13): vernost je
+ocenio model sudija bez provere čoveka, a srpski vlasnik, na prvih 10 dokumenata.
+
+| Model | Verni sažeci (sudija `google/gemini-4-carbon`) | Srpski, prosek 1–5 (vlasnik) | Neuspeli pozivi | Trošak 30 poziva (USD) |
+| --- | --- | --- | --- | --- |
+| `anthropic/claude-haiku-5.5` | 60% (18/30) | 4.20 (n=10) | 0 | 0.0088 |
+| `openai/gpt-6-luna` | 60% (18/30) | 4.00 (n=10) | 0 | 0.0049 |
+| `deepseek/deepseek-v4.1-flash` | 57% (17/30) | 3.80 (n=10) | 0 | 0.0067 |
+
+**Obrazloženje.** Test ne razdvaja modele: vernost se razlikuje za jedan sažetak, a srpski
+za manje od 0,5 poena na 10 ocena, što je u granicama šuma. Kad razlike nisu merljive,
+pravilo postavljeno pre otvaranja ključa bira niži trošak, pa manje oznaka sudije. Po oba
+je prvi `gpt-6-luna` (44% jeftiniji od Haiku-a; 13 oznaka sudije prema 17 i 17). Ocena
+srpskog nije korišćena za izbor: tu je Haiku prvi, a kod pisao Claude, pa tesan izbor u
+korist modela iste porodice ne bi bio uverljiv.
+
+**Ograničenja.**
+
+- Apsolutni udeo vernih nije merenje. Sudija je strog i označava i bezopasne stvari (npr.
+  „tekst ne navodi da je SpaceX kompanija“), pa 60% ne znači da 40% sažetaka izmišlja.
+  Da li bilo koji model ispunjava cilj od 90%, utvrđuje kapija F4 uz proveru vlasnika.
+- Kod `gpt-6-luna` OpenRouter ne podržava `temperature`; ponovljivost se oslanja na keš.
+- Izbor je reverzibilan: promenljiva `LLM_MODEL` (lokalno `.env`, u produkciji promenljiva
+  repozitorijuma).
+
+Postupak i skripte: [eval/README.md](eval/README.md).
 
 ## Pregled sličnih imena modela
 
@@ -66,6 +102,7 @@ pipeline/
   migrations/             numerisani SQL fajlovi
   src/aitracker/
     run.py                orkestrator, upis u `runs`
+    enrich.py             LLM dopuna NULL polja modela iz najava laboratorija
     db.py                 konekcija i runner migracija
     normalize.py          kanonski URL, hash sadržaja
     dedup.py              upis dokumenata bez duplikata
