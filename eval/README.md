@@ -144,6 +144,29 @@ cd pipeline && uv run --env-file ../.env python ../eval/judge_summaries.py
 Prvo pokretanje (30 sažetaka iz lokalnog runa): ocenjeno 30/30, predlog za 8 sažetaka
 (9 tvrdnji, svi citati doslovni), trošak 0,066 USD.
 
+**Rezultat 28. 11. 2026** (`event_summary_v1`, `openai/gpt-6-luna`, oznake vlasnika):
+
+| Metrika | Rezultat | Cilj |
+| --- | --- | --- |
+| Verni sažeci | **73% (22/30)** | ≥ 90% |
+| Ocena srpskog | **4,57** (17 × 5, 13 × 4) | ≥ 4,0 |
+
+Vernost **ne prolazi**. Osam nevernih sažetaka po vrsti greške:
+
+| Vrsta | Događaji | Primer |
+| --- | --- | --- |
+| Izgubljena ograda („reportedly“, „allegedly“) | 63 | „navodno provalili“ postaje „ušli“ |
+| Izmišljena uzročna ili vremenska veza | 33, 35 | „odluka je usledila nakon istraživanja“ |
+| Dodato znanje van teksta | 24, 19 | „Vojska SAD“, „ciljnih molekula“ |
+| Tumačenje u naslovu | 47 | „pokazuje značaj ljudskog rada“ |
+| Dopunjen odsečen izvor | 58 | RSS tekst se prekida usred reči („affe…“) |
+| Nijansa prevoda | 53 | „a couple of days“ → „nekoliko dana“ |
+
+Prve četiri vrste su pravila koja prompt v1 ima samo uopšteno („ne navodi nijednu tvrdnju
+koju tekst ne sadrži“); peta je ulaz, ne model. Sudija i konačna oznaka vlasnika slažu se u
+30/30 (sudija je označio tačno 8 nevernih). Vlasnik je predlog video posle svoje oznake, ali
+prva oznaka pre predloga nije sačuvana, pa ovo nije nezavisno merenje sudije.
+
 ## Blind test LLM-a (kapija F3)
 
 Isti 30 dokumenata iz baze ide kroz 2–3 kandidata preko prompta `event_summary_v1`. Uzorak je

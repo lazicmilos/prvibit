@@ -69,6 +69,10 @@ Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.7); ovd
      `summaries_review_meta.json` (u `.gitignore`, gubi se resetom kontejnera).
    - Lokalni run: 47 sažetaka, 0,008 USD za ceo run, 5 × HTTP 429 (run `partial`). LLM je
      naveo samo jedan pomen modela, pa veza nema (FR-015 radi, ali retko pogađa).
+   - **Ocene vlasnika (28. 11):** srpski 4,57 (prolazi), vernost **73% (22/30), ne prolazi**.
+     Greške: izgubljena ograda, izmišljena uzročna veza, znanje van teksta, tumačenje u
+     naslovu, dopunjen odsečen RSS tekst (`eval/README.md`). Sledeće: `event_summary_v2` sa
+     tim pravilima, isti 30 tekstova, ponovna ocena (stranica za ocenjivanje i sudija postoje).
 3. **`rank.py`:** skor iz SPEC 10.3 i izbor feeda (≤ 10 dnevno, ≤ 4 po kategoriji).
    `min_score` nema vrednost u SPEC-u, pa je treba izabrati i zapisati.
 4. **`link.py`:** spojen (#18), poziva ga korak sažetaka.
