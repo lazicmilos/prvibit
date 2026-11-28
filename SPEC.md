@@ -16,7 +16,7 @@ Status:           Odobreno za implementaciju
 | 1.2 | 10.11.2026. | Miloš Lazić | Odeljak 17: datum dodavanja na OpenRouter prihvaćen kao približan datum izdanja |
 | 1.3 | 15.11.2026. | Miloš Lazić | 11.1: trošak iz `usage.cost` OpenRouter odgovora umesto `llm_prices.yaml`; timeout i pravila ponavljanja LLM poziva |
 | 1.4 | 15.11.2026. | Miloš Lazić | 9: pun tekst najave sa stranice za RSS stavke laboratorija; 10: pravila LLM dopune; 11.2: granice vrednosti u `ModelFields` |
-| 1.5 | 28.11.2026. | Miloš Lazić | 0.10: pregled Fable 5.2 zamenjen nezavisnim pregledom u posebnoj sesiji (model više nije dostupan); 13: pred-provera vernosti blind testa modelom sudijom i skraćen postupak ocenjivanja |
+| 1.5 | 28.11.2026. | Miloš Lazić | 0.10: pregled Fable 5.2 zamenjen nezavisnim pregledom u posebnoj sesiji (model više nije dostupan); 13: pred-provera vernosti blind testa modelom sudijom i skraćen postupak ocenjivanja; 14: kapija F3 meri ekstrakciju popisom svih vrednosti dopune (`models_extraction.csv`) |
 
 ---
 
@@ -602,7 +602,9 @@ Kapija = merljiv kriterijum. Na kapiji agent staje i podnosi izveštaj (pravilo 
 - [ ] Skripta za blind test 2–3 kandidata
 - [ ] LLM dopuna `NULL` polja i `summary_sr` za modele
 
-**Kapija F3:** blind test ocenjen, izabran model upisan u `.env.example` i README sa obrazloženjem; ekstrakcija ≥ 95% tačnih ne-null polja i 0 izmišljenih na `models_gold.csv`.
+**Kapija F3:** blind test ocenjen, izabran model upisan u `.env.example` i README sa obrazloženjem; ekstrakcija ≥ 95% tačnih ne-null polja i 0 izmišljenih na `models_extraction.csv`.
+
+Izmena 28. 11. 2026 (odluka vlasnika): ekstrakcija se ne meri na 50 nasumičnih modela iz `models_gold.csv`, jer njihova polja većinom daju strukturirani izvori, a dopuna nalazi tek nekoliko parova (model, najava) mesečno. Meri se popis: svaka ne-null vrednost koju LLM izvuče iz svih parova dopune (`eval/extraction_check.py`). Skripta predlaže doslovan citat iz najave; presudu za svaku vrednost upisuje proverilac, uz citat, u koloni `checked_by`. Proverilac sme biti asistent, jer je presuda proverljiva iz citata, a model koji izvlači polja nije iz porodice asistenta. `models_gold.csv` ostaje skup kapije F2 (duplikati).
 
 ### F4 — Vesti
 

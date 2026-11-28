@@ -4,7 +4,7 @@ Skupove u ovom folderu **označava vlasnik ručno** (SPEC 0.6 i odeljak 13). Skr
 šablone sa kandidatima i računaju metrike; oznake koje bi generisao model čine evaluaciju
 besmislenom.
 
-## `models_gold.csv` (kapija F2 i F3)
+## `models_gold.csv` (kapija F2)
 
 50 nasumičnih modela iz trackera. Šablon pravi `make_models_gold.py`.
 
@@ -31,6 +31,37 @@ Za svaki model iz uzorka skripta prikaže do 5 najsličnijih modela iz cele baze
 organizacija. Upiši broj kandidata ako je isti model, Enter ako nije, `p` da preskočiš, `q` da
 sačuvaš i izađeš (nastavak sa `--start N`). Skripta upisuje samo kolonu `duplicate_of` i samo
 ono što izabereš. Kandidati su pomoć, nisu odluka: ako sumnjaš, otvori oba linka.
+
+## `models_extraction.csv` (kapija F3, ekstrakcija)
+
+Popis, ne uzorak: svaka ne-null vrednost koju LLM (`model_fields_v2`) izvuče iz svih parova
+(model, najava) koje dopuna nađe. Najava je zvanični izvor, pa je vrednost tačna kad je
+najava navodi za taj model i za sadašnji trenutak.
+
+```bash
+cd pipeline && uv run --env-file ../.env python ../eval/extraction_check.py extract
+uv run python ../eval/extraction_check.py score
+```
+
+`extract` predlaže doslovan citat (`quote`) za svaku vrednost, ali ne daje presudu: broj u
+tekstu ne znači da važi za taj model i trenutak. Proverilac upisuje `verdict` (`podržano`,
+`netačno`, `izmišljeno`), `checked_by` i napomenu. Tekst najava se briše posle 7 dana
+(NFR-L-001), pa `extract` mora da radi nad svežim podacima.
+
+**Rezultat 28. 11. 2026** (najave iz poslednjih 30 dana, lokalni ingest, proverio Claude):
+
+| Prompt | Parova | Vrednosti | Tačno | Netačno | Izmišljeno |
+| --- | --- | --- | --- | --- | --- |
+| `model_fields_v1` | 4 | 11 | 9 | 2 | 0 |
+| `model_fields_v2` | 4 | 10 | 10 | 0 | 0 |
+
+Obe greške v1 su ista greška: najava za Gemini 4 Carbon navodi uvodnu cenu ($2/$10) i cenu
+posle 30. 11. ($4/$20), a model je uzeo kasniju. Mašinski citat je to propustio (broj jeste u
+tekstu), pa skripta više ne daje presudu sama. v2 za više cena vraća `null`. Jedan od četiri
+para (priča o korisniku, 154 znaka RSS teksta) nije dao nijednu vrednost.
+
+Ograničenje: 10 vrednosti iz 3 najave je malo. Kapija formalno prolazi, ali je dokaz slab;
+popis treba ponoviti kad se skupi više najava.
 
 ## Blind test LLM-a (kapija F3)
 
