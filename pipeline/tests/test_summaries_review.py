@@ -55,3 +55,18 @@ def test_score_bez_sablona_daje_poruku(monkeypatch: pytest.MonkeyPatch, tmp_path
     monkeypatch.setattr(summaries_review, "OUT_CSV", tmp_path / "nema.csv")
     monkeypatch.setattr("sys.argv", ["summaries_review.py", "score"])
     assert summaries_review.main() == 1
+
+
+def test_agreement_racuna_samo_ocenjene_dogadjaje() -> None:
+    rows = [_row("1", "da", "4"), _row("2", "ne", "4"), _row("3", "da", "4"),
+            _row("4", "ne", "4"), _row("5", "da", "4")]
+    judge = {"judged": ["1", "2", "3", "4"], "claims": {"1": [{}], "2": [{}]}}
+    # 1: oba; 2: samo sudija; 3: samo vlasnik; 4: nijedan; 5: sudija nije ocenio.
+    assert summaries_review.agreement(rows, judge) == summaries_review.Agreement(1, 1, 1, 1)
+
+
+def test_docs_for_review_jedan_sazetak_po_dogadjaju() -> None:
+    from judge_summaries import docs_for_review
+    row = {"event_id": "7", "title_sr": "Naslov", "summary_sr": "Sažetak"}
+    (doc,) = docs_for_review([row], {"7": "izvor"})
+    assert (doc.doc_id, doc.source, doc.outputs) == ("7", "izvor", {"A": "Naslov\nSažetak"})

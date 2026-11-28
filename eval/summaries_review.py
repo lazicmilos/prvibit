@@ -18,6 +18,7 @@ import sys
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from aitracker.config import database_url
 from aitracker.db import Conn, connect
@@ -26,6 +27,7 @@ from aitracker.summarize import event_text
 HERE = Path(__file__).parent
 OUT_CSV = HERE / "summaries_review.csv"
 OUT_META = HERE / "summaries_review_meta.json"
+JUDGE = HERE / "summaries_review_judge.json"  # predlog sudije (judge_summaries.py), ako postoji
 SIZE = 30
 SEED = 20261128
 FAITHFUL_TARGET, SERBIAN_TARGET = 0.90, 4.0
@@ -93,6 +95,33 @@ def score(rows: Iterable[dict[str, str]]) -> Result:
     return Result(len(rows), faithful, mean)
 
 
+@dataclass(frozen=True)
+class Agreement:
+    """Sudija (označio bar jednu tvrdnju) prema konačnoj oznaci vlasnika (`da`)."""
+
+    both: int  # oba kažu da sažetak ima nepodržanu tvrdnju
+    judge_only: int
+    owner_only: int
+    neither: int
+
+    def line(self) -> str:
+        flagged, owner = self.both + self.judge_only, self.both + self.owner_only
+        return (f"Sudija prema vlasniku: označio {flagged}, od toga vlasnik `da` {self.both}; "
+                f"vlasnik `da` {owner}, od toga sudija označio {self.both}; "
+                f"slaganje {self.both + self.neither}/{sum(vars(self).values())}.")
+
+
+def agreement(rows: Iterable[dict[str, str]], judge: dict[str, Any]) -> Agreement:
+    """Samo događaji koje je sudija ocenio: neocenjen nije isto što i „bez nalaza“."""
+    judged, claims = set(judge["judged"]), judge["claims"]
+    counts = [0, 0, 0, 0]
+    for r in rows:
+        if r["event_id"] in judged:
+            j, o = bool(claims.get(r["event_id"])), r["unsupported_claim"] == "da"
+            counts[(0 if o else 1) if j else (2 if o else 3)] += 1
+    return Agreement(*counts)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("make", "score"))
@@ -102,16 +131,19 @@ def main() -> int:
         print(f"{OUT_CSV.name} ne postoji; prvo `make`.")
         return 1
     with OUT_CSV.open(encoding="utf-8", newline="") as handle:
-        try:
-            r = score(csv.DictReader(handle))
-        except ValueError as exc:
-            print(exc)
-            return 1
+        rows = list(csv.DictReader(handle))
+    try:
+        r = score(rows)
+    except ValueError as exc:
+        print(exc)
+        return 1
     print("| Metrika | Rezultat | Cilj |\n| --- | --- | --- |")
     share = f"{r.faithful / r.n:.0%} ({r.faithful}/{r.n})"
     print(f"| Verni sažeci | {share} | ≥ {FAITHFUL_TARGET:.0%} |")
     print(f"| Ocena srpskog | {r.serbian_mean:.2f} | ≥ {SERBIAN_TARGET:.1f} |")
     print(f"\nKapija F4 (sažeci): {'prolazi' if r.passes else 'ne prolazi'}.")
+    if JUDGE.exists():
+        print(agreement(rows, json.loads(JUDGE.read_text(encoding="utf-8"))).line())
     return 0
 
 
