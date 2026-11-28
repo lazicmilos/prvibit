@@ -38,7 +38,7 @@ Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.6); ovd
 - **#16 (spojen) `cluster.py`:** dodela u najsličniji događaj iz prozora od 72 h pre
   pokretanja; centroid je normalizovan prosek (u Pythonu, pgvector 0.6 nema
   `l2_normalize`); `first_seen` se ne pomera unazad; `processed_at = ctx.now`.
-- **#17 (otvoren, čeka `/code-review 17`):**
+- **#17 (otvoren; pregled urađen, ispravke nalaza su u PR-u):**
   - `eval/make_cluster_pairs.py`, `eval/cluster_eval.py` i `eval/cluster_pairs.csv`, sa
     oznakama vlasnika za svih 100 parova;
   - prag **0,95**, što je praktično isključeno grupisanje;
@@ -53,12 +53,15 @@ Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.6); ovd
 - Odluka: kriterijum F4 se ne ublažava. Stavka se zatvara u F6, na parovima iz
   produkcije sa **različitih izvora** i sličnih naslova.
 - Posledica do tada: skoro svaka vest je svoj događaj, pa je `n_sources` u skoru ≈ 1.
+- Stvarno grupisanje iz opisa #17 (R = 1/4, 159 događaja) je mereno sa jednim „sada“ za sve
+  dokumente i ne važi; `cluster_eval.py` sada pušta run po run. Lokalna baza ne postoji, pa
+  se merenje ponavlja u F6.
 
 ## Ostalo
 
 ### F4
 
-1. Spojiti #17, posle `/code-review 17` i ispravki.
+1. Spojiti #17 (nalazi pregleda su ispravljeni, odgovori su komentar u PR-u).
 2. **Sažeci događaja:** LLM (`event_summary_v1`, Luna) za nove i izmenjene događaje.
    - Otvoreno pitanje: kako znati da je događaj „izmenjen“ posle sažetka. Tabela `events`
      nema kolonu za vreme sažetka; nova kolona je izmena šeme (pravilo 0.4, ADR i

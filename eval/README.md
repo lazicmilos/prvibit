@@ -76,6 +76,11 @@ popis treba ponoviti kad se skupi više najava.
 aplikaciji kroz panel „Parovi vesti“. Sličnost nije u CSV-u, da ne sugeriše oznaku; ona je,
 sa odlomcima teksta za panel, u `cluster_pairs_meta.json` (u `.gitignore`).
 
+Skripta uzima samo parove **različitih izvora**, jer grupisanje treba da spoji istu vest sa
+dva sajta. Skup od 28. 11. 2026 je napravljen bez tog uslova (kao sa `--isti-izvor`). U
+produkciji je tekst obrisan 7 dana posle obrade (NFR-L-001), pa je odlomak tada samo naslov i
+par se proverava preko URL-a; skripta ispisuje koliko takvih dokumenata ima.
+
 **Isti događaj** = ista konkretna vest (ista najava, isti incident), koju bi u feedu spojio
 u jednu stavku sa više izvora. Ista tema (dve različite Black Friday liste, dve različite
 saradnje OpenAI-ja) nije isti događaj.
@@ -85,9 +90,11 @@ cd pipeline && uv run --env-file ../.env python ../eval/cluster_eval.py
 ```
 
 Ispisuje preciznost i odziv po pragu (sličnost dokument–dokument), predlaže prag (najveći
-odziv uz P ≥ 0,90) i za njega pušta stvarno grupisanje nad svim dokumentima u bazi, u
-transakciji koja se poništava. Kapija F4 se meri na stvarnom grupisanju, jer pipeline
-poredi dokument sa centroidom događaja, a ne sa drugim dokumentom.
+odziv uz P ≥ 0,90) i za njega pušta stvarno grupisanje nad svim dokumentima u bazi. Kapija
+F4 se meri na stvarnom grupisanju, jer pipeline poredi dokument sa centroidom događaja, a ne
+sa drugim dokumentom. Grupisanje se pušta run po run kao u dnevnom radu (svaki dokument u
+prvom runu posle objave, u 05:00 UTC), jer je prozor kandidata 72 h pre pokretanja. Radi nad
+privremenim tabelama sesije, pa prave tabele samo čita i sme da se pusti nad produkcijom.
 
 **Rezultat 28. 11. 2026** (oznake vlasnika, 100 parova iz 164 lokalna dokumenta):
 

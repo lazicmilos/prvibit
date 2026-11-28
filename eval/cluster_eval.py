@@ -7,10 +7,13 @@ Pozitivno = vlasnik je označio par kao `isti` događaj. Dva merenja:
 1. Po parovima, za niz pragova: par je „spojen“ kad je kosinusna sličnost embeddinga ≥ prag.
    Brzo, ali nije ono što pipeline radi: on poredi dokument sa centroidom događaja.
 2. Stvarno grupisanje sa izabranim pragom: `cluster_documents` nad svim dokumentima u bazi,
-   u transakciji koja se poništava; par je spojen kad su oba dokumenta u istom događaju.
-   Ovo je metrika kapije (P ≥ 0,90, R ≥ 0,80).
+   pokretanje po pokretanje kao dnevni rad; par je spojen kad su oba dokumenta u istom
+   događaju. Ovo je metrika kapije (P ≥ 0,90, R ≥ 0,80).
 
-Predlog praga: najniži prag po parovima koji daje P ≥ 0,90; među njima najveći odziv.
+Predlog praga: među pragovima sa P ≥ 0,90 onaj sa najvećim odzivom; pri istom odzivu niži.
+
+Skripta samo čita prave tabele: grupisanje ide u privremene tabele sesije, pa se sme
+pustiti i nad produkcijskom bazom dok radi dnevni run.
 """
 
 import argparse
@@ -18,17 +21,20 @@ import csv
 import sys
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, time, timedelta
 from pathlib import Path
 
+import psycopg
+
 from aitracker.cluster import cluster_documents
-from aitracker.config import ClusterConfig, database_url, load_ranking
+from aitracker.config import database_url, load_ranking
 from aitracker.db import Conn, connect
 
 HERE = Path(__file__).parent
 PAIRS = HERE / "cluster_pairs.csv"
 P_TARGET, R_TARGET = 0.90, 0.80
 THRESHOLDS = [round(0.80 + 0.01 * i, 2) for i in range(18)]  # 0,80 … 0,97
+RUN_HOUR = 5  # dnevni run u 05:00 UTC (.github/workflows/daily.yml)
 
 
 @dataclass(frozen=True)
@@ -80,32 +86,57 @@ def pairwise_table(labels: list[bool], sims: list[float]) -> str:
     return "\n".join(lines)
 
 
+def run_at(published: datetime) -> datetime:
+    """Prvi dnevni run posle objave: tada dokument ulazi u grupisanje."""
+    shifted = published.astimezone(UTC) - timedelta(hours=RUN_HOUR)
+    return datetime.combine(shifted.date() + timedelta(days=1), time(RUN_HOUR), UTC)
+
+
 def end_to_end(conn: Conn, pairs: list[tuple[int, int, bool]], threshold: float) -> Counts:
-    """Stvarno grupisanje svih dokumenata sa pragom; izmene u bazi se poništavaju."""
-    params = ClusterConfig(enabled=True, window_hours=load_ranking().cluster.window_hours,
-                           similarity=threshold)
-    try:
-        with conn.transaction():
-            conn.execute("DELETE FROM event_documents")
-            conn.execute("DELETE FROM events")
-            # Najkasnije vreme dokumenta kao „sada“: svi događaji su u prozoru kao u
-            # dnevnom radu, gde dokument stiže u roku od dana od objave.
-            row = conn.execute(
-                "SELECT max(coalesce(published_at, fetched_at)) FROM documents").fetchone()
-            now = row[0] if row and row[0] else datetime.now(UTC)
+    """Stvarno grupisanje svih dokumenata sa pragom, run po run; prave tabele se ne menjaju.
+
+    Jedno „sada“ za sve dokumente bi bilo pogrešno: prozor kandidata je 72 h pre pokretanja,
+    pa dokument stariji od toga ne bi mogao ni u jedan događaj. Zato se dokumenti puštaju
+    redom, kao u dnevnom radu: svaki u prvom runu posle objave, sa `now` = vreme tog runa.
+
+    Grupisanje radi nad privremenim tabelama istih imena (`pg_temp` je prvi u `search_path`),
+    pa nema zaključavanja pravih redova ni rizika da izmena ostane.
+    """
+    params = load_ranking().cluster.model_copy(update={"enabled": True, "similarity": threshold})
+    with conn.transaction():
+        # CREATE TABLE AS čita pravu tabelu `documents` pre nego što privremena postoji.
+        conn.execute(
+            "CREATE TEMP TABLE eval_docs ON COMMIT DROP AS "
+            "SELECT id, published_at, fetched_at, embedding, NULL::timestamptz AS processed_at "
+            "FROM documents WHERE embedding IS NOT NULL")
+        conn.execute("CREATE TEMP TABLE documents ON COMMIT DROP AS "
+                     "SELECT * FROM eval_docs WHERE false")
+        conn.execute("CREATE TEMP TABLE events (id bigint GENERATED ALWAYS AS IDENTITY "
+                     "PRIMARY KEY, centroid vector NOT NULL, first_seen timestamptz NOT NULL, "
+                     "updated_at timestamptz NOT NULL) ON COMMIT DROP")
+        conn.execute("CREATE TEMP TABLE event_documents (event_id bigint, document_id bigint, "
+                     "PRIMARY KEY (event_id, document_id)) ON COMMIT DROP")
+        # `search_path` sa `pg_temp` iza prave šeme bi grupisanje pustio u prave tabele.
+        shadowed = conn.execute(
+            "SELECT bool_and(to_regclass(t) = to_regclass('pg_temp.' || t)) "
+            "FROM unnest(ARRAY['documents', 'events', 'event_documents']) t").fetchone()
+        if not (shadowed and shadowed[0]):
+            raise RuntimeError("privremene tabele ne zaklanjaju prave (search_path)")
+        published = conn.execute(
+            "SELECT id, coalesce(published_at, fetched_at) FROM eval_docs").fetchall()
+        runs: dict[datetime, list[int]] = {}
+        for doc_id, at in published:
+            runs.setdefault(run_at(at), []).append(doc_id)
+        for now in sorted(runs):
+            conn.execute("INSERT INTO documents SELECT * FROM eval_docs WHERE id = ANY(%s)",
+                         (runs[now],))
             cluster_documents(conn, params, now)
-            event: dict[int, int] = {doc: ev for doc, ev in conn.execute(
-                "SELECT document_id, event_id FROM event_documents").fetchall()}
-            result = count((same, event.get(a) is not None and event.get(a) == event.get(b))
-                           for a, b, same in pairs)
-            raise _Rollback(result)
-    except _Rollback as done:
-        return done.counts
-
-
-class _Rollback(Exception):
-    def __init__(self, counts: Counts) -> None:
-        self.counts = counts
+        event: dict[int, int] = {doc: ev for doc, ev in conn.execute(
+            "SELECT document_id, event_id FROM event_documents").fetchall()}
+        result = count((same, event.get(a) is not None and event.get(a) == event.get(b))
+                       for a, b, same in pairs)
+        raise psycopg.Rollback()
+    return result
 
 
 def main() -> int:
@@ -118,6 +149,10 @@ def main() -> int:
         print(f"Neoznačeno {len(missing)} parova: {', '.join(missing[:20])}")
         return 1
     pairs = [(int(r["doc_a"]), int(r["doc_b"]), r["label"] == "isti") for r in rows]
+    labels = [same for _, _, same in pairs]
+    if not any(labels):
+        print("Nijedan par nije `isti`: odziv nije merljiv, pa se prag ne može izabrati.")
+        return 1
     with connect(database_url()) as conn:
         sims = []
         for a, b, _ in pairs:
@@ -128,7 +163,6 @@ def main() -> int:
                 print(f"Par {a}-{b}: dokument ili embedding ne postoji u ovoj bazi.")
                 return 1
             sims.append(float(row[0]))
-        labels = [same for _, _, same in pairs]
         print(f"Parova: {len(pairs)}, od toga `isti`: {sum(labels)}.\n")
         print("Po parovima (sličnost dokument–dokument):\n")
         print(pairwise_table(labels, sims))

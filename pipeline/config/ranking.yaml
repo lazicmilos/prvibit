@@ -5,4 +5,8 @@ cluster:
   # 0,95 je praktično isključeno grupisanje do merenja u F6 (SPEC 14, kapija F4): na
   # eval/cluster_pairs.csv nijedan prag ne razdvaja isti događaj od iste teme, a iznad 0,95
   # nije bilo pogrešnih spajanja (2 od 2). Skoro svaki dokument je svoj događaj.
+  # Dokument koji uđe u događaj se više ne grupiše, pa događaji napravljeni ovim pragom ostaju
+  # kakvi jesu i posle promene praga. Zato visok prag, a ne nizak: novi dokumenti se posle
+  # promene spajaju sa događajima iz poslednjih 72 h, pa propušteno spajanje ostaje samo u
+  # arhivi, a pogrešno bi spojilo dve vesti u jedan objavljen sažetak.
   similarity: 0.95
