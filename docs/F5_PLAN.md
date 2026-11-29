@@ -13,6 +13,7 @@ i otvorena pitanja. Kod sajta se ne piše dok F4 ne prođe.
 | 4 | Domen: `ukontekstu.com` odbijen; kontekst.com je zauzet | 29. 11. 2026. | Traži se novi predlog. |
 | 5 | Prazan feed: `/` prikazuje poslednji dan sa vestima, jasno označen („Poslednje vesti · 28. 11. 2026.“); prag se ne spušta | 29. 11. 2026. | Strana nikad nije prazna, a ništa se ne izmišlja niti krije. Niži prag bi stavio slabe vesti na naslovnu stranu, suprotno FR-014. Ne menja SPEC: prikaz koristi postojeći `feed/index.json` (12.1). |
 | 6 | (Zastarelo, B više nije izabran) Tamna tema za B: topla tamna pozadina (#16130f), narandžasta (#f4a26b) umesto rđastocrvene | 29. 11. 2026. | SPEC 12.2 traži light i dark po `prefers-color-scheme`. Skica „B · Novine, tamna“. |
+| 7 | Tamna tema za H: obrnut monohrom (pozadina #0a0a0a, tekst #f5f5f5, sporedni tekst #a3a3a3, linije #404040), bez boje | 29. 11. 2026. | SPEC 12.2 traži light i dark po `prefers-color-scheme`. Svi parovi su iznad 4,5:1 (NFR-A-001). Skica „H · tamna“. |
 
 ## Skice
 
@@ -75,8 +76,6 @@ Vlasnik je odbio sve kandidate iz ove tabele, kao i `aikontekst.com` (29. 11. 20
 Ime ne blokira F5: do odluke sajt radi na `*.pages.dev`, a ime je jedna konstanta (SPEC 17).
 
 ## Otvorena pitanja
-
-- Tamna tema za H (SPEC 12.2).
 
 - Domen (videti tabelu iznad).
 - Struktura stranice „Kako radi“ (FR-018).
