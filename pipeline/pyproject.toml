@@ -43,7 +43,7 @@ select = ["E", "F", "I", "UP", "B", "S608"]
 
 [tool.mypy]
 strict = true
-files = ["src", "tests", "../eval/blind_test.py", "../eval/judge_claims.py", "../eval/score_blind_test.py", "../eval/extraction_check.py", "../eval/make_cluster_pairs.py", "../eval/cluster_eval.py", "../eval/summaries_review.py", "../eval/judge_summaries.py"]
+files = ["src", "tests", "../eval/blind_test.py", "../eval/judge_claims.py", "../eval/score_blind_test.py", "../eval/extraction_check.py", "../eval/make_cluster_pairs.py", "../eval/cluster_eval.py", "../eval/summaries_review.py", "../eval/judge_summaries.py", "../eval/plant_errors.py", "../eval/faithfulness_eval.py"]
 mypy_path = "../eval"
 
 [[tool.mypy.overrides]]

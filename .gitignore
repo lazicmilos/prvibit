@@ -21,3 +21,6 @@ eval/models_extraction.csv
 eval/cluster_pairs_meta.json
 eval/summaries_review_meta.json
 eval/summaries_review_judge.json
+# Podmetnute greške i nalazi sudija nad sažecima (citati izvora): ostaju lokalno.
+eval/planted_errors.json
+eval/faithfulness_eval.json

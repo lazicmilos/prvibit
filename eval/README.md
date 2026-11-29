@@ -177,6 +177,88 @@ prihvatio. Zato:
 Sledeće merenje (v2) čuva prvu oznaku vlasnika pre predloga, a stranica za ocenjivanje vodi
 proveru tvrdnju po tvrdnju (rečenice sažetka, istaknute reči opreza u izvoru).
 
+## Automatska provera vernosti (kapija F4, sažeci)
+
+**Odluka vlasnika (29. 11. 2026):** vlasnik ne može pouzdano ručno da proveri vernost, pa se
+vernost meri automatski, a **odziv automatske provere meri se na podmetnutim greškama**. Tačan
+odgovor tada daje konstrukcija (zna se šta je i gde izmenjeno), a ne oznaka modela, pa pravilo
+0.6 važi. Tri proverivača:
+
+| Proverivač | Šta je |
+| --- | --- |
+| Determ. | `aitracker/faithfulness.py`, bez LLM-a: ograda iz izvora koje nema u sažetku („reportedly“ se broji, „said“/„according to“ traži bilo koje pripisivanje); broj iz sažetka kog nema u izvoru (9.700 = 9,700, 4,4 = 4.4, i godina); uzročni („zbog“, „jer“) ili vremenski („usledila“, „nakon što“) veznik kad izvor nema nijedan te vrste |
+| Sudija 1 | `google/gemini-4-carbon`, `reasoning=low` (isto kao `judge_summaries.py`) |
+| Sudija 2 | `qwen/qwen4-max`, `reasoning=none`; treća porodica (ni OpenAI, autor sažetaka, ni Google, ni Anthropic, autor koda) |
+
+Oba sudije dobijaju isti prompt `judge_claims_v1` i istu mašinsku proveru citata. Prvi izbor za
+sudiju 2 bio je `mistralai/mistral-large-4-0` (oko 1/3 cene sudije 1), ali ne dozvoljava
+isključeno rezonovanje (HTTP 400), a sa `low` i `minimal` rezonovanje potroši ceo `MAX_TOKENS`
+(odsečen izlaz na 5 od 6 proba poziva). DeepSeek je izostavljen jer je bio kandidat u blind
+testu. Deterministične provere još nisu u `run.py`; čiste su funkcije, da bi kasnije mogle da
+postanu ograda.
+
+```bash
+cd pipeline && uv run python ../eval/plant_errors.py
+uv run --env-file ../.env python ../eval/faithfulness_eval.py
+```
+
+`plant_errors.py` pravi 32 varijante sažetaka iz `summaries_review.csv`, svaku sa tačno jednom
+izmenom jedne od šest vrsta iz merenja v1 (5–6 po vrsti): brisanje postojeće srpske ograde ili
+pripisivanja, umetnut uzrok ili sled, preciziranje iz znanja o svetu („Vojska SAD“, „ciljnih
+molekula“, ime direktora), naslov koji tumači, nastavak odsečenog izvora i promenjena količina
+(tri cifre, tri reči: „Dve“ → „Tri“, „milijardi“ → „miliona“, „nekoliko“ → „desetak“). Izmene su
+ručno napisana tabela u skripti (napisao Claude, bez LLM poziva); skripta proverava da se stari
+tekst pojavljuje tačno jednom, pa je izmena jedina razlika od originala. Da podmetnuta tvrdnja
+zaista nije u izvoru, proverio je Claude čitanjem izvora. Izlaz `planted_errors.json` je u
+`.gitignore`.
+
+`faithfulness_eval.py` pušta sva tri proverivača nad 32 varijante i nad 30 čistih sažetaka v2.
+Pogodak na varijanti:
+
+- determ.: nalaz koga nema na originalu (izmena je jedina razlika, pa ga je ona izazvala);
+- sudija: doslovna tvrdnja koja preklapa izmenjeno mesto (kod brisanja: obuhvata ga). Tvrdnja
+  o drugom delu sažetka se ne računa, jer može biti greška koja je bila i u originalu.
+
+Granica troška je 1,00 USD za celo pokretanje (red u `runs`). Tvrdnje i citati idu u
+`faithfulness_eval.json` (u `.gitignore`, citira izvor); u terminal ide samo tabela i oznake
+varijanti.
+
+**Rezultat 29. 11. 2026** (`event_summary_v2`, `openai/gpt-6-luna`; odziv = pogođeno/podmetnuto):
+
+| Vrsta greške | Determ. | Sudija 1 (Gemini) | Sudija 2 (Qwen) | Unija |
+| --- | --- | --- | --- | --- |
+| Izgubljena ograda | 5/6 | 6/6 | 2/6 | 6/6 |
+| Izmišljena uzročna ili vremenska veza | 4/5 | 2/5 | 3/5 | 5/5 |
+| Dodato znanje van teksta | 0/5 | 5/5 | 3/5 | 5/5 |
+| Tumačenje u naslovu | 0/5 | 4/5 | 4/5 | 4/5 |
+| Dopunjen odsečen izvor | 0/5 | 5/5 | 5/5 | 5/5 |
+| Promenjena količina | 3/6 | 6/6 | 6/6 | 6/6 |
+| **Ukupno** | **12/32** | **28/32** | **23/32** | **31/32** |
+| Čisti v2: označeno sažetaka | 3/30 | 6/30 | 2/30 | 10/30 |
+
+Trošak 0,18 USD sa probama (merenje 0,14 USD). Sudija 2 je u prvom prolazu imao 8 neuspelih
+poziva od 62 (6 prolaznih grešaka provajdera, 2 izlaza van šeme); drugi prolaz je ostalo uzeo iz
+keša i ponovio samo njih, bez neuspeha.
+
+Tumačenje:
+
+- **Unija hvata 31/32**; promašen je samo naslov „Njujork štiti decu od opasnih AI igračaka“
+  (tumačenje), koji nijedan proverivač nije prijavio.
+- **Sudija 1 propušta izmišljen uzrok** (2/5): bez nalaza na „Odluka je usledila nakon što…“,
+  tačno grešci koju je u v1 (događaj 33) našao. Determ. provera tu daje 4/5, pa se dopunjuju.
+- **Sudija 2 slabo hvata izgubljenu ogradu** (2/6), a na čistim sažecima označava najmanje.
+  Kao jedini sudija ne bi bio dovoljan; koristan je u uniji.
+- **Determ. provera je optimistična**: rečnik i podmetnute izmene piše isti autor, pa umetnut
+  „zbog“ ili „usledila“ pogađa rečnik. Jedini uzrok bez reči iz rečnika („Kako aplikacije stižu
+  tek…, interfejsi su…“) je promašen, kao i sve tri promene količine rečima. Za znanje van
+  teksta, tumačenje i dopunu odsečenog izvora nema pravilo i daje 0.
+- 5–6 varijanti po vrsti: jedna varijanta je 17–20 poena, pa je odziv po vrsti grub.
+- Na čistim sažecima nalaz nije greška: tačan odgovor tu ne postoji, pa preciznost nije
+  izmerena. Sudija 1 označava istih 6 sažetaka kao `summaries_review_judge.json` (isti keš), među
+  njima i „nekoliko dana“ za „a couple of days“ (53), grešku iz v1. Sva tri determ. nalaza su, po
+  čitanju (Claude), lažna uzbuna: ograda iz izostavljene rečenice (24), „zbog koje“ kao prevod
+  „that makes“ (58) i imenica „claims“ (42).
+
 ## Blind test LLM-a (kapija F3)
 
 Isti 30 dokumenata iz baze ide kroz 2–3 kandidata preko prompta `event_summary_v1`. Uzorak je
