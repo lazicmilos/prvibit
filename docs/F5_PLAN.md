@@ -80,6 +80,4 @@ Ime ne blokira F5: do odluke sajt radi na `*.pages.dev`, a ime je jedna konstant
 
 - Analitika poseta: nije odlučeno. Ako se uvodi, mora biti besplatna i navedena na „Kako radi“.
 - Skica H još ima „Kako“ u glavnoj navigaciji; po odluci 8 link ide samo u podnožje.
-
 - Domen (videti tabelu iznad).
-- Struktura stranice „Kako radi“ (FR-018).
