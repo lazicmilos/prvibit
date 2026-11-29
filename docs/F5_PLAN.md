@@ -9,7 +9,8 @@ i otvorena pitanja. Kod sajta se ne piše dok F4 ne prođe.
 | --- | --- | --- | --- |
 | 1 | Ime proizvoda: **Kontekst** | 29. 11. 2026. | Ima dvostruko značenje: context window je ključno polje modela, a sajt daje kontekst vestima. Kratko je i bez „AI“ u imenu. |
 | 2 | Vizija ostaje kao u SPEC 1: tracker modela je jezgro, a feed donosi samo najbitnije vesti (≤ 10 dnevno) | 29. 11. 2026. | Ime ne sme da obeća širok tech portal: tu bi sajt bio slabiji od velikih portala, a diferencijator su strukturirani podaci o modelima na srpskom. |
-| 3 | Vizuelni pravac: B („Novine“) kao osnova, uz elemente pravca A | 29. 11. 2026. | Vlasnik je izabrao B. Predlog kombinacije D je na skicama i čeka potvrdu. |
+| 3 | Vizuelni pravac: **B („Novine“)** | 29. 11. 2026. | Vlasnik je izabrao B. Kombinacije A + B (D) i C su odbačene. B odgovara SPEC 12.2 (`/` = feed + najnoviji modeli), pa ne traži izmenu SPEC-a. Tabela modela ostaje glavni element na `/modeli`. Rizik: početna strana zavisi od kvaliteta feeda, koji je trenutno najslabiji deo sistema (videti otvorena pitanja). |
+| 4 | Domen: `ukontekstu.com` odbijen; kontekst.com je zauzet | 29. 11. 2026. | Traži se novi predlog. |
 
 ## Skice
 
@@ -18,7 +19,7 @@ Artifakt sa skicama: https://claude.ai/artifact/NBFWmHzmcsHE1aKKqu4beA (privatan
 - A · Tabela: tracker prvi, Inter i JetBrains Mono, bela pozadina i plava boja.
 - B · Novine: feed prvi, Source Serif 4 i Inter, topla pozadina boje papira i rđastocrvena boja.
 - C · Terminal: tamno i gusto, ceo sajt u monospace fontu (odbačeno).
-- D · A + B: tipografija i boje iz B, raspored iz A (tabela modela pre feeda), svetla i tamna tema.
+- D · A + B: tipografija i boje iz B, raspored iz A, svetla i tamna tema (odbačeno).
 
 ## Domen
 
@@ -39,7 +40,6 @@ i da li Cloudflare Registrar prodaje taj TLD (SPEC 17).
 ## Otvorena pitanja
 
 - Domen (videti tabelu iznad).
-- Potvrda kombinacije D, ili izmene.
 - Šta početna strana prikazuje kad je feed prazan ili slab.
 - Struktura stranice „Kako radi“ (FR-018).
-- Da li ruta `/` ostaje „feed + 5 modela“ (SPEC 12.2) ili tabela ide prva. Ako tabela ide prva, treba izmeniti SPEC 12.2 uz odobrenje vlasnika.
+- Tamna tema za pravac B (SPEC 12.2 traži light i dark).
