@@ -74,6 +74,20 @@ Provera .com preko Verisign RDAP-a, 29. 11. 2026.
 
 Vlasnik je odbio sve kandidate iz ove tabele, kao i `aikontekst.com` (29. 11. 2026.). Slobodni opisni .com, nepredloženi kao izbor: aipregled, aiindeks, aihronika, aisazeto.
 
+Zahtev vlasnika (29. 11. 2026.): ime zvučno na srpskom kao „Kontekst“, a domen isti kao ime. „Context“ (engleski) je odbačen: gubi srpski identitet i ne može da se nađe pretragom.
+
+Sve kratke uobičajene srpske reči su zauzete na .com (provereno 37, npr. vektor, prizma, obzor, jezgro, puls, iskra, uvid). Kandidati sa istim imenom i domenom (.com preko Verisign RDAP-a; .rs preko DNS-a, NXDOMAIN = verovatno slobodan, potvrditi na RNIDS-u):
+
+| Ime | Smisao | .com | .rs |
+| --- | --- | --- | --- |
+| Poenta | „poenta“ vesti: suština, ono što treba da znaš | zauzet | verovatno slobodan |
+| Ključno | ono što je ključno; i „ključ“ | slobodan | verovatno slobodan |
+| Sažeto | sve bitno, sažeto | zauzet | verovatno slobodan |
+| Jezgrovito | kratko i suštinski; „jezgro“ | slobodan | verovatno slobodan |
+| Kontekst | (izabrano ime) | zauzet | zauzet; kontekst.tech slobodan po registru |
+
+`.rs` ne prodaje Cloudflare Registrar (koliko je poznato), nego registrari ovlašćeni kod RNIDS-a; DNS i Pages mogu ostati na besplatnom Cloudflare nalogu. To menja podrazumevanu vrednost u SPEC 17 (.com preko Cloudflare Registrara).
+
 Ime ne blokira F5: do odluke sajt radi na `*.pages.dev`, a ime je jedna konstanta (SPEC 17).
 
 ## Otvorena pitanja
