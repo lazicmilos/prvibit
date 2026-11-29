@@ -259,6 +259,45 @@ Tumačenje:
   čitanju (Claude), lažna uzbuna: ograda iz izostavljene rečenice (24), „zbog koje“ kao prevod
   „that makes“ (58) i imenica „claims“ (42).
 
+## Poređenje modela za sažetke (kapija F4, odluka 29. 11. 2026)
+
+```bash
+cd pipeline && uv run --env-file ../.env python ../eval/compare_models.py
+```
+
+Isti 30 tekstova kroz promptove pipeline-a (`event_summary_v2`) sa šest modela; dva sudije
+(`judge_claims_v2`: Gemini 4 Carbon i Qwen4 Max) označavaju tvrdnje koje izvor ne podržava i
+svakoj daju vrstu: `ograda`, `uzrok`, `cinjenica`, `broj`, `naslov` ili `prevod`. **Ozbiljnost
+određuje tabela vrsta, ne model:** sitna je samo `prevod` (neodređena reč ili količina
+prevedena nepreciznije, bez promene ko je šta uradio i koji je broj). Primeri u promptu sudije
+nisu iz uzorka. Rezultat je u `model_compare.json` (u `.gitignore`, citira izvor).
+
+Sudije na podmetnutim greškama (`planted_errors.json`, 32): ozbiljna tvrdnja na izmenjenom
+mestu **32/32**; vrsta tačna 29/32 (naslov 3/5, uzrok 4/5).
+
+| Model | Sa ozbiljnom greškom | Sa bilo kojom | USD/mesec, gornja granica |
+| --- | --- | --- | --- |
+| `openai/gpt-6.1-terra` | 3/30 | 3/30 | ~2,0 |
+| `openai/gpt-6-luna-pro` | 6/30 | 8/30 | ~0,6 |
+| `openai/gpt-6-luna` | 7/30 | 8/30 | ~0,5 |
+| `deepseek/deepseek-v4.1-flash` | 7/30 | 9/30 | ~0,2 |
+| `anthropic/claude-haiku-5.5` | 13/30 | 13/30 | ~0,4 |
+| `z-ai/glm-5.3-flashx` (sa `minimal` rezonovanjem; `none` odbija) | 15/30 | 18/30 | ~0,4 |
+
+Mesečna cena je za 1000 sažetaka (gornja granica; lokalni run je dao ~7 vesti dnevno). Ukupan
+trošak merenja 0,97 USD. Ograničenja:
+
+- Na 30 tekstova razlika 3 prema 6–7 nije statistički sigurna; Haiku i GLM su jasno lošiji.
+- Sudije imaju i lažne uzbune: od 3 Terrina nalaza jedan je stvaran (63, izjava pripisana
+  pogrešnom govorniku), jedan granični (47), jedan cepidlačenje („kompanija SpaceX“).
+  Preciznost sudija nije izmerena.
+- Podmetnute greške je napisao isti agent koji je pisao provere (videti odeljak iznad).
+
+**Odluka vlasnika:** nijedan model ne piše bez ozbiljnih grešaka, pa se kapija „nula ozbiljnih“
+ostvaruje u pipeline-u: sažetke piše `openai/gpt-6-luna-pro`, a svaki pre objave proverava
+sudija; sažetak sa ozbiljnom tvrdnjom se piše ponovo, a ako ni tada ne prođe, događaj se ne
+objavljuje (ADR-003, poseban PR).
+
 ## Blind test LLM-a (kapija F3)
 
 Isti 30 dokumenata iz baze ide kroz 2–3 kandidata preko prompta `event_summary_v1`. Uzorak je
