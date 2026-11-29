@@ -19,3 +19,5 @@ eval/blind_test_judge_meta.json
 # Citati iz najava (NFR-L-001): u repo ide samo zbirna tabela iz eval/README.
 eval/models_extraction.csv
 eval/cluster_pairs_meta.json
+eval/summaries_review_meta.json
+eval/summaries_review_judge.json

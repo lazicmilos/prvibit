@@ -3,7 +3,7 @@
 ```
 Naziv dokumenta:  Specifikacija za implementaciju — AI Tracker (radni naziv)
 Oznaka:           SPEC-AIT-001
-Verzija:          1.6
+Verzija:          1.7
 Datum:            28.11.2026.
 Autor:            Miloš Lazić
 Status:           Odobreno za implementaciju
@@ -18,6 +18,7 @@ Status:           Odobreno za implementaciju
 | 1.4 | 15.11.2026. | Miloš Lazić | 9: pun tekst najave sa stranice za RSS stavke laboratorija; 10: pravila LLM dopune; 11.2: granice vrednosti u `ModelFields` |
 | 1.5 | 28.11.2026. | Miloš Lazić | 0.10: pregled Fable 5.2 zamenjen nezavisnim pregledom u posebnoj sesiji (model više nije dostupan); 13: pred-provera vernosti blind testa modelom sudijom i skraćen postupak ocenjivanja; 14: kapija F3 meri ekstrakciju popisom svih vrednosti dopune (`models_extraction.csv`) |
 | 1.6 | 28.11.2026. | Miloš Lazić | 14: stavka klasterisanja kapije F4 ostaje otvorena do F6; do tada prag 0,95 (praktično isključeno grupisanje) |
+| 1.7 | 28.11.2026. | Miloš Lazić | 8: `events.summarized_at` (ADR-002, migracija `002`); 10: sažetak za događaj bez sažetka ili izmenjen posle njega |
 
 ---
 
@@ -272,7 +273,8 @@ CREATE TABLE events (
   centroid    vector(384) NOT NULL,
   first_seen  TIMESTAMPTZ NOT NULL,
   updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  feed_date   DATE                                -- dan u čijem feedu se pojavio; NULL = nije ušao
+  feed_date   DATE,                               -- dan u čijem feedu se pojavio; NULL = nije ušao
+  summarized_at TIMESTAMPTZ                       -- ADR-002, migracija 002; NULL = nema sažetka
 );
 
 CREATE TABLE event_documents (
@@ -397,7 +399,7 @@ Hash sadržaja: sha256 nad tekstom posle uklanjanja HTML-a, spajanja razmaka i l
 4. **Tok vesti:**
     1. Embedding novih dokumenata.
     2. Klasterisanje (10.2).
-    3. LLM sažetak za nove ili izmenjene događaje.
+    3. LLM sažetak za nove ili izmenjene događaje: `summarized_at IS NULL OR summarized_at < updated_at` (ADR-002).
     4. Skor (10.3) i izbor feeda za današnji dan.
 5. **Povezivanje** (`link.py`) — `mentioned_models` iz sažetka se normalizuju i traže u `model_aliases`; samo tačno poklapanje pravi red u `model_events`. Nema kreiranja modela.
 6. **Čišćenje** — `documents.content = NULL` za dokumente obrađene pre više od 7 dana.

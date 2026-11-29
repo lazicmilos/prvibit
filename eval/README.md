@@ -114,6 +114,69 @@ baze birane među dokumentima **različitih** izvora sa sličnim naslovima, da b
 pravih poklapanja. Merenje traži istu bazu sa embeddingom; posle promene ulaza embeddinga
 treba nov skup parova.
 
+## `summaries_review.csv` (kapija F4, sažeci)
+
+30 nasumičnih sažetaka događaja iz baze. Šablon pravi `summaries_review.py make`; vlasnik
+upisuje `unsupported_claim` (`da` ako sažetak ima tvrdnju, broj ili ime koje tekst izvora ne
+sadrži) i `serbian_quality` (1–5). Za F4 nema skraćenog postupka: vernost proverava vlasnik
+(SPEC 13). Tekst koji je model video je u `summaries_review_meta.json` (u `.gitignore`,
+NFR-L-001); šablon se pravi pre nego što se tekst obriše, 7 dana posle obrade.
+
+```bash
+cd pipeline && uv run --env-file ../.env python ../eval/summaries_review.py make
+cd pipeline && uv run --env-file ../.env python ../eval/summaries_review.py score
+```
+
+`score` ispisuje udeo vernih i prosečnu ocenu srpskog (cilj ≥ 90% i ≥ 4,0) i odbija fajl sa
+neocenjenim redom.
+
+**Predlog sudije (odluka vlasnika 28. 11. 2026, varijanta B):** `judge_summaries.py` pušta
+istog sudiju i prompt kao blind test (`judge_claims.py`, `google/gemini-4-carbon`) nad svakim
+sažetkom i piše `summaries_review_judge.json` (u `.gitignore`, citira izvor). Predlog nije
+oznaka: vlasnik i dalje označava svaki red, a predlog vidi tek posle svoje oznake, da ga ne bi
+usmerio. Ako fajl postoji, `score` ispisuje i slaganje sudije sa konačnom oznakom vlasnika:
+podatak za kasniju odluku da li sudija sme da preuzme deo posla.
+
+```bash
+cd pipeline && uv run --env-file ../.env python ../eval/judge_summaries.py
+```
+
+Prvo pokretanje (30 sažetaka iz lokalnog runa): ocenjeno 30/30, predlog za 8 sažetaka
+(9 tvrdnji, svi citati doslovni), trošak 0,066 USD.
+
+**Rezultat 28. 11. 2026** (`event_summary_v1`, `openai/gpt-6-luna`, oznake vlasnika):
+
+| Metrika | Rezultat | Cilj |
+| --- | --- | --- |
+| Verni sažeci | **73% (22/30)** | ≥ 90% |
+| Ocena srpskog | **4,57** (17 × 5, 13 × 4) | ≥ 4,0 |
+
+Vernost **ne prolazi**. Osam nevernih sažetaka po vrsti greške:
+
+| Vrsta | Događaji | Primer |
+| --- | --- | --- |
+| Izgubljena ograda („reportedly“, „allegedly“) | 63 | „navodno provalili“ postaje „ušli“ |
+| Izmišljena uzročna ili vremenska veza | 33, 35 | „odluka je usledila nakon istraživanja“ |
+| Dodato znanje van teksta | 24, 19 | „Vojska SAD“, „ciljnih molekula“ |
+| Tumačenje u naslovu | 47 | „pokazuje značaj ljudskog rada“ |
+| Dopunjen odsečen izvor | 58 | RSS tekst se prekida usred reči („affe…“) |
+| Nijansa prevoda | 53 | „a couple of days“ → „nekoliko dana“ |
+
+Prve četiri vrste su pravila koja prompt v1 ima samo uopšteno („ne navodi nijednu tvrdnju
+koju tekst ne sadrži“); peta je ulaz, ne model.
+
+**Kako je nastala oznaka (važno za tumačenje):** vlasnik je u prvom prolazu označio svih 30
+kao verne; svih 8 `da` je predlog sudije koji je vlasnik proverio uz citat iz izvora i
+prihvatio. Zato:
+
+- 8 nevernih su potvrđene greške (preciznost sudije 8/8 prema vlasniku);
+- šta je sudija propustio nije poznato: „ne“ na ostalih 22 nije nezavisna provera, jer
+  čitanje „za smisao“ ove greške ne hvata;
+- **73% je gornja granica vernosti**, a „slaganje 30/30“ iz `score` ne meri sudiju.
+
+Sledeće merenje (v2) čuva prvu oznaku vlasnika pre predloga, a stranica za ocenjivanje vodi
+proveru tvrdnju po tvrdnju (rečenice sažetka, istaknute reči opreza u izvoru).
+
 ## Blind test LLM-a (kapija F3)
 
 Isti 30 dokumenata iz baze ide kroz 2–3 kandidata preko prompta `event_summary_v1`. Uzorak je

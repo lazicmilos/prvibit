@@ -40,6 +40,7 @@ from aitracker.sources.hackernews import HackerNewsSource
 from aitracker.sources.huggingface import HuggingFaceSource
 from aitracker.sources.openrouter import OpenRouterSource
 from aitracker.sources.rss import RssSource
+from aitracker.summarize import summarize_events
 from aitracker.tracker import upsert_models
 
 log = logging.getLogger("aitracker.run")
@@ -200,6 +201,14 @@ def cluster_step(conn: Conn, ctx: Ctx) -> list[dict[str, str]]:
     return []
 
 
+def summary_step(conn: Conn, llm: LLMClient, now: datetime) -> list[dict[str, str]]:
+    """Sažeci i veze sa modelima; greška baze ne obara run i ne preskače brisanje (NFR-R-002)."""
+    try:
+        return summarize_events(conn, llm, now)
+    except psycopg.Error as exc:
+        return [{"source": "summary", "kind": "error", "message": type(exc).__name__}]
+
+
 def run(conn: Conn, ctx: Ctx) -> str:
     """Izvršava pipeline, upisuje red u `runs` (NFR-O-001) i vraća status."""
     migrate(conn)
@@ -207,17 +216,20 @@ def run(conn: Conn, ctx: Ctx) -> str:
     run_id: int = row.fetchone()[0]  # type: ignore[index]
     try:
         result = ingest(conn, ctx)
-        if ctx.llm is None:
+        llm = ctx.llm(conn, Budget(conn, run_id, ctx.now)) if ctx.llm else None
+        if llm is None:
             result.errors.append({"source": "llm", "kind": "disabled",
-                                  "message": "LLM nije podešen; dopuna preskočena"})
+                                  "message": "LLM nije podešen; dopuna i sažeci preskočeni"})
         else:
-            result.errors += enrich_models(conn, ctx.llm(conn, Budget(conn, run_id, ctx.now)))
+            result.errors += enrich_models(conn, llm)
         if ctx.embedder is not None:
             result.errors += embed_step(conn, ctx.embedder)
             # I kad embedding padne: dokumenti sa vektorom iz ranijih dana se grupišu.
             if ctx.ranking.cluster.enabled:
                 result.errors += cluster_step(conn, ctx)
-        purge_content(conn, ctx.now)  # posle dopune i embeddinga, kojima treba tekst (korak 6)
+        if llm is not None:
+            result.errors += summary_step(conn, llm, ctx.now)
+        purge_content(conn, ctx.now)  # posle dopune, embeddinga i sažetaka, kojima treba tekst
     except Exception as exc:
         fatal = [{"kind": "fatal", "message": type(exc).__name__}]
         _close_run(conn, run_id, "failed", StepResult(), fatal)
