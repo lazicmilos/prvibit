@@ -14,6 +14,7 @@ i otvorena pitanja. Kod sajta se ne piše dok F4 ne prođe.
 | 5 | Prazan feed: `/` prikazuje poslednji dan sa vestima, jasno označen („Poslednje vesti · 28. 11. 2026.“); prag se ne spušta | 29. 11. 2026. | Strana nikad nije prazna, a ništa se ne izmišlja niti krije. Niži prag bi stavio slabe vesti na naslovnu stranu, suprotno FR-014. Ne menja SPEC: prikaz koristi postojeći `feed/index.json` (12.1). |
 | 6 | (Zastarelo, B više nije izabran) Tamna tema za B: topla tamna pozadina (#16130f), narandžasta (#f4a26b) umesto rđastocrvene | 29. 11. 2026. | SPEC 12.2 traži light i dark po `prefers-color-scheme`. Skica „B · Novine, tamna“. |
 | 7 | Tamna tema za H: topli grafit (pozadina #24221f, tekst #ece7df, sporedni tekst #b8b1a6, linije #48443e), bez boje. Prva verzija (#0a0a0a) je odbijena kao pretamna | 29. 11. 2026. | SPEC 12.2 traži light i dark po `prefers-color-scheme`. Svi parovi su iznad 4,5:1 (NFR-A-001). Skica „H · tamna“. |
+| 8 | „Kako radi“ (FR-018): kratko gore, detalji na rasklapanje (`<details>`, radi bez JavaScript-a) | 29. 11. 2026. | Gore tri tačke na jednom ekranu telefona: odakle su podaci, da sažetke piše AI (i da može da pogreši), kako se biraju vesti. Ispod se rasklapaju: formula skora, svi izvori sa težinama, tačnost sažetaka, šta ne znamo, troškovi i kod. Ispunjava FR-018 bez izmene SPEC-a. Skica na stranici „Kako radi“. |
 
 ## Skice
 
@@ -76,6 +77,12 @@ Vlasnik je odbio sve kandidate iz ove tabele, kao i `aikontekst.com` (29. 11. 20
 Ime ne blokira F5: do odluke sajt radi na `*.pages.dev`, a ime je jedna konstanta (SPEC 17).
 
 ## Otvorena pitanja
+
+- „Kako radi“, broj za tačnost sažetaka: objavljuju se rezultati kapije F4 (vlasnik ocenjuje). Do tada stoji `[F4]`, a stranica ne ide u produkciju sa praznim mestom.
+- „Kako radi“, ograničenje „ista priča ponekad dvaput“: tačno dok je klasterisanje isključeno (prag 0,95). Ukloniti kad se stavka zatvori u F6.
+- Analitika poseta: nije odlučeno. Ako se uvodi, mora biti besplatna i navedena na „Kako radi“.
+- Da li je repo javan (link „Kod“ na „Kako radi“ i „Grešku prijavi na GitHub-u“).
+- Blok „Poslednje pokretanje“ na „Kako radi“ čita `meta.json` (`generated_at`, `last_run_status`). Broj novih modela i vesti nije u `meta.json` (SPEC 12.1); ako se želi, to je izmena formata izvoza i traži ADR.
 
 - Domen (videti tabelu iznad).
 - Struktura stranice „Kako radi“ (FR-018).
