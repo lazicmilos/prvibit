@@ -24,3 +24,4 @@ eval/summaries_review_judge.json
 # Podmetnute greške i nalazi sudija nad sažecima (citati izvora): ostaju lokalno.
 eval/planted_errors.json
 eval/faithfulness_eval.json
+eval/model_compare.json
