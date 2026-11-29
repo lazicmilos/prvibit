@@ -3,7 +3,7 @@
 ```
 Naziv dokumenta:  Specifikacija za implementaciju — AI Tracker (radni naziv)
 Oznaka:           SPEC-AIT-001
-Verzija:          1.7
+Verzija:          1.8
 Datum:            28.11.2026.
 Autor:            Miloš Lazić
 Status:           Odobreno za implementaciju
@@ -19,6 +19,7 @@ Status:           Odobreno za implementaciju
 | 1.5 | 28.11.2026. | Miloš Lazić | 0.10: pregled Fable 5.2 zamenjen nezavisnim pregledom u posebnoj sesiji (model više nije dostupan); 13: pred-provera vernosti blind testa modelom sudijom i skraćen postupak ocenjivanja; 14: kapija F3 meri ekstrakciju popisom svih vrednosti dopune (`models_extraction.csv`) |
 | 1.6 | 28.11.2026. | Miloš Lazić | 14: stavka klasterisanja kapije F4 ostaje otvorena do F6; do tada prag 0,95 (praktično isključeno grupisanje) |
 | 1.7 | 28.11.2026. | Miloš Lazić | 8: `events.summarized_at` (ADR-002, migracija `002`); 10: sažetak za događaj bez sažetka ili izmenjen posle njega |
+| 1.8 | 29.11.2026. | Miloš Lazić | 10: provera sažetka pre objave (ADR-003); 13, 14: vernost za kapiju F4 meri se automatski, kriterijum „nula ozbiljnih grešaka“ u objavljenim sažecima, uz odziv sudije na podmetnutim greškama |
 
 ---
 
@@ -399,7 +400,7 @@ Hash sadržaja: sha256 nad tekstom posle uklanjanja HTML-a, spajanja razmaka i l
 4. **Tok vesti:**
     1. Embedding novih dokumenata.
     2. Klasterisanje (10.2).
-    3. LLM sažetak za nove ili izmenjene događaje: `summarized_at IS NULL OR summarized_at < updated_at` (ADR-002).
+    3. LLM sažetak za nove ili izmenjene događaje: `summarized_at IS NULL OR summarized_at < updated_at` (ADR-002). Pre upisa ga proverava sudija; sažetak sa ozbiljnom tvrdnjom koju izvor ne podržava piše se još jednom, a ako ni tada ne prođe, događaj se ne objavljuje (ADR-003). Modeli su u `config/llm.yaml`.
     4. Skor (10.3) i izbor feeda za današnji dan.
 5. **Povezivanje** (`link.py`) — `mentioned_models` iz sažetka se normalizuju i traže u `model_aliases`; samo tačno poklapanje pravi red u `model_events`. Nema kreiranja modela.
 6. **Čišćenje** — `documents.content = NULL` za dokumente obrađene pre više od 7 dana.
@@ -617,6 +618,8 @@ Izmena 28. 11. 2026 (odluka vlasnika): ekstrakcija se ne meri na 50 nasumičnih 
 - [ ] Sažeci događaja; šablon `eval/summaries_review.csv`
 
 **Kapija F4:** klasterisanje P ≥ 0,90 i R ≥ 0,80; ≥ 90% vernih sažetaka; prosečna ocena srpskog ≥ 4,0.
+
+Izmena 29. 11. 2026 (odluka vlasnika, izuzetak od pravila 0.6 i SPEC 13 za vernost): vlasnik ne može pouzdano ručno da proveri vernost (u v1 nije uočio nijednu od 8 grešaka u prvom prolazu), pa se vernost meri automatski. Stavka vernosti glasi: **nula objavljenih sažetaka sa ozbiljnom greškom** po sudiji iz pipeline-a (ADR-003), uz **odziv tog sudije ≥ 90% na podmetnutim greškama** poznate vrste i mesta (`eval/plant_errors.py`) i **udeo zadržanih događaja ≤ 20%**. Ozbiljnost određuje tabela vrsta u `aitracker/verify.py` (sitna je samo neprecizan prevod), ne model. Rezultat se objavljuje kao automatska procena, sa izmerenim odzivom. Ocena srpskog ostaje vlasnikova.
 
 Stanje 28. 11. 2026 (odluka vlasnika): **stavka klasterisanja je otvorena**, kriterijum se ne menja. Na `cluster_pairs.csv` (100 parova iz 164 lokalna dokumenta) samo 4 para su isti događaj, pa odziv nije merljiv, a nijedan prag ni ulaz embeddinga ne razdvaja isti događaj od iste teme (`eval/README.md`). Do merenja radi prag 0,95, što je praktično isključeno grupisanje: skoro svaki dokument je svoj događaj, a `n_sources` u skoru je skoro uvek 1. Stavka se zatvara u F6, na parovima iz produkcijske baze birane među dokumentima različitih izvora sa sličnim naslovima. Ostale stavke F4 se ocenjuju normalno, a kapija se vodi kao delimično prošla dok se ova ne zatvori.
 

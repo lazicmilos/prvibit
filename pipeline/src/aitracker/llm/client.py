@@ -1,5 +1,6 @@
 """LLM klijent: keš, budžet, poziv OpenRouter-a i validacija JSON izlaza (SPEC 11.1)."""
 
+import copy
 import logging
 import time
 from collections.abc import Callable
@@ -86,18 +87,27 @@ class LLMClient:
         glossary: Path = GLOSSARY,
         reasoning_effort: str = "none",
     ) -> None:
-        self._conn, self.budget, self.model = conn, budget, model
-        # Neki modeli (npr. sudija u eval/) ne dozvoljavaju isključeno rezonovanje.
-        self._effort = reasoning_effort
-        # Ključ keša se menja samo kad rezonovanje nije isključeno, pa postojeći zapisi važe.
-        self._cache_model = model if reasoning_effort == "none" else (
-            f"{model}#reasoning={reasoning_effort}")
+        self._conn, self.budget = conn, budget
+        self._set_model(model, reasoning_effort)
         self._http = httpx.Client(
             transport=transport, timeout=TIMEOUT_S, headers={"Authorization": f"Bearer {api_key}"}
         )
         self._sleep = sleep
         self._prompts = prompts
         self._glossary = render_glossary(glossary)
+
+    def _set_model(self, model: str, reasoning_effort: str) -> None:
+        # Neki modeli (npr. sudija) ne dozvoljavaju isključeno rezonovanje.
+        self.model, self._effort = model, reasoning_effort
+        # Ključ keša se menja samo kad rezonovanje nije isključeno, pa postojeći zapisi važe.
+        self._cache_model = model if reasoning_effort == "none" else (
+            f"{model}#reasoning={reasoning_effort}")
+
+    def with_model(self, model: str, reasoning_effort: str = "none") -> "LLMClient":
+        """Klijent za drugi model sa istim budžetom, kešom, promptovima i HTTP vezom (ADR-003)."""
+        other = copy.copy(self)
+        other._set_model(model, reasoning_effort)
+        return other
 
     def complete_json[T: BaseModel](
         self, prompt_name: str, variables: dict[str, str], schema: type[T]

@@ -7,7 +7,8 @@ dva sudije (`judge_claims_v2`) označavaju tvrdnje koje izvor ne podržava i sva
 Ozbiljnost određuje tabela `SEVERITY`, ne model: sitna je samo `prevod`. Isti sudije prvo idu
 preko podmetnutih grešaka (`planted_errors.json`), čije mesto i vrsta su poznati po
 konstrukciji: to meri koliko ozbiljnih grešaka sudije hvataju (odziv). Rezultat je u
-`model_compare.json` (u .gitignore, jer citira izvor).
+`model_compare.json` (u .gitignore, jer citira izvor). Prompt, šema i tabela ozbiljnosti su
+iz pipeline-a (`aitracker/verify.py`), pa merenje i provera pre objave ne mogu da se raziđu.
 """
 
 import argparse
@@ -19,24 +20,23 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
-from typing import Literal
 
 from faithfulness_eval import JUDGE2_EFFORT, JUDGE2_MODEL, Case, cases, judge_hit
-from judge_claims import JUDGE_MODEL, PROMPTS, REASONING_EFFORT
+from judge_claims import JUDGE_MODEL, REASONING_EFFORT
 from judge_summaries import LABEL, REVIEW_CSV, REVIEW_META
 from plant_errors import OUT as PLANTED
-from pydantic import BaseModel, ConfigDict, Field
 
 from aitracker.budget import Budget, BudgetExceeded
 from aitracker.config import database_url, llm_settings
 from aitracker.db import Conn, connect
 from aitracker.llm.client import LLMClient, LLMError
-from aitracker.llm.schemas import EventSummary
+from aitracker.llm.schemas import EventSummary, JudgedClaim, Verdict
 from aitracker.summarize import PROMPT
+from aitracker.verify import PROMPT as JUDGE_PROMPT
+from aitracker.verify import SEVERITY
 
 HERE = Path(__file__).parent
 OUT = HERE / "model_compare.json"
-JUDGE_PROMPT = "judge_claims_v2"
 MAX_USD = Decimal("2.00")
 CALLS_PER_MONTH = 1000  # ~25–50 događaja dnevno (lokalni run: 69 događaja za 10 dana ingest-a)
 # Kandidati do ~5 USD mesečno za sažetke (SPEC 3: budžet 5 USD za sve LLM korake). Bez modela
@@ -47,27 +47,11 @@ GENERATORS = (
     "deepseek/deepseek-v4.1-flash", "z-ai/glm-5.3-flashx", "openai/gpt-6.1-terra",
 )
 EFFORTS = ("none", "minimal", "low")  # prvi koji model prihvati
-ErrorType = Literal["ograda", "uzrok", "cinjenica", "broj", "naslov", "prevod"]
-SEVERITY: dict[str, str] = {"prevod": "sitna"}  # sve ostale vrste su ozbiljne
 EXPECTED = {  # vrsta podmetnute greške → vrsta u `judge_claims_v2`
     "hedge_dropped": "ograda", "causal_invented": "uzrok", "world_knowledge": "cinjenica",
     "interpretive_title": "naslov", "truncation_completed": "cinjenica",
     "quantity_changed": "broj",
 }
-
-
-class TypedClaim(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    label: str = Field(min_length=1, max_length=1)
-    claim: str = Field(min_length=1)
-    evidence: str | None
-    reason: str
-    type: ErrorType
-
-
-class TypedJudgement(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    claims: list[TypedClaim]
 
 
 def serious(claim: dict[str, str]) -> bool:
@@ -78,7 +62,7 @@ def _norm(text: str) -> str:
     return " ".join(text.split())
 
 
-def checked(case: Case, claims: list[TypedClaim]) -> list[dict[str, str]]:
+def checked(case: Case, claims: list[JudgedClaim]) -> list[dict[str, str]]:
     """Tvrdnje sa mašinskom proverom citata, kao `judge_claims.verify`; tuđa oznaka otpada."""
     source = _norm(case.source)
     return [{"claim": c.claim, "type": c.type, "reason": c.reason,
@@ -146,7 +130,7 @@ def judge(client: LLMClient, docs: list[Case]) -> dict[str, list[dict[str, str]]
         try:
             claims = client.complete_json(JUDGE_PROMPT, {"source": doc.source,
                                                          "summaries": summaries},
-                                          TypedJudgement)[0].claims
+                                          Verdict)[0].claims
         except LLMError as exc:
             print(f"  sudija {client.model}, {doc.id}: {type(exc).__name__}")
             result[doc.id] = None
@@ -227,9 +211,9 @@ def main() -> int:
         ).fetchone()[0]  # type: ignore[index]
         budget, spent = Budget(conn, run_id, now), Spend(conn, run_id)
         judges = {
-            "judge1": LLMClient(conn, budget, JUDGE_MODEL, api_key, prompts=PROMPTS,
+            "judge1": LLMClient(conn, budget, JUDGE_MODEL, api_key,
                                 reasoning_effort=REASONING_EFFORT),
-            "judge2": LLMClient(conn, budget, JUDGE2_MODEL, api_key, prompts=PROMPTS,
+            "judge2": LLMClient(conn, budget, JUDGE2_MODEL, api_key,
                                 reasoning_effort=JUDGE2_EFFORT),
         }
         status, generated = "failed", list[Generated]()

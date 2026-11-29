@@ -53,6 +53,22 @@ class RankingFile(BaseModel):
     cluster: ClusterConfig = ClusterConfig()
 
 
+class ModelChoice(BaseModel):
+    model: str = Field(min_length=1)
+    reasoning_effort: Literal["none", "minimal", "low", "medium", "high"] = "none"
+
+
+class LlmFile(BaseModel):
+    """Modeli za sažetke i njihovu proveru (config/llm.yaml, ADR-003)."""
+
+    summary: ModelChoice = ModelChoice(model="openai/gpt-6-luna-pro")
+    judge: ModelChoice = ModelChoice(model="google/gemini-4-carbon", reasoning_effort="low")
+
+
+def load_llm(path: Path = PIPELINE_ROOT / "config" / "llm.yaml") -> LlmFile:
+    return LlmFile.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+
+
 def load_ranking(path: Path = PIPELINE_ROOT / "config" / "ranking.yaml") -> RankingFile:
     return RankingFile.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
 

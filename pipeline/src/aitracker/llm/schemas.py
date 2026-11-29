@@ -3,7 +3,7 @@
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 INT_MAX = 2**31 - 1  # kolona INT u Postgres-u
 
@@ -29,3 +29,21 @@ class EventSummary(BaseModel):
     summary_sr: str = Field(min_length=80, max_length=700)  # 2–4 rečenice
     category: Category | None
     mentioned_models: list[str]  # imena tačno kako se pojavljuju u tekstu
+
+
+# Vrsta tvrdnje koju izvor ne podržava (prompt `judge_claims_v2`, ADR-003).
+ErrorType = Literal["ograda", "uzrok", "cinjenica", "broj", "naslov", "prevod"]
+
+
+class JudgedClaim(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    label: str = Field(min_length=1, max_length=1)
+    claim: str = Field(min_length=1)
+    evidence: str | None
+    reason: str
+    type: ErrorType
+
+
+class Verdict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    claims: list[JudgedClaim]

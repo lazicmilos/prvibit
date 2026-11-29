@@ -1,0 +1,10 @@
+# Modeli za sažetke događaja i njihovu proveru (ADR-003). Model za dopunu modela je i dalje
+# LLM_MODEL iz okruženja (izmeren u F3); ključ je samo u okruženju.
+summary:
+  # Poređenje 29. 11. 2026 (eval/README): 6/30 sažetaka sa ozbiljnom greškom, ~0,6 USD mesečno.
+  model: openai/gpt-6-luna-pro
+  reasoning_effort: none
+judge:
+  # Odziv 32/32 na podmetnutim greškama (eval/README); ne dozvoljava isključeno rezonovanje.
+  model: google/gemini-4-carbon
+  reasoning_effort: low

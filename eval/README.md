@@ -296,7 +296,13 @@ trošak merenja 0,97 USD. Ograničenja:
 **Odluka vlasnika:** nijedan model ne piše bez ozbiljnih grešaka, pa se kapija „nula ozbiljnih“
 ostvaruje u pipeline-u: sažetke piše `openai/gpt-6-luna-pro`, a svaki pre objave proverava
 sudija; sažetak sa ozbiljnom tvrdnjom se piše ponovo, a ako ni tada ne prođe, događaj se ne
-objavljuje (ADR-003, poseban PR).
+objavljuje (ADR-003).
+
+**Provera u pipeline-u, 29. 11. 2026** (istih 30 tekstova, putanja iz `summarize._write`:
+Luna Pro, Gemini, jedno ponovno pisanje): **29 objavljeno, 1 zadržan** (63, izjava pripisana
+pogrešnom govorniku). Sudija u pipeline-u je samo Gemini; njegov odziv sa `judge_claims_v2` na
+podmetnutim greškama je **31/32** (promašena jedna izmišljena uzročna veza). Trošak 0,02 USD
+(deo iz keša).
 
 ## Blind test LLM-a (kapija F3)
 
