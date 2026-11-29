@@ -11,6 +11,8 @@ i otvorena pitanja. Kod sajta se ne piše dok F4 ne prođe.
 | 2 | Vizija ostaje kao u SPEC 1: tracker modela je jezgro, a feed donosi samo najbitnije vesti (≤ 10 dnevno) | 29. 11. 2026. | Ime ne sme da obeća širok tech portal: tu bi sajt bio slabiji od velikih portala, a diferencijator su strukturirani podaci o modelima na srpskom. |
 | 3 | Vizuelni pravac: **B („Novine“)** | 29. 11. 2026. | Vlasnik je izabrao B. Kombinacije A + B (D) i C su odbačene. B odgovara SPEC 12.2 (`/` = feed + najnoviji modeli), pa ne traži izmenu SPEC-a. Tabela modela ostaje glavni element na `/modeli`. Rizik: početna strana zavisi od kvaliteta feeda, koji je trenutno najslabiji deo sistema (videti otvorena pitanja). |
 | 4 | Domen: `ukontekstu.com` odbijen; kontekst.com je zauzet | 29. 11. 2026. | Traži se novi predlog. |
+| 5 | Prazan feed: `/` prikazuje poslednji dan sa vestima, jasno označen („Poslednje vesti · 28. 11. 2026.“); prag se ne spušta | 29. 11. 2026. | Strana nikad nije prazna, a ništa se ne izmišlja niti krije. Niži prag bi stavio slabe vesti na naslovnu stranu, suprotno FR-014. Ne menja SPEC: prikaz koristi postojeći `feed/index.json` (12.1). |
+| 6 | Tamna tema za B: topla tamna pozadina (#16130f), narandžasta (#f4a26b) umesto rđastocrvene | 29. 11. 2026. | SPEC 12.2 traži light i dark po `prefers-color-scheme`. Skica „B · Novine, tamna“. |
 
 ## Skice
 
@@ -37,9 +39,20 @@ Provera preko RDAP-a, 29. 11. 2026. Ništa nije kupljeno.
 „Slobodan po registru“ znači da RDAP registra ne vraća zapis. Pre kupovine treba proveriti cenu
 i da li Cloudflare Registrar prodaje taj TLD (SPEC 17).
 
+## Kandidati za ime sa igrom reči (domen)
+
+Provera .com preko Verisign RDAP-a, 29. 11. 2026.
+
+| Ime | Igra reči | .com |
+| --- | --- | --- |
+| Latentno | latentni prostor modela / ono što je ispod površine | latentno.com slobodan |
+| Gradijent | gradient descent / postepena promena, trend | gradijent.com slobodan |
+| Puna pažnja | „Attention is all you need“ / obrati pažnju | punapaznja.com slobodan |
+| Pažljivo | pažnja (attention) / čitaj pažljivo | pazljivo.com slobodan |
+| Slojevi | slojevi mreže / slojevi priče | slojevi.com slobodan |
+| Pažnja, Težine, Sloj, Prozor | jače igre reči, ali .com zauzet | paznja.tech, tezine.tech, sloj.tech slobodni |
+
 ## Otvorena pitanja
 
 - Domen (videti tabelu iznad).
-- Šta početna strana prikazuje kad je feed prazan ili slab.
 - Struktura stranice „Kako radi“ (FR-018).
-- Tamna tema za pravac B (SPEC 12.2 traži light i dark).
