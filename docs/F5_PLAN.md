@@ -86,6 +86,20 @@ Sve kratke uobičajene srpske reči su zauzete na .com (provereno 37, npr. vekto
 | Jezgrovito | kratko i suštinski; „jezgro“ | slobodan | verovatno slobodan |
 | Kontekst | (izabrano ime) | zauzet | zauzet; kontekst.tech slobodan po registru |
 
+Odbijeni i ovi kandidati (dovoljno zvučni nisu): Poenta, Ključno, Sažeto, Jezgrovito, modeli.rs, aimodeli.rs; mojmodel.rs (predlog vlasnika) odbačen jer „moj“ obećava naloge i lične funkcije van obima (SPEC 2).
+
+Treći krug, srpski sleng i igre sa „AI“ (zahtev: lako se pamti, prvo bih kliknuo):
+
+| Ime | Smisao | Domen (isto ime) |
+| --- | --- | --- |
+| Kontam | „kontam“ = razumem; zvuči kao Kontekst | kontam.rs (verovatno slobodan) |
+| AImo | „ajmo“ + AI | aimo.rs (verovatno slobodan) |
+| AI bre | „bre“ | aibre.rs (verovatno slobodan), ajbre.com slobodan |
+| Skontao | „skontao“ = shvatio | skontao.com, skontao.rs |
+| Kontaj | „kontaj“ = shvati | kontaj.com, kontaj.rs |
+
+Zauzeti: ajde, skontaj, kapiraj, fazon, staima (.com i .rs).
+
 `.rs` ne prodaje Cloudflare Registrar (koliko je poznato), nego registrari ovlašćeni kod RNIDS-a; DNS i Pages mogu ostati na besplatnom Cloudflare nalogu. To menja podrazumevanu vrednost u SPEC 17 (.com preko Cloudflare Registrara).
 
 Ime ne blokira F5: do odluke sajt radi na `*.pages.dev`, a ime je jedna konstanta (SPEC 17).
