@@ -9,10 +9,10 @@ i otvorena pitanja. Kod sajta se ne piše dok F4 ne prođe.
 | --- | --- | --- | --- |
 | 1 | Ime proizvoda: **Kontekst** | 29. 11. 2026. | Ima dvostruko značenje: context window je ključno polje modela, a sajt daje kontekst vestima. Kratko je i bez „AI“ u imenu. |
 | 2 | Vizija ostaje kao u SPEC 1: tracker modela je jezgro, a feed donosi samo najbitnije vesti (≤ 10 dnevno) | 29. 11. 2026. | Ime ne sme da obeća širok tech portal: tu bi sajt bio slabiji od velikih portala, a diferencijator su strukturirani podaci o modelima na srpskom. |
-| 3 | Vizuelni pravac: **B („Novine“)** | 29. 11. 2026. | Vlasnik je izabrao B. Kombinacije A + B (D) i C su odbačene. B odgovara SPEC 12.2 (`/` = feed + najnoviji modeli), pa ne traži izmenu SPEC-a. Tabela modela ostaje glavni element na `/modeli`. Rizik: početna strana zavisi od kvaliteta feeda, koji je trenutno najslabiji deo sistema (videti otvorena pitanja). |
+| 3 | Vizuelni pravac: **H = F („Monohrom“) + odeljak „Novi modeli“ iz G** (zamenjuje raniji izbor B) | 29. 11. 2026. | Playfair Display 900 za logo i naslove, Source Serif 4 za tekst, JetBrains Mono za oznake, datume i brojeve; samo crno i belo. Modeli na `/` su lista na beloj pozadini ispod dvostruke linije, naslov „Novi modeli“. Raspored odgovara SPEC 12.2 (`/` = feed + najnoviji modeli), pa SPEC ne treba menjati. Rizici: veliki Playfair 900 mora da se učita bez skoka rasporeda (NFR-P-001: `font-display`, podskup latinice sa č ć š ž đ), a početna strana zavisi od kvaliteta feeda. |
 | 4 | Domen: `ukontekstu.com` odbijen; kontekst.com je zauzet | 29. 11. 2026. | Traži se novi predlog. |
 | 5 | Prazan feed: `/` prikazuje poslednji dan sa vestima, jasno označen („Poslednje vesti · 28. 11. 2026.“); prag se ne spušta | 29. 11. 2026. | Strana nikad nije prazna, a ništa se ne izmišlja niti krije. Niži prag bi stavio slabe vesti na naslovnu stranu, suprotno FR-014. Ne menja SPEC: prikaz koristi postojeći `feed/index.json` (12.1). |
-| 6 | Tamna tema za B: topla tamna pozadina (#16130f), narandžasta (#f4a26b) umesto rđastocrvene | 29. 11. 2026. | SPEC 12.2 traži light i dark po `prefers-color-scheme`. Skica „B · Novine, tamna“. |
+| 6 | (Zastarelo, B više nije izabran) Tamna tema za B: topla tamna pozadina (#16130f), narandžasta (#f4a26b) umesto rđastocrvene | 29. 11. 2026. | SPEC 12.2 traži light i dark po `prefers-color-scheme`. Skica „B · Novine, tamna“. |
 
 ## Skice
 
@@ -33,6 +33,7 @@ jer je vlasnik izabrao B.
 
 - E · Dnevnik: Newsreader + Roboto (par „News Editorial“), paleta News/Media (crvena #DC2626 i plava za linkove #1E40AF), numerisane vesti.
 - F · Monohrom: Playfair Display 900 + Source Serif 4 + JetBrains Mono (par „Minimalist Monochrome Editorial“), samo crno i belo.
+- H · F + „Novi modeli“ iz G: **izabrano**.
 - G · Časopis: Libre Bodoni + Public Sans (par „Magazine Style“), stil Editorial Grid / Magazine: inicijal, dve kolone vesti, dvostruka linija.
 
 Odbačeni predlozi skill-a: „AI-Native UI“ (ljubičasta i cijan; AI kliše, animacije teksta koji se kuca
@@ -74,6 +75,8 @@ Vlasnik je odbio sve kandidate iz ove tabele, kao i `aikontekst.com` (29. 11. 20
 Ime ne blokira F5: do odluke sajt radi na `*.pages.dev`, a ime je jedna konstanta (SPEC 17).
 
 ## Otvorena pitanja
+
+- Tamna tema za H (SPEC 12.2).
 
 - Domen (videti tabelu iznad).
 - Struktura stranice „Kako radi“ (FR-018).
