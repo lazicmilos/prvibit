@@ -21,7 +21,24 @@ Artifakt sa skicama: https://claude.ai/artifact/NBFWmHzmcsHE1aKKqu4beA (privatan
 - A · Tabela: tracker prvi, Inter i JetBrains Mono, bela pozadina i plava boja.
 - B · Novine: feed prvi, Source Serif 4 i Inter, topla pozadina boje papira i rđastocrvena boja.
 - C · Terminal: tamno i gusto, ceo sajt u monospace fontu (odbačeno).
+- B · Novine, tamna: tamna verzija izabranog pravca.
 - D · A + B: tipografija i boje iz B, raspored iz A, svetla i tamna tema (odbačeno).
+
+### Pravci v2 (skill UI UX Pro Max)
+
+Na zahtev vlasnika pravci su napravljeni ponovo, iz preporuka skill-a
+[ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (commit `968fb31`).
+Skill je instaliran samo u kontejneru ove sesije, ne u repou. Svi pravci su u novinskom stilu,
+jer je vlasnik izabrao B.
+
+- E · Dnevnik: Newsreader + Roboto (par „News Editorial“), paleta News/Media (crvena #DC2626 i plava za linkove #1E40AF), numerisane vesti.
+- F · Monohrom: Playfair Display 900 + Source Serif 4 + JetBrains Mono (par „Minimalist Monochrome Editorial“), samo crno i belo.
+- G · Časopis: Libre Bodoni + Public Sans (par „Magazine Style“), stil Editorial Grid / Magazine: inicijal, dve kolone vesti, dvostruka linija.
+
+Odbačeni predlozi skill-a: „AI-Native UI“ (ljubičasta i cijan; AI kliše, animacije teksta koji se kuca
+nemaju smisla za statički sajt) i „HUD / Sci-Fi FUI“ (sam skill ga ocenjuje kao visok rizik za
+pristupačnost, što je u sukobu sa NFR-A-001). Pozadina iz palete News/Media (#FEF2F2, ružičasta) je
+zamenjena belom.
 
 ## Domen
 
