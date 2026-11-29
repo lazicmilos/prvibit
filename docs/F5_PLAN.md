@@ -52,6 +52,10 @@ Provera .com preko Verisign RDAP-a, 29. 11. 2026.
 | Slojevi | slojevi mreže / slojevi priče | slojevi.com slobodan |
 | Pažnja, Težine, Sloj, Prozor | jače igre reči, ali .com zauzet | paznja.tech, tezine.tech, sloj.tech slobodni |
 
+Vlasnik je odbio sve kandidate iz ove tabele, kao i `aikontekst.com` (29. 11. 2026.). Slobodni opisni .com, nepredloženi kao izbor: aipregled, aiindeks, aihronika, aisazeto.
+
+Ime ne blokira F5: do odluke sajt radi na `*.pages.dev`, a ime je jedna konstanta (SPEC 17).
+
 ## Otvorena pitanja
 
 - Domen (videti tabelu iznad).
