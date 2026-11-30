@@ -1,6 +1,6 @@
 # Stanje projekta (28. 11. 2026.)
 
-Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.7); ovde je samo
+Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.8); ovde je samo
 šta je urađeno, šta je otvoreno i čime se nastavlja.
 
 ## Pregled po fazama
@@ -74,6 +74,11 @@ Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.7); ovd
      Greške: izgubljena ograda, izmišljena uzročna veza, znanje van teksta, tumačenje u
      naslovu, dopunjen odsečen RSS tekst (`eval/README.md`). Sledeće: `event_summary_v2` sa
      tim pravilima, isti 30 tekstova, ponovna ocena (stranica za ocenjivanje i sudija postoje).
+   - **Odluke 29. 11:** vernost se meri automatski (SPEC 1.8), kriterijum „nula ozbiljnih“;
+     prompt v2 i poređenje modela u #20; sažetke piše `gpt-6-luna-pro`, a svaki pre objave
+     proverava sudija (ADR-003, `verify.py`). Lokalno: 29/30 objavljeno, odziv sudije 31/32.
+     Srpski (vlasnik, 30. 11): 4,69 na 29 sažetaka Luna Pro, prolazi. Stavke sažetaka kapije F4
+     su zatvorene; ostaju `rank.py` i klasterisanje (do F6).
 3. **`rank.py`:** skor iz SPEC 10.3 i izbor feeda (≤ 10 dnevno, ≤ 4 po kategoriji).
    `min_score` nema vrednost u SPEC-u, pa je treba izabrati i zapisati.
 4. **`link.py`:** spojen (#18), poziva ga korak sažetaka.

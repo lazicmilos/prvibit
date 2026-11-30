@@ -112,6 +112,7 @@ Testovi ne pristupaju mreži: rade nad stvarnim odgovorima izvora sačuvanim u
 ```
 pipeline/
   config/sources.yaml     izvori, težine, uloge
+  config/llm.yaml         modeli za sažetke i sudiju (ADR-003); dopuna koristi LLM_MODEL
   migrations/             numerisani SQL fajlovi
   src/aitracker/
     run.py                orkestrator, upis u `runs`
@@ -126,6 +127,8 @@ pipeline/
     embed.py              embedding dokumenata (multilingual-e5-small, zakucana revizija)
     cluster.py            grupisanje dokumenata u događaje (kosinusna sličnost, config/ranking.yaml)
     summarize.py          LLM sažeci novih i izmenjenih događaja (ADR-002), pa veze sa modelima
+    verify.py             provera sažetka pre objave: sudija i tabela ozbiljnosti (ADR-003)
+    faithfulness.py       provere vernosti bez LLM-a (za merenje; nisu u pipeline-u)
     link.py               veze događaj–model iz pomena u sažetku (samo tačan alias)
     llm/                  klijent (OpenRouter, keš, retry), šeme izlaza, promptovi (verzija u imenu)
     sources/              klijenti izvora (RSS, Hacker News, OpenRouter, Hugging Face) i pun tekst najava

@@ -12,7 +12,7 @@ from test_link import _model
 from aitracker import run as run_module
 from aitracker import summarize
 from aitracker.cluster import cluster_documents
-from aitracker.config import RankingFile, SourcesFile
+from aitracker.config import LlmFile, RankingFile, SourcesFile
 from aitracker.db import Conn
 from aitracker.run import Ctx, run
 from aitracker.summarize import event_text, named_in, pending, plain_text, summarize_events
@@ -26,6 +26,12 @@ SUMMARY = {
     "category": "ai",
     "mentioned_models": ["GPT-6 Luna", "Gemini 4 Carbon"],  # drugi nije u tekstu
 }
+PASS = json.dumps({"claims": []})  # sudija: nema nepodržanih tvrdnji
+
+
+def _verdict(kind: str, claim: str = "OpenAI objavio GPT-6 Luna") -> str:
+    return json.dumps({"claims": [{"label": "A", "claim": claim, "evidence": None,
+                                   "reason": "izvor to ne kaže", "type": kind}]})
 
 
 def _event_with_doc(conn: Conn, n: int, content: str | None, at: datetime = T0) -> int:
@@ -93,13 +99,14 @@ def test_sazetak_se_upisuje_i_povezuje_samo_modele_iz_teksta(conn: Conn) -> None
     luna = _model(conn, "GPT-6 Luna")
     _model(conn, "Gemini 4 Carbon")
     event = _event_with_doc(conn, 1, "OpenAI objavljuje GPT-6 Luna, dostupan preko API-ja.")
-    llm, calls = _llm(conn, _run_id(conn), [_reply(json.dumps(SUMMARY))])
+    llm, calls = _llm(conn, _run_id(conn), [_reply(json.dumps(SUMMARY)), _reply(PASS)])
 
-    assert summarize_events(conn, llm, NOW) == []
+    assert summarize_events(conn, llm, llm, NOW) == []
     assert _event(conn, event) == (SUMMARY["title_sr"], SUMMARY["summary_sr"], "ai", NOW)
     links = conn.execute("SELECT model_id FROM model_events WHERE event_id = %s", (event,))
     assert links.fetchall() == [(luna,)]
     assert "GPT-6 Luna" in calls[0]["messages"][0]["content"]
+    assert SUMMARY["summary_sr"] in calls[1]["messages"][0]["content"]  # sudija vidi sažetak
     assert pending(conn) == []
 
 
@@ -108,7 +115,7 @@ def test_neispravan_izlaz_oznacava_dogadjaj_i_ne_ponavlja_se(conn: Conn) -> None
     event = _event_with_doc(conn, 1, "tekst")
     llm, calls = _llm(conn, _run_id(conn), [_reply("{}"), _reply("{}")])
 
-    errors = summarize_events(conn, llm, NOW)
+    errors = summarize_events(conn, llm, llm, NOW)
     assert errors == [{"source": "summary", "kind": "invalid",
                        "message": f"događaj {event}: ValidationFailed"}]
     assert _event(conn, event) == (None, None, None, NOW)
@@ -122,8 +129,8 @@ def test_neuspeo_nov_sazetak_izmenjenog_dogadjaja_brise_stari_osim_objavljenog(
 ) -> None:
     luna = _model(conn, "GPT-6 Luna")
     event = _event_with_doc(conn, 1, "OpenAI objavljuje GPT-6 Luna, dostupan preko API-ja.")
-    llm, _ = _llm(conn, _run_id(conn), [_reply(json.dumps(SUMMARY))])
-    summarize_events(conn, llm, NOW)
+    llm, _ = _llm(conn, _run_id(conn), [_reply(json.dumps(SUMMARY)), _reply(PASS)])
+    summarize_events(conn, llm, llm, NOW)
     later = NOW + timedelta(days=1)
     joined = _doc(conn, 2, vec(1, 1), T0 + timedelta(hours=1))  # nov izvor, nov tekst
     conn.execute("UPDATE documents SET content = 'drugi izvor' WHERE id = %s", (joined,))
@@ -132,7 +139,7 @@ def test_neuspeo_nov_sazetak_izmenjenog_dogadjaja_brise_stari_osim_objavljenog(
     conn.execute("UPDATE events SET updated_at = %s, feed_date = %s", (later, feed_date))
     llm, _ = _llm(conn, _run_id(conn), [_reply("{}"), _reply("{}")])
 
-    assert [e["kind"] for e in summarize_events(conn, llm, later)] == ["invalid"]
+    assert [e["kind"] for e in summarize_events(conn, llm, llm, later)] == ["invalid"]
     title, _, _, summarized_at = _event(conn, event)
     assert summarized_at == later and pending(conn) == []
     assert (title == SUMMARY["title_sr"]) is kept
@@ -146,7 +153,7 @@ def test_uzastopne_greske_provajdera_prekidaju_korak(conn: Conn) -> None:
         _event_with_doc(conn, n, "tekst", T0 + timedelta(hours=n))
     llm, calls = _llm(conn, _run_id(conn), [httpx.Response(400)] * 3)
 
-    errors = summarize_events(conn, llm, NOW)
+    errors = summarize_events(conn, llm, llm, NOW)
     assert len(calls) == 3
     assert errors[-1] == {"source": "summary", "kind": "error",
                           "message": "3 uzastopne greške provajdera; bez sažetka ostaje 1 događaja"}
@@ -157,7 +164,7 @@ def test_greska_provajdera_ostavlja_dogadjaj_za_sutra(conn: Conn) -> None:
     event = _event_with_doc(conn, 1, "tekst")
     llm, _ = _llm(conn, _run_id(conn), [httpx.Response(400)])
 
-    errors = summarize_events(conn, llm, NOW)
+    errors = summarize_events(conn, llm, llm, NOW)
     assert errors == [{"source": "summary", "kind": "error",
                        "message": f"događaj {event}: HTTP 400"}]
     assert pending(conn) == [event]
@@ -168,12 +175,12 @@ def test_limit_poziva_po_pokretanju(conn: Conn, monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setattr(summarize, "MAX_CALLS", 1)
     _event_with_doc(conn, 1, "tekst")
     _event_with_doc(conn, 2, "tekst", T0 + timedelta(hours=1))
-    llm, calls = _llm(conn, _run_id(conn), [_reply(json.dumps(SUMMARY))])
+    llm, calls = _llm(conn, _run_id(conn), [_reply(json.dumps(SUMMARY)), _reply(PASS)])
 
-    errors = summarize_events(conn, llm, NOW)
+    errors = summarize_events(conn, llm, llm, NOW)
     assert [e["kind"] for e in errors] == ["limit"]
     assert errors[0]["message"].endswith("bez sažetka ostaje 1 događaja")
-    assert len(calls) == 1 and len(pending(conn)) == 1
+    assert len(calls) == 2 and len(pending(conn)) == 1
 
 
 @pytest.mark.db
@@ -182,7 +189,7 @@ def test_potrosen_budzet_zaustavlja_sazetke(conn: Conn) -> None:
     conn.execute("INSERT INTO runs (started_at, cost_usd) VALUES (%s, 5)", (NOW,))
     llm, calls = _llm(conn, _run_id(conn), [])
 
-    assert [e["kind"] for e in summarize_events(conn, llm, NOW)] == ["budget"]
+    assert [e["kind"] for e in summarize_events(conn, llm, llm, NOW)] == ["budget"]
     assert calls == []
 
 
@@ -196,13 +203,20 @@ def _ctx(llm: Any) -> Ctx:
 def test_run_pravi_sazetke_posle_grupisanja_pre_brisanja_teksta(conn: Conn) -> None:
     doc = _doc(conn, 1, vec(1), T0)
     conn.execute("UPDATE documents SET content = 'GPT-6 Luna' WHERE id = %s", (doc,))
-    replies = [_reply(json.dumps(SUMMARY))]
+    replies = [_reply(json.dumps(SUMMARY)), _reply(PASS)]
+    calls: list[Any] = []
 
     def llm(c: Conn, budget: Any) -> Any:
-        return _llm(c, budget.run_id, replies)[0]
+        client, sent = _llm(c, budget.run_id, replies)
+        calls.append(sent)
+        return client
 
     assert run(conn, _ctx(llm)) == "ok"
     assert conn.execute("SELECT title_sr FROM events").fetchone() == (SUMMARY["title_sr"],)
+    # Sažetak i provera idu modelima iz config/llm.yaml (ADR-003), ne modelu za dopunu.
+    models = LlmFile()
+    assert [c["model"] for c in calls[0]] == [models.summary.model, models.judge.model]
+    assert calls[0][1]["reasoning"] == {"effort": models.judge.reasoning_effort}
 
 
 @pytest.mark.db
@@ -215,3 +229,53 @@ def test_greska_baze_u_sazecima_daje_partial(conn: Conn, monkeypatch: pytest.Mon
     assert run(conn, _ctx(llm)) == "partial"
     errors = conn.execute("SELECT errors FROM runs ORDER BY id DESC").fetchone()[0]  # type: ignore[index]
     assert {"source": "summary", "kind": "error", "message": "LockNotAvailable"} in errors
+
+
+@pytest.mark.db
+def test_sazetak_sa_ozbiljnom_tvrdnjom_se_pise_ponovo_uz_spisak_tvrdnji(conn: Conn) -> None:
+    event = _event_with_doc(conn, 1, "tekst")
+    fixed = {**SUMMARY, "title_sr": "OpenAI navodno objavio GPT-6 Luna"}
+    llm, calls = _llm(conn, _run_id(conn), [
+        _reply(json.dumps(SUMMARY)), _reply(_verdict("ograda")),
+        _reply(json.dumps(fixed)), _reply(PASS)])
+
+    assert summarize_events(conn, llm, llm, NOW) == []
+    assert _event(conn, event)[0] == fixed["title_sr"]
+    retry = calls[2]["messages"][0]["content"]
+    assert "„OpenAI objavio GPT-6 Luna“: izvor to ne kaže" in retry  # spisak tvrdnji
+    assert SUMMARY["summary_sr"] in retry  # prethodna verzija
+
+
+@pytest.mark.db
+def test_sazetak_koji_ni_posle_ponovnog_pisanja_ne_prodje_se_ne_objavljuje(conn: Conn) -> None:
+    event = _event_with_doc(conn, 1, "tekst")
+    retry = {**SUMMARY, "title_sr": "OpenAI je sigurno objavio GPT-6 Luna"}
+    llm, calls = _llm(conn, _run_id(conn), [
+        _reply(json.dumps(SUMMARY)), _reply(_verdict("cinjenica")),
+        _reply(json.dumps(retry)), _reply(_verdict("naslov"))])
+
+    errors = summarize_events(conn, llm, llm, NOW)
+    assert errors == [{"source": "summary", "kind": "withheld",
+                       "message": f"događaj {event}: 1 ozbiljnih tvrdnji i posle ponovnog pisanja"}]
+    assert _event(conn, event) == (None, None, None, NOW)
+    assert len(calls) == 4 and pending(conn) == []
+
+
+@pytest.mark.db
+def test_sitna_greska_ne_sprecava_objavu(conn: Conn) -> None:
+    event = _event_with_doc(conn, 1, "tekst")
+    llm, calls = _llm(conn, _run_id(conn), [_reply(json.dumps(SUMMARY)),
+                                            _reply(_verdict("prevod"))])
+
+    assert summarize_events(conn, llm, llm, NOW) == []
+    assert _event(conn, event)[0] == SUMMARY["title_sr"] and len(calls) == 2
+
+
+@pytest.mark.db
+def test_neispravan_odgovor_sudije_ne_objavljuje_neproveren_sazetak(conn: Conn) -> None:
+    event = _event_with_doc(conn, 1, "tekst")
+    llm, _ = _llm(conn, _run_id(conn), [_reply(json.dumps(SUMMARY)), _reply("{}"),
+                                        _reply("{}")])
+
+    assert [e["kind"] for e in summarize_events(conn, llm, llm, NOW)] == ["invalid"]
+    assert _event(conn, event) == (None, None, None, NOW)

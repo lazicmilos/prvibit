@@ -14,11 +14,13 @@ from aitracker.budget import Budget
 from aitracker.cluster import cluster_documents
 from aitracker.config import (
     ConfigError,
+    LlmFile,
     RankingFile,
     SourceConfig,
     SourcesFile,
     database_url,
     llm_settings,
+    load_llm,
     load_ranking,
     load_sources,
     setup_logging,
@@ -60,6 +62,8 @@ class Ctx:
     # Učitava embedder (sporo, mreža pri prvom pokretanju); None preskače tok vesti.
     embedder: Callable[[], Embedder] | None = None
     ranking: RankingFile = field(default_factory=RankingFile)
+    # Modeli za sažetke i sudiju (config/llm.yaml, ADR-003); LLM_MODEL ostaje za dopunu.
+    models: LlmFile = field(default_factory=LlmFile)
 
 
 @dataclass
@@ -201,10 +205,13 @@ def cluster_step(conn: Conn, ctx: Ctx) -> list[dict[str, str]]:
     return []
 
 
-def summary_step(conn: Conn, llm: LLMClient, now: datetime) -> list[dict[str, str]]:
-    """Sažeci i veze sa modelima; greška baze ne obara run i ne preskače brisanje (NFR-R-002)."""
+def summary_step(conn: Conn, llm: LLMClient, ctx: Ctx) -> list[dict[str, str]]:
+    """Sažeci, provera i veze sa modelima; greška baze ne obara run ni brisanje (NFR-R-002)."""
+    models = ctx.models
+    writer = llm.with_model(models.summary.model, models.summary.reasoning_effort)
+    judge = llm.with_model(models.judge.model, models.judge.reasoning_effort)
     try:
-        return summarize_events(conn, llm, now)
+        return summarize_events(conn, writer, judge, ctx.now)
     except psycopg.Error as exc:
         return [{"source": "summary", "kind": "error", "message": type(exc).__name__}]
 
@@ -228,7 +235,7 @@ def run(conn: Conn, ctx: Ctx) -> str:
             if ctx.ranking.cluster.enabled:
                 result.errors += cluster_step(conn, ctx)
         if llm is not None:
-            result.errors += summary_step(conn, llm, ctx.now)
+            result.errors += summary_step(conn, llm, ctx)
         purge_content(conn, ctx.now)  # posle dopune, embeddinga i sažetaka, kojima treba tekst
     except Exception as exc:
         fatal = [{"kind": "fatal", "message": type(exc).__name__}]
@@ -269,7 +276,7 @@ def main() -> int:
         log.warning("LLM nije podešen", extra={"data": {"message": str(exc)}})
     with connect(database_url()) as conn:
         ctx = Ctx(now=datetime.now(UTC), config=load_sources(), client=PoliteClient(), llm=llm,
-                  embedder=load_e5, ranking=load_ranking())
+                  embedder=load_e5, ranking=load_ranking(), models=load_llm())
         run(conn, ctx)
     # `partial` je ispravan ishod (izlaz 0); `failed` izlazi kroz izuzetak.
     return 0

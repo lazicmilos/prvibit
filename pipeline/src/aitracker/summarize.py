@@ -1,4 +1,9 @@
-"""LLM sažeci događaja (SPEC 10, korak 4.3; FR-013) i veze sa modelima (korak 5, FR-015)."""
+"""LLM sažeci događaja (SPEC 10, korak 4.3; FR-013) i veze sa modelima (korak 5, FR-015).
+
+Svaki sažetak pre objave proverava sudija (ADR-003, `verify.py`). Sažetak sa ozbiljnom
+tvrdnjom se piše još jednom, uz spisak tih tvrdnji; ako ni tada ne prođe, događaj se ne
+objavljuje.
+"""
 
 import html
 import logging
@@ -14,11 +19,15 @@ from aitracker.identity import normalize
 from aitracker.link import link_event
 from aitracker.llm.client import LLMClient, LLMError, ValidationFailed
 from aitracker.llm.schemas import EventSummary
+from aitracker.verify import describe, serious_claims
 
 log = logging.getLogger(__name__)
 # v2: pravila za ogradu, uzročnu vezu, preciziranje, naslov i odsečen tekst (eval/README).
 PROMPT = "event_summary_v2"
-MAX_CALLS = 50  # plaćenih poziva po pokretanju; dodatna ograda uz mesečni budžet
+FIX_PROMPT = "event_summary_fix_v1"  # ponovno pisanje uz tvrdnje koje je sudija odbio
+# Plaćenih poziva po pokretanju, uz mesečni budžet. Događaj troši 2 poziva (sažetak, sudija), a
+# do 4 kad se piše ponovo; lokalni run je dao ~7 novih događaja dnevno.
+MAX_CALLS = 100
 # Greška provajdera (429, 5xx, veza) se ne naplaćuje, pa je MAX_CALLS ne broji; posle ovoliko
 # uzastopnih korak staje, umesto da svaki preostali događaj plati tri pokušaja i pauze.
 MAX_ERROR_STREAK = 3
@@ -108,16 +117,33 @@ def _mark(conn: Conn, event_id: int, now: datetime) -> None:
         conn.execute("UPDATE events SET summarized_at = %s WHERE id = %s", (now, event_id))
 
 
-def summarize_events(conn: Conn, llm: LLMClient, now: datetime) -> list[dict[str, str]]:
-    """Sažetak i veze za svaki događaj iz `pending`; vraća greške za `runs.errors`."""
+def _write(writer: LLMClient, judge: LLMClient, text: str) -> tuple[EventSummary, int]:
+    """Sažetak koji je prošao proveru i broj ozbiljnih tvrdnji (0 = sme da se objavi)."""
+    summary, _ = writer.complete_json(PROMPT, {"text": text}, EventSummary)
+    problems = serious_claims(judge, text, summary)
+    if not problems:
+        return summary, 0
+    previous = f"{summary.title_sr}\n{summary.summary_sr}"
+    summary, _ = writer.complete_json(
+        FIX_PROMPT, {"text": text, "previous": previous, "problems": describe(problems)},
+        EventSummary)
+    return summary, len(serious_claims(judge, text, summary))
+
+
+def summarize_events(conn: Conn, writer: LLMClient, judge: LLMClient,
+                     now: datetime) -> list[dict[str, str]]:
+    """Proveren sažetak i veze za svaki događaj iz `pending`; vraća greške za `runs.errors`.
+
+    `writer` i `judge` dele budžet (`LLMClient.with_model`), pa MAX_CALLS broji oba.
+    """
     errors: list[dict[str, str]] = []
-    start = llm.budget.calls()
+    start = writer.budget.calls()
     events = pending(conn)
-    done = streak = 0
+    done = withheld = streak = 0
     for i, event_id in enumerate(events):
         left = f"; bez sažetka ostaje {len(events) - i} događaja"
         # Iz `runs.llm_calls`: broji i retry i plaćene neuspele pokušaje.
-        if llm.budget.calls() - start >= MAX_CALLS:
+        if writer.budget.calls() - start >= MAX_CALLS:
             errors.append({"source": "summary", "kind": "limit",
                            "message": f"dostignut limit od {MAX_CALLS} poziva po pokretanju{left}"})
             break
@@ -127,16 +153,24 @@ def summarize_events(conn: Conn, llm: LLMClient, now: datetime) -> list[dict[str
             break
         text = event_text(conn, event_id)
         try:
-            summary, _ = llm.complete_json(PROMPT, {"text": text}, EventSummary)
-            _save(conn, event_id, summary, text, now)
-            done += 1
+            summary, problems = _write(writer, judge, text)
             streak = 0
+            if problems:
+                # Neobjavljen događaj je ispravan ishod (SPEC 10.3: kratak feed je u redu).
+                _mark(conn, event_id, now)
+                withheld += 1
+                errors.append({"source": "summary", "kind": "withheld",
+                               "message": f"događaj {event_id}: {problems} ozbiljnih tvrdnji "
+                                          "i posle ponovnog pisanja"})
+            else:
+                _save(conn, event_id, summary, text, now)
+                done += 1
         except BudgetExceeded as exc:  # FR-019
             errors.append({"source": "summary", "kind": "budget", "message": f"{exc}{left}"})
             break
-        # Odsečen ili neispravan izlaz i vrednost koju baza ne prima (NUL u tekstu) su plaćeni.
-        # Neispravan izlaz je obaveštenje (kao `review_queue` u dopuni); DataError je greška,
-        # jer može doći i iz keša, a tada bi tiho blokirao svaki događaj.
+        # Odsečen ili neispravan izlaz (sažetka ili sudije) i vrednost koju baza ne prima su
+        # plaćeni; bez proverenog sažetka događaj se ne objavljuje. DataError je greška, jer
+        # može doći i iz keša, a tada bi tiho blokirao svaki događaj.
         except (ValidationFailed, psycopg.DataError) as exc:
             _mark(conn, event_id, now)
             streak = 0
@@ -147,5 +181,5 @@ def summarize_events(conn: Conn, llm: LLMClient, now: datetime) -> list[dict[str
             streak += 1
             errors.append({"source": "summary", "kind": "error",
                            "message": f"događaj {event_id}: {exc}"})
-    log.info("sažeci", extra={"data": {"events": done}})
+    log.info("sažeci", extra={"data": {"events": done, "withheld": withheld}})
     return errors

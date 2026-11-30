@@ -2,7 +2,6 @@ from decimal import Decimal
 
 from compare_models import (
     Generated,
-    TypedClaim,
     Verdicts,
     calibration,
     checked,
@@ -12,13 +11,15 @@ from compare_models import (
 )
 from faithfulness_eval import Case
 
+from aitracker.llm.schemas import JudgedClaim
+
 SOURCE = "The regulator reportedly approved the plan after a review."
 ORIGINAL = "Regulator odobrio plan\nRegulator je navodno odobrio plan."
 DROPPED = "Regulator odobrio plan\nRegulator je odobrio plan."
 
 
-def _claim(text: str, kind: str, label: str = "A") -> TypedClaim:
-    return TypedClaim(label=label, claim=text, evidence="reportedly approved", reason="r",
+def _claim(text: str, kind: str, label: str = "A") -> JudgedClaim:
+    return JudgedClaim(label=label, claim=text, evidence="reportedly approved", reason="r",
                       type=kind)  # type: ignore[arg-type]
 
 
