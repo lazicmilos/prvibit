@@ -1,3 +1,5 @@
+import functools
+from contextlib import nullcontext
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -5,11 +7,21 @@ import httpx
 import pytest
 from conftest import fixture_bytes, offline_client
 
+from aitracker import run as run_module
 from aitracker.budget import Budget
-from aitracker.config import SourceConfig, SourcesFile, load_sources
+from aitracker.config import (
+    ConfigError,
+    SourceConfig,
+    SourcesFile,
+    load_llm,
+    load_ranking,
+    load_sources,
+)
 from aitracker.db import Conn
+from aitracker.embed import load_e5
 from aitracker.llm.client import LLMClient
-from aitracker.run import Ctx, run
+from aitracker.run import Ctx, build_model_source, build_source, run
+from aitracker.sources.base import SourceError
 
 NOW = datetime(2026, 11, 10, 12, 0, tzinfo=UTC)
 EMPTY_FEED = b'<rss version="2.0"><channel><title>x</title></channel></rss>'
@@ -213,3 +225,79 @@ def test_run_bez_llm_podesavanja_belezi_obavestenje_a_status_ostaje_ok(conn: Con
 
     assert run(conn, ctx) == "ok"
     assert [(e["source"], e["kind"]) for e in _last_run(conn)[2]] == [("llm", "disabled")]
+
+
+# --- izbor klijenta izvora (EP: poznata vrsta / poznato ime / nepoznato ime) ----------------
+
+
+def test_build_source_api_izvor_bez_klijenta_baca_source_error() -> None:
+    cfg = SourceConfig(name="nepoznat-api", kind="api", role="news", url="https://x.example")
+
+    with pytest.raises(SourceError, match="nema klijenta za izvor nepoznat-api"):
+        build_source(cfg, offline_client(lambda r: httpx.Response(404)))
+
+
+def test_build_model_source_nepoznat_tracker_izvor_baca_source_error() -> None:
+    cfg = SourceConfig(name="nepoznat", kind="api", role="tracker", url="https://x.example")
+
+    with pytest.raises(SourceError, match="nema klijenta za izvor nepoznat"):
+        build_model_source(cfg, offline_client(lambda r: httpx.Response(404)))
+
+
+# --- main(): sklapanje Ctx iz okruženja i repo konfiguracije --------------------------------
+
+
+@pytest.fixture
+def captured(monkeypatch: pytest.MonkeyPatch) -> list[Ctx]:
+    """main() bez baze i mreže: `run` beleži Ctx umesto da pokrene pipeline."""
+    ctxs: list[Ctx] = []
+    monkeypatch.setattr(run_module, "setup_logging", lambda: None)
+    monkeypatch.setattr(run_module, "connect", lambda _url: nullcontext(None))
+
+    def fake_run(_conn: object, ctx: Ctx) -> str:
+        ctxs.append(ctx)
+        return "ok"
+
+    monkeypatch.setattr(run_module, "run", fake_run)
+    monkeypatch.setenv("DATABASE_URL", "postgresql://test")
+    for name in ("LLM_PROVIDER", "LLM_MODEL", "OPENROUTER_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    return ctxs
+
+
+def test_main_sa_llm_podesavanjima_pravi_klijent_za_model_iz_okruzenja(
+    captured: list[Ctx], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("LLM_MODEL", "openai/gpt-6-luna")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
+
+    exit_code = run_module.main()
+
+    [ctx] = captured
+    assert exit_code == 0
+    assert isinstance(ctx.llm, functools.partial)
+    assert ctx.llm.keywords == {"model": "openai/gpt-6-luna", "api_key": "sk-or-test"}
+    assert ctx.embedder is load_e5
+    assert (ctx.config, ctx.ranking, ctx.models) == (load_sources(), load_ranking(), load_llm())
+
+
+def test_main_bez_llm_podesavanja_upozorava_i_pokrece_bez_llm(
+    captured: list[Ctx], caplog: pytest.LogCaptureFixture
+) -> None:
+    exit_code = run_module.main()
+
+    [ctx] = captured
+    assert exit_code == 0
+    assert ctx.llm is None
+    assert "LLM nije podešen" in caplog.messages
+
+
+def test_main_bez_database_url_pada_pre_pokretanja(
+    captured: list[Ctx], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("DATABASE_URL")
+
+    with pytest.raises(ConfigError, match="DATABASE_URL"):
+        run_module.main()
+
+    assert captured == []
