@@ -23,8 +23,9 @@ from aitracker.verify import describe, serious_claims
 
 log = logging.getLogger(__name__)
 # v2: pravila za ogradu, uzročnu vezu, preciziranje, naslov i odsečen tekst (eval/README).
-PROMPT = "event_summary_v2"
-FIX_PROMPT = "event_summary_fix_v1"  # ponovno pisanje uz tvrdnje koje je sudija odbio
+# v3: iste reči kao v2, uže kategorije za uzak AI feed (SPEC 1.9); `null` ne ulazi u feed.
+PROMPT = "event_summary_v3"
+FIX_PROMPT = "event_summary_fix_v2"  # ponovno pisanje uz tvrdnje koje je sudija odbio
 # Plaćenih poziva po pokretanju, uz mesečni budžet. Događaj troši 2 poziva (sažetak, sudija), a
 # do 4 kad se piše ponovo; lokalni run je dao ~7 novih događaja dnevno.
 MAX_CALLS = 100

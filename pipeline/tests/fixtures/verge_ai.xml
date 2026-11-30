@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?><feed
+	xmlns="http://www.w3.org/2005/Atom"
+	xmlns:thr="http://purl.org/syndication/thread/1.0"
+	xml:lang="en-US"
+	>
+	<title type="text">AI | The Verge</title>
+	<subtitle type="text">The Verge is about technology and how it makes us feel. Founded in 2011, we offer our audience everything from breaking news to reviews to award-winning features and investigations, on our site, in video, and in podcasts.</subtitle>
+
+	<updated>2026-11-29T21:43:48+00:00</updated>
+
+	<link rel="alternate" type="text/html" href="https://www.theverge.com/ai-artificial-intelligence" />
+	<id>https://www.theverge.com/rss/ai-artificial-intelligence/index.xml</id>
+	<link rel="self" type="application/atom+xml" href="https://www.theverge.com/rss/ai-artificial-intelligence/index.xml" />
+
+	<icon>https://platform.theverge.com/wp-content/uploads/sites/2/2025/01/verge-rss-large_80b47e.png?w=150&amp;h=150&amp;crop=1</icon>
+		<entry>
+			
+			<author>
+				<name>Terrence O’Brien</name>
+			</author>
+			
+			<title type="html"><![CDATA[Jensen Huang scheduled to testify before Congress this week]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/ai-artificial-intelligence/1046023/jensen-huang-scheduled-to-testify-before-congress-this-week" />
+			<id>https://www.theverge.com/?p=1046023</id>
+			<updated>2026-11-29T16:43:48-05:00</updated>
+			<published>2026-11-29T16:43:48-05:00</published>
+			<category scheme="https://www.theverge.com" term="AI" /><category scheme="https://www.theverge.com" term="News" /><category scheme="https://www.theverge.com" term="Nvidia" /><category scheme="https://www.theverge.com" term="Policy" /><category scheme="https://www.theverge.com" term="Politics" /><category scheme="https://www.theverge.com" term="Tech" />
+							<summary type="html"><![CDATA[Nvidia's on-again, off-again CEO is scheduled to testify before both houses of Congress this week. Nvidia General Counsel Tim Teter will also face questioning from members of select House committees in a closed-door session on Wednesday. On Tuesday, members of three different House committees, including the intelligence and foreign affairs committees, will sit Huang down [&#8230;]]]></summary>
+			
+							<content type="html">
+											<![CDATA[
+
+						
+<figure>
+
+<img alt="" data-caption="" data-portal-copyright="Image: The Verge; Getty Images" data-has-syndication-rights="1" src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/11/Nvidia_Jensen_huang_04.jpg?quality=90&#038;strip=all&#038;crop=0,0,100,100" />
+	<figcaption>
+		</figcaption>
+</figure>
+<p class="wp-block-paragraph">Nvidia's <a href="https://www.theverge.com/tech/1039937/nvidia-ceo-jensen-huang-reinstated">on-again</a>, <a href="https://www.theverge.com/ai-artificial-intelligence/1031689/jensen-huang-nvidia-ceo-resigns">off-again</a> CEO is <a href="https://www.bloomberg.com/news/articles/2026-11-29/huang-s-nvidia-comeback-tour-takes-him-to-a-hostile-congress">scheduled</a> to <a href="https://www.theguardian.com/us-news/2026/nov/29/democrats-jensen-huang-alice-huang?CMP=bsky_gu#Echobox=1795974754">testify</a> before both houses of Congress this week. Nvidia General Counsel Tim Teter will also face questioning from members of select House committees in a closed-door session on Wednesday. </p>
+<p class="wp-block-paragraph">On Tuesday, members of three different House committees, including the intelligence and foreign affairs committees, will sit Huang down for a private session. He is expected to face intense questioning bout his relationship with Alice Huang, a suspected Chinese spy, and the company's sale of chips to intermediaries who may have been <a href="https://www.theverge.com/tech/1043882/nvidias-most-powerful-chips-made-it-into-chinese-data-centers-linked-to-megaspeed">smuggling them to China</a>. On Thursday, Huang will then have to face the Sen …</p>
+<p><a href="https://www.theverge.com/ai-artificial-intelligence/1046023/jensen-huang-scheduled-to-testify-before-congress-this-week">Read the full story at The Verge.</a></p>
+						]]>
+									</content>
+			
+					</entry>
+			<entry>
+			
+			<author>
+				<name>Terrence O’Brien</name>
+			</author>
+			
+			<title type="html"><![CDATA[Samsung is testing a feature that changes the angle of photos you’ve already taken]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/tech/1045337/samsung-recompose-ai-camera" />
+			<id>https://www.theverge.com/?p=1045337</id>
+			<updated>2026-11-28T13:54:58-05:00</updated>
+			<published>2026-11-28T13:54:58-05:00</published>
+			<category scheme="https://www.theverge.com" term="AI" /><category scheme="https://www.theverge.com" term="Cameras" /><category scheme="https://www.theverge.com" term="Gadgets" /><category scheme="https://www.theverge.com" term="News" /><category scheme="https://www.theverge.com" term="Samsung" /><category scheme="https://www.theverge.com" term="Tech" />
+							<summary type="html"><![CDATA[Android Authority found code in the beta for One UI 9.5 referring to a feature called Recompose that might let you change the angle of a photo after you've taken it. The code is part of Samsung's Photo Editor app and builds on the existing Move tool. Users would be able to toggle between Move [&#8230;]]]></summary>
+			
+							<content type="html">
+											<![CDATA[
+
+						
+<figure>
+
+<img alt="Photo of blue Galaxy S26 Plus cameras" data-caption="" data-portal-copyright="Photo: Dominic Preston / The Verge" data-has-syndication-rights="1" src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/03/samsung-galaxy-s26-plus-7.jpg?quality=90&#038;strip=all&#038;crop=0,0,100,100" />
+	<figcaption>
+		</figcaption>
+</figure>
+<p class="wp-block-paragraph"><em><a href="https://www.androidauthority.com/samsung-one-ui-9-5-recompose-photo-assist-apk-teardown-3739691/">Android Authority</a></em> found code in the beta for One UI 9.5 referring to a feature called Recompose that might let you <a href="https://www.androidheadlines.com/2026/11/samsung-one-ui-9-5-recompose-photo-perspective.html">change the angle of a photo</a> after you've taken it. The code is part of Samsung's Photo Editor app and builds on the existing Move tool. Users would be able to toggle between Move and Recompose, the latter of which is associated with text strings reading:</p>
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph">Drag with one finger to change the perspective. Use two fingers to pan, zoom, and rotate.</p>
+</blockquote>
+<p class="wp-block-paragraph">And:</p>
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph">Move this slider to make background objects appear closer or farther away.</p>
+</blockquote>
+<p class="wp-block-paragraph">The Photo Assistant's move and erase settings also say you can "change the angle and perspective of y …</p>
+<p><a href="https://www.theverge.com/tech/1045337/samsung-recompose-ai-camera">Read the full story at The Verge.</a></p>
+						]]>
+									</content>
+			
+					</entry>
+			<entry>
+			
+			<author>
+				<name>Allison Johnson</name>
+			</author>
+			
+			<title type="html"><![CDATA[Android’s DIY widgets are a bit of vibe-coding fun]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/tech/1041801/android-intelligence-create-my-widget-gemini" />
+			<id>https://www.theverge.com/?p=1041801</id>
+			<updated>2026-11-25T16:43:14-05:00</updated>
+			<published>2026-11-27T09:00:00-05:00</published>
+			<category scheme="https://www.theverge.com" term="AI" /><category scheme="https://www.theverge.com" term="Android" /><category scheme="https://www.theverge.com" term="Google" /><category scheme="https://www.theverge.com" term="Google Pixel" /><category scheme="https://www.theverge.com" term="Tech" />
+							<summary type="html"><![CDATA[Aside from dealing with my calendar, there's one thing I want AI to do: tell me if I'm about to miss the bus. What I need is a widget. It needs to tell me real-time arrivals for the bus stop near my house. Tapping around on my phone screen to open the right app and [&#8230;]]]></summary>
+			
+							<content type="html">
+											<![CDATA[
+
+						
+<figure>
+
+<img alt="Pixel 11 Pro on a desk showing widgets on home screen" data-caption="Widgets, your way. | Photo: Allison Johnson / The Verge" data-portal-copyright="Photo: Allison Johnson / The Verge" data-has-syndication-rights="1" src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/11/DSC04405_processed.jpg?quality=90&#038;strip=all&#038;crop=0,0,100,100" />
+	<figcaption>
+	Widgets, your way. | Photo: Allison Johnson / The Verge	</figcaption>
+</figure>
+<p class="wp-block-paragraph">Aside from <a href="https://www.theverge.com/tech/696885/ios-26-visual-intelligence-calendar-screenshot-gemini-assistant">dealing with my calendar</a>, there's one thing I want AI to do: tell me if I'm about to miss the bus.</p>
+<p class="wp-block-paragraph">What I need is a widget. It needs to tell me real-time arrivals for the bus stop near my house. Tapping around on my phone screen to open the right app and select my stop will slow me down enough to miss a bus. I need glanceable information, and I hoped that Android's vibe-coded widget feature could help me out here. It hasn't, to my disappointment, but I still had a good time cooking up other widgets.</p>
+<p class="wp-block-paragraph">Google <a href="https://blog.google/products-and-platforms/platforms/android/gemini-intelligence/">announced the ability to create custom widgets using AI</a> back at I/O in the spring. It's called Create My Widget, and it's pa …</p>
+<p><a href="https://www.theverge.com/tech/1041801/android-intelligence-create-my-widget-gemini">Read the full story at The Verge.</a></p>
+						]]>
+									</content>
+			
+					</entry>
+</feed>

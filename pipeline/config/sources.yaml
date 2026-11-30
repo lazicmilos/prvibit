@@ -26,9 +26,13 @@ sources:
   # Nemaju RSS (404 na proveri); bez HTML scrapinga u v1, zato isključeni.
   - {name: anthropic-blog, kind: rss, role: both, weight: 1.5, enabled: false, url: "https://www.anthropic.com/news"}
   - {name: meta-ai-blog,   kind: rss, role: both, weight: 1.5, enabled: false, url: "https://ai.meta.com/blog/"}
-  - {name: the-verge,    kind: rss, role: news, url: "https://www.theverge.com/rss/index.xml"}
-  - {name: ars-technica, kind: rss, role: news, url: "https://feeds.arstechnica.com/arstechnica/index"}
-  - {name: techcrunch,   kind: rss, role: news, url: "https://techcrunch.com/feed/"}
+  # Uzak feed (odluka vlasnika 30. 11. 2026, SPEC 1.9): samo AI sekcije opštih sajtova.
+  # Opšti feedovi su donosili popuste, kupovne vodiče i lifestyle (simulacija u eval/README).
+  - {name: the-verge,    kind: rss, role: news,
+     url: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"}
+  - {name: ars-technica, kind: rss, role: news, url: "https://arstechnica.com/ai/feed/"}
+  - {name: techcrunch,   kind: rss, role: news,
+     url: "https://techcrunch.com/category/artificial-intelligence/feed/"}
   - name: hackernews
     kind: api
     role: signal

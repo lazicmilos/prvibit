@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/" xmlns:slash="http://purl.org/rss/1.0/modules/slash/" xmlns:media="http://search.yahoo.com/mrss/" >
+    <channel>
+        <title>AI - Ars Technica</title>
+        <atom:link href="https://arstechnica.com/ai/feed/" rel="self" type="application/rss+xml" />
+        <link>https://arstechnica.com</link>
+        <description>Serving the Technologist since 1998. News, reviews, and analysis.</description>
+        <lastBuildDate>Wed, 25 Nov 2026 16:47:14 +0000</lastBuildDate>
+        <language>en-US</language>
+        <sy:updatePeriod>
+            hourly        </sy:updatePeriod>
+        <sy:updateFrequency>
+            1        </sy:updateFrequency>
+        
+<image>
+	<url>https://cdn.arstechnica.net/wp-content/uploads/2016/10/cropped-ars-logo-512_480-60x60.png</url>
+	<title>AI - Ars Technica</title>
+	<link>https://arstechnica.com</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+            <item>
+                <title>Ars Live recap: Don’t expect military attacks on data centers to stop</title>
+                <link>https://arstechnica.com/gadgets/2026/11/ars-live-recap-dont-expect-military-attacks-on-data-centers-to-stop/</link>
+                                    <comments>https://arstechnica.com/gadgets/2026/11/ars-live-recap-dont-expect-military-attacks-on-data-centers-to-stop/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Jeremy Hsu]]>
+                </dc:creator>
+                <pubDate>Wed, 25 Nov 2026 16:47:14 +0000</pubDate>
+                		<category><![CDATA[AI]]></category>
+		<category><![CDATA[Tech]]></category>
+		<category><![CDATA[ai data centers]]></category>
+		<category><![CDATA[Amazon Web Services]]></category>
+		<category><![CDATA[ars live]]></category>
+		<category><![CDATA[Ars Live Conversations]]></category>
+		<category><![CDATA[AWS]]></category>
+		<category><![CDATA[big tech]]></category>
+		<category><![CDATA[cloud]]></category>
+		<category><![CDATA[cloud computing]]></category>
+		<category><![CDATA[cloud services]]></category>
+		<category><![CDATA[data centers]]></category>
+		<category><![CDATA[outages]]></category>
+		<category><![CDATA[Russia invasion of Ukraine]]></category>
+		<category><![CDATA[Russia war on Ukraine]]></category>
+		<category><![CDATA[Russian invasion of Ukraine]]></category>
+		<category><![CDATA[Russian war on Ukraine]]></category>
+		<category><![CDATA[Ukraine war]]></category>
+		<category><![CDATA[USA-Iran War]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/gadgets/2026/11/ars-live-recap-dont-expect-military-attacks-on-data-centers-to-stop/</guid>
+
+                                    <description>
+                        <![CDATA[Militaries have many reasons to target data centers and the cloud in wartime.]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<div class="ars-video ars-video--horizontal"><div><div class="relative" allow="fullscreen" loading="lazy" src="https://www.youtube.com/embed/xhciziTZdAQ?start=0&amp;wmode=transparent"></div><div class="caption font-impact dusk:text-gray-300 mb-4 mt-2 inline-flex flex-row items-stretch gap-1 text-base leading-tight text-gray-400 dark:text-gray-300">
+    <div class="caption-icon bg-[left_top_5px] w-[10px] shrink-0"></div>
+    <div class="caption-content">
+      Drone attacks on data centers.
+
+          </div>
+  </div>
+</div></div>
+<p>Amazon data centers came under military attack for the first time ever in the Middle East this year, and Russia and Ukraine exchanged an unprecedented flurry of drone strikes on each other’s data centers. To examine what such attacks on data centers mean for the future of cloud services that all modern societies depend upon, Ars <a href="https://www.youtube.com/live/xhciziTZdAQ">hosted a live discussion.</a></p>
+<p>In a conversation with Ars Technica Tech Reporter Jeremy Hsu, <a href="https://www.rusi.org/people/jarnecki">Joseph Jarnecki</a> at the Royal United Services Institute first talked about why public cloud data centers have increasingly become military targets during the 2026 Iran war and the ongoing full-scale Russian invasion of Ukraine:</p>
+<blockquote><p>We see an increasing acknowledgement and fact of dual use in particularly the public cloud, but also just across the board in private cloud data centers as well. The dual use that I refer to is the utilization of compute functions within these data centers—within cloud services—by militaries, for example, to run battlefield management systems, to do their HR, to do their resource management. Once a military uses a piece of civilian infrastructure, at least under international law or in terms of the principles of targeting that are taken forward by militaries, it can sometimes become a military object and is therefore of interest to an adversary, and there's an incentive to target it.</p></blockquote>
+<p>Jarnecki also highlighted the fact that relatively cheap <a href="https://arstechnica.com/gadgets/2026/09/iran-strikes-on-amazon-data-centers-caused-permanent-loss-of-customer-data/">kamikaze drones can inflict disproportionate economic costs</a> and create widespread cloud disruptions when striking data centers:</p><p><a href="https://arstechnica.com/gadgets/2026/11/ars-live-recap-dont-expect-military-attacks-on-data-centers-to-stop/">Read full article</a></p>
+<p><a href="https://arstechnica.com/gadgets/2026/11/ars-live-recap-dont-expect-military-attacks-on-data-centers-to-stop/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>36</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/10/yandex-data-center_sasovo-ryazan-russia.jpg" type="image/jpeg" medium="image">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/10/yandex-data-center_sasovo-ryazan-russia-500x500.jpg" width="500" height="500" />
+<media:credit>Planet Labs PBC</media:credit><media:text>A satellite image showing damage to an AI data center owned by the Russian tech giant Yandex in the Sasovo region of Russia.</media:text></media:content>
+            </item>
+                    <item>
+                <title>AI may soon change what it means to be a theoretical physicist</title>
+                <link>https://arstechnica.com/ai/2026/11/ai-can-do-the-calculations-physicists-are-figuring-out-what-comes-next/</link>
+                                    <comments>https://arstechnica.com/ai/2026/11/ai-can-do-the-calculations-physicists-are-figuring-out-what-comes-next/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Dan Kagan-Kans, Understanding AI]]>
+                </dc:creator>
+                <pubDate>Wed, 25 Nov 2026 12:00:28 +0000</pubDate>
+                		<category><![CDATA[AI]]></category>
+		<category><![CDATA[Features]]></category>
+		<category><![CDATA[Science]]></category>
+		<category><![CDATA[frontier models]]></category>
+		<category><![CDATA[Physics]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/ai/2026/11/ai-can-do-the-calculations-physicists-are-figuring-out-what-comes-next/</guid>
+
+                                    <description>
+                        <![CDATA[Frontier AI is already solving problems that once took top physicists a full day.]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>About six months ago, Suvrat Raju, a professor of theoretical physics at the International Centre for Theoretical Sciences in Bengaluru, India, asked a frontier AI model to solve a physics problem. He didn’t ask because he needed to know the answer. He had actually solved this particular problem already. But he had never published the solution—which made it a perfect question to test how good AI was at physics.</p>
+<p>LLMs have been trained on the whole Internet, so if a physics problem has been discussed online, it’s likely the model already knows about it and may have memorized the answer. So a fair test of AI capabilities needs to focus on problems that have never appeared online.</p>
+<p>The model didn’t answer Raju’s problem correctly, but it did better than he expected—well, enough to get him thinking that the experiment should be repeated and formalized. With the help of a colleague, he set out to create a theoretical physics benchmark for AI.</p><p><a href="https://arstechnica.com/ai/2026/11/ai-can-do-the-calculations-physicists-are-figuring-out-what-comes-next/">Read full article</a></p>
+<p><a href="https://arstechnica.com/ai/2026/11/ai-can-do-the-calculations-physicists-are-figuring-out-what-comes-next/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>152</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/11/physics-and-ai-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/11/physics-and-ai-500x500.jpg" width="500" height="500" />
+<media:credit>Aurich Lawson | Getty Images</media:credit></media:content>
+            </item>
+                    <item>
+                <title>What&#039;s going on with the Riemann hypothesis?</title>
+                <link>https://arstechnica.com/ai/2026/11/whats-going-on-with-the-riemann-hypothesis/</link>
+                                    <comments>https://arstechnica.com/ai/2026/11/whats-going-on-with-the-riemann-hypothesis/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[John Timmer]]>
+                </dc:creator>
+                <pubDate>Tue, 24 Nov 2026 20:34:53 +0000</pubDate>
+                		<category><![CDATA[AI]]></category>
+		<category><![CDATA[Anthropic]]></category>
+		<category><![CDATA[Claude]]></category>
+		<category><![CDATA[math]]></category>
+		<category><![CDATA[proofs]]></category>
+		<category><![CDATA[Reimann hypothesis]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/ai/2026/11/whats-going-on-with-the-riemann-hypothesis/</guid>
+
+                                    <description>
+                        <![CDATA[A new AI-assisted proof seems to be solid, but we're not sure what it tells us.]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>Last week, news broke that a mathematician had used AI to help crack one of the biggest outstanding problems in math: a proof of <a href="https://en.wikipedia.org/wiki/Riemann_hypothesis">the Riemann hypothesis</a>. The news follows several other major breakthroughs in math that have either been enabled by or managed entirely by large language model-based systems, a development that has left the entire field of mathematics in a state of upset.</p>
+<p>It's too early to say much about the proof itself—mathematicians are still in the process of digesting it. But we can say a little about how the proof came about, and what it tells us about the state of math.</p>
+<h2>Tackling Riemann</h2>
+<p>The Riemann hypothesis dates from the mid-1800s and was formulated by (you will be surprised to learn) Bernhard Riemann. There's not an obvious way to describe the details of the actual hypothesis simply, but it has implications for the distribution of prime numbers. This gives it significance for areas ranging from number theory to cryptography. As Wikipedia accurately states, "It is considered by pure mathematicians to be one of the most important problems in the field."</p><p><a href="https://arstechnica.com/ai/2026/11/whats-going-on-with-the-riemann-hypothesis/">Read full article</a></p>
+<p><a href="https://arstechnica.com/ai/2026/11/whats-going-on-with-the-riemann-hypothesis/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>291</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/11/GettyImages-220180413-1152x648.jpeg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/11/GettyImages-220180413-500x500.jpeg" width="500" height="500" />
+<media:credit>Kenishirotie</media:credit></media:content>
+            </item>
+</channel>
+</rss>
