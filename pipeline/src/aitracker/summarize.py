@@ -12,7 +12,7 @@ from datetime import datetime
 
 import psycopg
 
-from aitracker.budget import BudgetExceeded
+from aitracker.budget import BudgetExceeded, CallLimitReached
 from aitracker.db import Conn
 from aitracker.enrich import mentions
 from aitracker.identity import normalize
@@ -135,8 +135,19 @@ def summarize_events(conn: Conn, writer: LLMClient, judge: LLMClient,
                      now: datetime) -> list[dict[str, str]]:
     """Proveren sažetak i veze za svaki događaj iz `pending`; vraća greške za `runs.errors`.
 
-    `writer` i `judge` dele budžet (`LLMClient.with_model`), pa MAX_CALLS broji oba.
+    `writer` i `judge` dele budžet (`LLMClient.with_model`), pa MAX_CALLS broji oba. Limit je
+    i u budžetu (`call_limit`), pa ga ne prelazi ni retry klijenta usred događaja.
     """
+    budget = writer.budget
+    budget.call_limit = budget.calls() + MAX_CALLS
+    try:
+        return _summarize(conn, writer, judge, now)
+    finally:
+        budget.call_limit = None
+
+
+def _summarize(conn: Conn, writer: LLMClient, judge: LLMClient,
+               now: datetime) -> list[dict[str, str]]:
     errors: list[dict[str, str]] = []
     start = writer.budget.calls()
     events = pending(conn)
@@ -144,7 +155,7 @@ def summarize_events(conn: Conn, writer: LLMClient, judge: LLMClient,
     for i, event_id in enumerate(events):
         left = f"; bez sažetka ostaje {len(events) - i} događaja"
         # Iz `runs.llm_calls`: broji i retry i plaćene neuspele pokušaje. Događaj počinje samo
-        # ako staje i njegov najgori slučaj, pa limit prelazi samo ponovljen pokušaj klijenta.
+        # ako staje i njegov najgori slučaj, da se plaćeni pozivi ne prekidaju usred događaja.
         if writer.budget.calls() - start + CALLS_PER_EVENT > MAX_CALLS:
             errors.append({"source": "summary", "kind": "limit",
                            "message": f"dostignut limit od {MAX_CALLS} poziva po pokretanju{left}"})
@@ -167,6 +178,11 @@ def summarize_events(conn: Conn, writer: LLMClient, judge: LLMClient,
             else:
                 _save(conn, event_id, summary, text, now)
                 done += 1
+        except CallLimitReached:
+            # Retry klijenta je potrošio rezervu: događaj ostaje u `pending` za sledeće pokretanje.
+            errors.append({"source": "summary", "kind": "limit",
+                           "message": f"dostignut limit od {MAX_CALLS} poziva po pokretanju{left}"})
+            break
         except BudgetExceeded as exc:  # FR-019
             errors.append({"source": "summary", "kind": "budget", "message": f"{exc}{left}"})
             break

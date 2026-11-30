@@ -16,6 +16,10 @@ class BudgetExceeded(Exception):
     """Mesečni budžet je potrošen; LLM koraci se preskaču do kraja meseca (FR-019)."""
 
 
+class CallLimitReached(Exception):
+    """Dostignut je limit plaćenih poziva koji je korak postavio (`Budget.call_limit`)."""
+
+
 @dataclass
 class Budget:
     """Trošak se upisuje u `runs` odmah posle svakog poziva, pa ga pad pokretanja ne gubi."""
@@ -23,6 +27,8 @@ class Budget:
     conn: Conn
     run_id: int
     now: datetime
+    # Gornja granica za `calls()`, proverava se pre svakog plaćenog poziva, i retry-ja; None = bez.
+    call_limit: int | None = None
 
     def spent(self) -> Decimal:
         month_start = self.now.astimezone(UTC).replace(
@@ -38,6 +44,8 @@ class Budget:
         spent = self.spent()
         if spent >= LIMIT_USD - RESERVE_USD:
             raise BudgetExceeded(f"potrošeno {spent} od {LIMIT_USD} USD ovog meseca")
+        if self.call_limit is not None and self.calls() >= self.call_limit:
+            raise CallLimitReached(f"dostignut limit od {self.call_limit} poziva")
 
     def calls(self) -> int:
         """Broj plaćenih LLM poziva u tekućem pokretanju, uključujući neuspele pokušaje."""
