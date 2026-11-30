@@ -79,6 +79,8 @@ def _values(token: str) -> set[Decimal]:
         values.add(Decimal("".join(parts)))  # separator hiljada
     if len(set(re.findall(r"[.,]", token))) == 2 or len(parts) == 2:
         values.add(Decimal("".join(parts[:-1]) + "." + parts[-1]))  # poslednji je decimalni
+    if not values:  # npr. verzija „3.1.4“: isti zapis u izvoru daje istu vrednost
+        values.add(Decimal("".join(parts)))
     return {v.normalize() for v in values}
 
 

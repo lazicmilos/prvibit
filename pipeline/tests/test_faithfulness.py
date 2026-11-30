@@ -28,6 +28,7 @@ def test_broj_sa_drugim_separatorom_je_isti_broj() -> None:
     assert numbers(source, text) == []
     assert numbers("It costs $59.96 and charges at 20W.", "Košta 59,96 dolara, puni do 20 W.") == []
     assert numbers("10,000mAh or two 5,000mAh chargers", "10.000 mAh ili dva od 5.000 mAh") == []
+    assert numbers("Update to version 3.1.4 now.", "Ažuriranje na verziju 3.1.4.") == []
 
 
 def test_promenjen_broj_daje_nalaz_po_broju() -> None:
