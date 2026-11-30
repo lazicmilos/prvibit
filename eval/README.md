@@ -304,6 +304,9 @@ pogrešnom govorniku). Sudija u pipeline-u je samo Gemini; njegov odziv sa `judg
 podmetnutim greškama je **31/32** (promašena jedna izmišljena uzročna veza). Trošak 0,02 USD
 (deo iz keša).
 
+**Ocena srpskog, 30. 11. 2026** (`summaries_serbian.csv`, vlasnik, samo jezik, bez izvora): 29
+objavljenih sažetaka Luna Pro, prosek **4,69** (20 × 5, 9 × 4); cilj ≥ 4,0 prolazi.
+
 ## Blind test LLM-a (kapija F3)
 
 Isti 30 dokumenata iz baze ide kroz 2–3 kandidata preko prompta `event_summary_v1`. Uzorak je
