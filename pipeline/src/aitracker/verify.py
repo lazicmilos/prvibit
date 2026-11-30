@@ -2,7 +2,7 @@
 
 Sudija svakoj tvrdnji daje vrstu greške, a ozbiljnost određuje tabela `SEVERITY`, ne model:
 sitna je samo `prevod` (neodređena reč ili količina prevedena nepreciznije). Odziv sudije je
-izmeren na podmetnutim greškama poznate vrste (eval/README, 32/32).
+izmeren na podmetnutim greškama poznate vrste (eval/README: 31/32 sam, 32/32 unija dva sudije).
 """
 
 from aitracker.llm.client import LLMClient, ValidationFailed
