@@ -180,6 +180,7 @@ def test_limit_poziva_po_pokretanju(conn: Conn, monkeypatch: pytest.MonkeyPatch)
 
     errors = summarize_events(conn, llm, llm, NOW)
     assert [e["kind"] for e in errors] == ["limit"]
+    assert "nema mesta za još jedan događaj" in errors[0]["message"]
     assert errors[0]["message"].endswith("bez sažetka ostaje 1 događaja")
     assert len(calls) == 2 and len(pending(conn)) == 1
 

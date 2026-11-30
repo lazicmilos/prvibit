@@ -161,7 +161,8 @@ def _summarize(conn: Conn, writer: LLMClient, judge: LLMClient,
         # ako staje i njegov najgori slučaj, da se plaćeni pozivi ne prekidaju usred događaja.
         if writer.budget.calls() - start + CALLS_PER_EVENT > MAX_CALLS:
             errors.append({"source": "summary", "kind": "limit",
-                           "message": f"dostignut limit od {MAX_CALLS} poziva po pokretanju{left}"})
+                           "message": f"limit od {MAX_CALLS} poziva po pokretanju nema mesta za "
+                                      f"još jedan događaj ({CALLS_PER_EVENT} poziva){left}"})
             break
         if streak >= MAX_ERROR_STREAK:
             errors.append({"source": "summary", "kind": "error",
