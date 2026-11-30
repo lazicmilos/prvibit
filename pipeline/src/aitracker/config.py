@@ -49,8 +49,18 @@ class ClusterConfig(BaseModel):
     similarity: float = Field(default=0.85, gt=0, le=1)
 
 
+class FeedConfig(BaseModel):
+    """Skor i izbor feeda (SPEC 10.3)."""
+
+    tau_hours: float = Field(default=24, gt=0)
+    max_per_day: int = Field(default=10, gt=0)
+    max_per_category: int = Field(default=4, gt=0)
+    min_score: float = Field(default=0, ge=0)
+
+
 class RankingFile(BaseModel):
     cluster: ClusterConfig = ClusterConfig()
+    feed: FeedConfig = FeedConfig()
 
 
 class ModelChoice(BaseModel):
