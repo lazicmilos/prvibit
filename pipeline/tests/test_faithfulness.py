@@ -1,3 +1,5 @@
+import pytest
+
 from aitracker.faithfulness import Finding, check, connectives, hedges, numbers
 
 
@@ -87,3 +89,55 @@ def test_check_spaja_sve_provere_nad_naslovom_i_sazetkom() -> None:
     findings = check(source, "Policija prskala aktiviste", "Poprskana je 21 osoba.")
     assert [f.kind for f in findings] == ["hedge", "number"]
     assert check(source, "Policija navodno prskala aktiviste", "Poprskano je 12 aktivista.") == []
+
+
+# --- nalazi mutacionog testiranja: zapis broja i ceo nalaz, ne samo deo poruke -------------
+
+
+
+@pytest.mark.parametrize("source, text, missing", [
+    pytest.param("It weighs 9700 pounds.", "Teži 9.700 funti.", [],
+                 id="EP-separator-hiljada-prema-broju-bez-separatora"),
+    pytest.param("It weighs 4.4 tons.", "Teži 44 tone.", ["44"],
+                 id="EG-izgubljen-decimalni-zarez-je-drugi-broj"),
+    pytest.param("Revenue was 1234.5 million.", "Prihod je 1.234,5 miliona.", [],
+                 id="EP-oba-separatora-poslednji-je-decimalni"),
+    pytest.param("Revenue was 1,234.5 million.", "Prihod je 1234,5 miliona.", [],
+                 id="EP-decimalni-zarez-bez-separatora-hiljada"),
+])
+def test_numbers_zapis_broja_sa_separatorima(source: str, text: str, missing: list[str]) -> None:
+    findings = numbers(source, text)
+
+    assert [f.fragment for f in findings] == missing
+
+
+def test_hedges_izgubljena_ograda_daje_nalaz_bez_fragmenta() -> None:
+    findings = hedges("Officers reportedly sprayed the crowd.", "Policija je prskala okupljene.")
+
+    assert findings == [Finding("hedge", "", "izvor ima ogradu tipa „navodno“ (reportedly) "
+                                             "1×, sažetak 0×")]
+
+
+def test_hedges_izgubljeno_pripisivanje_daje_ceo_nalaz() -> None:
+    findings = hedges("The filing accuses the rival.", "Konkurent je kriv.")
+
+    assert findings == [Finding("hedge", "", "izvor pripisuje tvrdnju („accuses“), a sažetak "
+                                             "nema nijednu ogradu ni pripisivanje")]
+
+
+def test_connectives_izmisljen_uzrok_daje_ceo_nalaz() -> None:
+    sentence = "Firma uvodi merač zbog spajanja."
+
+    findings = connectives("The firm adds a meter.", sentence)
+
+    assert findings == [Finding("connective", sentence, "„zbog“ uvodi uzročnu vezu, a izvor "
+                                                        "nema nijedan veznik te vrste")]
+
+
+def test_connectives_izmisljen_sled_imenuje_vremensku_vezu() -> None:
+    sentence = "Zabrana je usledila posle studije."
+
+    findings = connectives("The state banned toys.", sentence)
+
+    assert [(f.kind, f.reason) for f in findings] == [
+        ("connective", "„usledila“ uvodi vremensku vezu, a izvor nema nijedan veznik te vrste")]
