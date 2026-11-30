@@ -279,3 +279,94 @@ def test_neispravan_odgovor_sudije_ne_objavljuje_neproveren_sazetak(conn: Conn) 
 
     assert [e["kind"] for e in summarize_events(conn, llm, llm, NOW)] == ["invalid"]
     assert _event(conn, event) == (None, None, None, NOW)
+
+
+# --- nalazi mutacionog testiranja (mutmut): ponašanja koja testovi gore ne proveravaju ------
+
+SOURCE = "OpenAI objavljuje GPT-6 Luna, dostupan preko API-ja."
+
+
+@pytest.mark.db
+def test_sudija_proverava_sazetak_prema_izvornom_tekstu(conn: Conn) -> None:
+    # Preživeo mutant `serious_claims(judge, None, summary)`: sudija bez izvora ne proverava
+    # vernost, a nijedan test to nije primetio.
+    _event_with_doc(conn, 1, SOURCE)
+    llm, calls = _llm(conn, _run_id(conn), [_reply(json.dumps(SUMMARY)), _reply(PASS)])
+
+    summarize_events(conn, llm, llm, NOW)
+
+    assert SOURCE in calls[1]["messages"][0]["content"]
+
+
+@pytest.mark.db
+def test_limit_poziva_tacno_dostignut_zaustavlja_pre_sledeceg_dogadjaja(
+    conn: Conn, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # BVA: događaj troši 2 poziva, pa je MAX_CALLS = 2 tačno granica (`>=`, ne `>`).
+    monkeypatch.setattr(summarize, "MAX_CALLS", 2)
+    _event_with_doc(conn, 1, "tekst")
+    _event_with_doc(conn, 2, "tekst", T0 + timedelta(hours=1))
+    llm, calls = _llm(conn, _run_id(conn), [_reply(json.dumps(SUMMARY)), _reply(PASS)])
+
+    errors = summarize_events(conn, llm, llm, NOW)
+
+    assert errors == [{"source": "summary", "kind": "limit",
+                       "message": "dostignut limit od 2 poziva po pokretanju; "
+                                  "bez sažetka ostaje 1 događaja"}]
+    assert len(calls) == 2
+
+
+@pytest.mark.db
+def test_limit_poziva_ne_broji_pozive_ranijih_koraka_istog_pokretanja(
+    conn: Conn, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(summarize, "MAX_CALLS", 2)
+    event = _event_with_doc(conn, 1, "tekst")
+    run_id = _run_id(conn)
+    conn.execute("UPDATE runs SET llm_calls = 5 WHERE id = %s", (run_id,))  # npr. dopuna modela
+    llm, _ = _llm(conn, run_id, [_reply(json.dumps(SUMMARY)), _reply(PASS)])
+
+    errors = summarize_events(conn, llm, llm, NOW)
+
+    assert errors == []
+    assert _event(conn, event)[0] == SUMMARY["title_sr"]
+
+
+def _five_events(conn: Conn) -> list[int]:
+    """Pet događaja; `pending` ih vraća od najnovijeg, pa je redosled obrade ovaj spisak."""
+    return [_event_with_doc(conn, n, "tekst", T0 + timedelta(hours=n)) for n in range(5, 0, -1)]
+
+
+@pytest.mark.db
+@pytest.mark.parametrize("middle", [
+    pytest.param([_reply(json.dumps(SUMMARY)), _reply(PASS)], id="uspeh-prekida-niz"),
+    pytest.param([_reply("{}")] * 2, id="neispravan-izlaz-prekida-niz"),
+])
+def test_niz_gresaka_provajdera_se_prekida_odgovorom_modela(
+    conn: Conn, middle: list[httpx.Response]
+) -> None:
+    # greška, odgovor, greška, greška: najviše 2 uzastopne, pa se peti događaj obrađuje.
+    *_, last = _five_events(conn)
+    error = httpx.Response(400)
+    replies = [error, *middle, error, error, _reply(json.dumps(SUMMARY)), _reply(PASS)]
+    llm, _ = _llm(conn, _run_id(conn), replies)
+
+    errors = summarize_events(conn, llm, llm, NOW)
+
+    assert "uzastopne" not in " ".join(e["message"] for e in errors)
+    assert _event(conn, last)[0] == SUMMARY["title_sr"]
+
+
+@pytest.mark.db
+def test_vrednost_koju_baza_odbija_je_greska_a_ne_neispravan_izlaz(conn: Conn) -> None:
+    # DataError je `error` (daje partial), jer iz keša bi tiho blokirao svaki događaj.
+    event = _event_with_doc(conn, 1, "tekst")
+    nul = {**SUMMARY, "title_sr": "Naslov\u0000sa NUL znakom"}
+    llm, _ = _llm(conn, _run_id(conn), [_reply(json.dumps(nul)), _reply(PASS)])
+
+    errors = summarize_events(conn, llm, llm, NOW)
+
+    # UntranslatableCharacter je podklasa psycopg.DataError (NUL u tekstu za Postgres).
+    assert [(e["kind"], e["message"]) for e in errors] == [
+        ("error", f"događaj {event}: UntranslatableCharacter")]
+    assert _event(conn, event) == (None, None, None, NOW)

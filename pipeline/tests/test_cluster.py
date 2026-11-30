@@ -49,6 +49,13 @@ def test_centroid_je_normalizovan_prosek() -> None:
     assert parse(literal(c))[:2] == pytest.approx(c[:2], rel=1e-6)
 
 
+def test_centroid_suprotnih_vektora_je_nula_vektor_bez_deljenja_nulom() -> None:
+    # EG iz mutacionog testiranja: grana `if norm` nije bila proverena.
+    c = centroid([vec(1), vec(-1)])
+
+    assert c == [0.0] * len(c)
+
+
 def test_ranking_yaml_je_ispravan() -> None:
     # SPEC 14: 0,95 do merenja u F6; promena praga je odluka vlasnika, ne usputna izmena.
     assert load_ranking().cluster == PARAMS.model_copy(update={"similarity": 0.95})

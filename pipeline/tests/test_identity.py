@@ -31,6 +31,7 @@ from aitracker.identity import Match, Registry, normalize, org_key, resolve
         pytest.param("model-12345", "model-12345", id="bva-pet-cifara"),
         pytest.param("gpt-4-0613-preview", "gpt-4-0613-preview", id="datum-nije-na-kraju"),
         pytest.param("  openai/GPT-5  ", "gpt-5", id="pogadjanje-razmaci-oko-imena"),
+        pytest.param("hf.co/openai/gpt-5", "gpt-5", id="pogadjanje-dve-kose-crte"),
     ],
 )
 def test_normalize_ime_modela_vraca_kanonski_alias(name: str, expected: str) -> None:
