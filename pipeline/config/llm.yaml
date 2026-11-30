@@ -5,6 +5,7 @@ summary:
   model: openai/gpt-6-luna-pro
   reasoning_effort: none
 judge:
-  # Odziv 32/32 na podmetnutim greškama (eval/README); ne dozvoljava isključeno rezonovanje.
+  # Odziv 31/32 na podmetnutim greškama, sam sa judge_claims_v2 (32/32 je unija sa drugim
+  # sudijom; eval/README); ne dozvoljava isključeno rezonovanje.
   model: google/gemini-4-carbon
   reasoning_effort: low

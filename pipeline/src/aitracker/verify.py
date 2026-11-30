@@ -2,10 +2,10 @@
 
 Sudija svakoj tvrdnji daje vrstu greške, a ozbiljnost određuje tabela `SEVERITY`, ne model:
 sitna je samo `prevod` (neodređena reč ili količina prevedena nepreciznije). Odziv sudije je
-izmeren na podmetnutim greškama poznate vrste (eval/README, 32/32).
+izmeren na podmetnutim greškama poznate vrste (eval/README: 31/32 sam, 32/32 unija dva sudije).
 """
 
-from aitracker.llm.client import LLMClient
+from aitracker.llm.client import LLMClient, ValidationFailed
 from aitracker.llm.schemas import EventSummary, JudgedClaim, Verdict
 
 PROMPT = "judge_claims_v2"
@@ -21,7 +21,10 @@ def serious_claims(judge: LLMClient, text: str, summary: EventSummary) -> list[J
     """Ozbiljne tvrdnje u naslovu i sažetku; prazna lista znači da sažetak sme da se objavi."""
     summaries = f'<sazetak oznaka="{LABEL}">\n{summary.title_sr}\n{summary.summary_sr}\n</sazetak>'
     verdict, _ = judge.complete_json(PROMPT, {"source": text, "summaries": summaries}, Verdict)
-    return [c for c in verdict.claims if c.label == LABEL and is_serious(c)]
+    # Tvrdnja sa tuđom oznakom ne sme tiho da otpadne: to bi objavilo neproveren sažetak.
+    if any(c.label != LABEL for c in verdict.claims):
+        raise ValidationFailed(f"sudija je vratio oznaku koja nije „{LABEL}“")
+    return [c for c in verdict.claims if is_serious(c)]
 
 
 def describe(claims: list[JudgedClaim]) -> str:

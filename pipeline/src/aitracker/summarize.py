@@ -29,6 +29,7 @@ FIX_PROMPT = "event_summary_fix_v2"  # ponovno pisanje uz tvrdnje koje je sudija
 # Plaćenih poziva po pokretanju, uz mesečni budžet. Događaj troši 2 poziva (sažetak, sudija), a
 # do 4 kad se piše ponovo; lokalni run je dao ~7 novih događaja dnevno.
 MAX_CALLS = 100
+CALLS_PER_EVENT = 4  # najgori slučaj: sažetak, sudija, ponovno pisanje, sudija
 # Greška provajdera (429, 5xx, veza) se ne naplaćuje, pa je MAX_CALLS ne broji; posle ovoliko
 # uzastopnih korak staje, umesto da svaki preostali događaj plati tri pokušaja i pauze.
 MAX_ERROR_STREAK = 3
@@ -143,8 +144,9 @@ def summarize_events(conn: Conn, writer: LLMClient, judge: LLMClient,
     done = withheld = streak = 0
     for i, event_id in enumerate(events):
         left = f"; bez sažetka ostaje {len(events) - i} događaja"
-        # Iz `runs.llm_calls`: broji i retry i plaćene neuspele pokušaje.
-        if writer.budget.calls() - start >= MAX_CALLS:
+        # Iz `runs.llm_calls`: broji i retry i plaćene neuspele pokušaje. Događaj počinje samo
+        # ako staje i njegov najgori slučaj, pa limit prelazi samo ponovljen pokušaj klijenta.
+        if writer.budget.calls() - start + CALLS_PER_EVENT > MAX_CALLS:
             errors.append({"source": "summary", "kind": "limit",
                            "message": f"dostignut limit od {MAX_CALLS} poziva po pokretanju{left}"})
             break

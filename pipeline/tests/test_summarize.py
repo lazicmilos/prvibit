@@ -172,7 +172,8 @@ def test_greska_provajdera_ostavlja_dogadjaj_za_sutra(conn: Conn) -> None:
 
 @pytest.mark.db
 def test_limit_poziva_po_pokretanju(conn: Conn, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(summarize, "MAX_CALLS", 1)
+    # Prvi događaj troši 2 poziva; drugi ne počinje, jer 2 + CALLS_PER_EVENT > 5.
+    monkeypatch.setattr(summarize, "MAX_CALLS", 5)
     _event_with_doc(conn, 1, "tekst")
     _event_with_doc(conn, 2, "tekst", T0 + timedelta(hours=1))
     llm, calls = _llm(conn, _run_id(conn), [_reply(json.dumps(SUMMARY)), _reply(PASS)])

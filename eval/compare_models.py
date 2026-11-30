@@ -21,6 +21,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
+import psycopg
 from faithfulness_eval import JUDGE2_EFFORT, JUDGE2_MODEL, Case, cases, judge_hit
 from judge_claims import JUDGE_MODEL, REASONING_EFFORT
 from judge_summaries import LABEL, REVIEW_CSV, REVIEW_META
@@ -29,7 +30,7 @@ from plant_errors import OUT as PLANTED
 from aitracker.budget import Budget, BudgetExceeded
 from aitracker.config import database_url, llm_settings
 from aitracker.db import Conn, connect
-from aitracker.llm.client import LLMClient, LLMError
+from aitracker.llm.client import LLMClient, LLMError, OutputTruncated
 from aitracker.llm.schemas import EventSummary, JudgedClaim, Verdict
 from aitracker.summarize import PROMPT
 from aitracker.verify import PROMPT as JUDGE_PROMPT
@@ -89,30 +90,48 @@ class Generated:
     effort: str = ""
     cases: list[Case] = field(default_factory=list)
     failed: int = 0
-    cost: Decimal = Decimal(0)
+    cost: Decimal = Decimal(0)  # samo nivo koji je prihvaćen, za procenu mesečnog troška
+    probe_cost: Decimal = Decimal(0)  # odbijeni nivoi rezonovanja
+
+
+def _effort_rejected(exc: LLMError) -> bool:
+    """Greška zbog nivoa rezonovanja: provajder odbija parametar (HTTP 400) ili rezonovanje
+    potroši MAX_TOKENS. Ostale greške (429, 5xx, šema) nisu razlog za drugi nivo."""
+    return isinstance(exc, OutputTruncated) or str(exc) == "HTTP 400"
 
 
 def generate(make: Callable[[str], LLMClient], model: str, clean: list[Case],
-             spent: Callable[[], Decimal]) -> Generated:
+             spent: Callable[[], Decimal], over: Callable[[], bool]) -> Generated:
     """Sažeci modela za tekstove čistih slučajeva; prvi prihvaćen nivo rezonovanja važi za sve."""
-    out, start = Generated(model), spent()
+    out = Generated(model)
+    if not clean:
+        return out
+    probe_start = start = spent()
     for effort in EFFORTS:
         client = make(effort)
+        start = spent()
         try:
             first, _ = client.complete_json(PROMPT, {"text": clean[0].source}, EventSummary)
         except LLMError as exc:
             print(f"  {model} / {effort}: {exc}")
-            continue
-        out.effort = effort
+            if _effort_rejected(exc):
+                continue
+        else:
+            out.effort = effort
         break
-    else:
+    out.probe_cost = start - probe_start
+    if not out.effort:
         out.failed = len(clean)
+        out.probe_cost = spent() - probe_start
         return out
     for i, case in enumerate(clean):
+        if i and over():
+            print(f"  {model}: granica troška, napisano {len(out.cases)}")
+            break
         try:
             s = first if i == 0 else client.complete_json(
                 PROMPT, {"text": case.source}, EventSummary)[0]
-        except LLMError as exc:
+        except (LLMError, psycopg.DataError) as exc:
             print(f"  {model} {case.event_id}: {type(exc).__name__}")
             out.failed += 1
             continue
@@ -122,16 +141,21 @@ def generate(make: Callable[[str], LLMClient], model: str, clean: list[Case],
     return out
 
 
-def judge(client: LLMClient, docs: list[Case]) -> dict[str, list[dict[str, str]] | None]:
+def judge(client: LLMClient, docs: list[Case],
+          over: Callable[[], bool]) -> dict[str, list[dict[str, str]] | None]:
     """Tvrdnje po slučaju; None kad sudija nije odgovorio (nije isto što i „bez nalaza“)."""
     result: dict[str, list[dict[str, str]] | None] = {}
     for doc in docs:
+        if over():
+            print(f"  sudija {client.model}: granica troška")
+            break
         summaries = f'<sazetak oznaka="{LABEL}">\n{doc.text}\n</sazetak>'
         try:
             claims = client.complete_json(JUDGE_PROMPT, {"source": doc.source,
                                                          "summaries": summaries},
                                           Verdict)[0].claims
-        except LLMError as exc:
+        # DataError: vrednost koju baza (keš) ne prima, npr. NUL u tekstu (kao `judge_all`).
+        except (LLMError, psycopg.DataError) as exc:
             print(f"  sudija {client.model}, {doc.id}: {type(exc).__name__}")
             result[doc.id] = None
             continue
@@ -143,7 +167,8 @@ Verdicts = dict[str, dict[str, list[dict[str, str]] | None]]  # sudija → sluč
 
 
 def union(verdicts: Verdicts, case_id: str) -> list[dict[str, str]] | None:
-    found = [v[case_id] for v in verdicts.values()]
+    # Slučaj koji sudija nije stigao da oceni (granica troška) je isto što i „nije odgovorio“.
+    found = [v.get(case_id) for v in verdicts.values()]
     if all(f is None for f in found):
         return None
     return [c for f in found if f for c in f]
@@ -172,6 +197,7 @@ def model_row(gen: Generated, verdicts: Verdicts, total: int) -> dict[str, objec
         "serious": sum(any(serious(x) for x in v) for v in claims.values()),
         "any": sum(bool(v) for v in claims.values()),
         "usd_30": str(gen.cost.quantize(Decimal("0.0001"))),
+        "usd_probe": str(gen.probe_cost.quantize(Decimal("0.0001"))),
         "usd_month": str(monthly.quantize(Decimal("0.01"))),
     }
 
@@ -199,6 +225,9 @@ def main() -> int:
     if OUT.exists():
         print(f"{OUT.name} već postoji; obriši ručno.")
         return 1
+    if not PLANTED.exists():
+        print(f"{PLANTED.name} ne postoji; prvo plant_errors.py.")
+        return 1
     with REVIEW_CSV.open(encoding="utf-8", newline="") as handle:
         variants, clean = cases(csv.DictReader(handle),
                                 json.loads(REVIEW_META.read_text(encoding="utf-8")),
@@ -219,23 +248,27 @@ def main() -> int:
         status, generated = "failed", list[Generated]()
         verdicts: Verdicts = {k: {} for k in judges}
 
+        def over() -> bool:
+            return bool(spent() >= args.max_usd)
+
         def maker(model: str) -> Callable[[str], LLMClient]:
             return lambda effort: LLMClient(conn, budget, model, api_key, reasoning_effort=effort)
 
         try:
             for name, client in judges.items():
                 print(f"{name}: podmetnute greške")
-                verdicts[name] |= judge(client, variants)
+                verdicts[name] |= judge(client, variants, over)
             for model in args.models:
-                if spent() >= args.max_usd:
-                    print(f"Prekinuto: granica od {args.max_usd} USD")
+                if over():
                     break
                 print(f"{model}: sažeci")
-                gen = generate(maker(model), model, clean, spent)
+                gen = generate(maker(model), model, clean, spent, over)
                 generated.append(gen)
                 for name, client in judges.items():
-                    verdicts[name] |= judge(client, gen.cases)
-            status = "ok"
+                    verdicts[name] |= judge(client, gen.cases, over)
+            status = "partial" if over() else "ok"
+            if over():
+                print(f"Prekinuto: granica od {args.max_usd} USD")
         except BudgetExceeded as exc:
             print(f"Prekinuto: {exc}")
             status = "partial"
