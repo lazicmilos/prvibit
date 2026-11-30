@@ -185,6 +185,25 @@ def test_limit_poziva_po_pokretanju(conn: Conn, monkeypatch: pytest.MonkeyPatch)
 
 
 @pytest.mark.db
+def test_retry_usred_dogadjaja_ne_prelazi_limit(
+    conn: Conn, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Događaj počinje (0 + 4 <= 4), ali retry neispravnog sažetka troši rezervu: posle 4 poziva
+    # drugi sudija ne sme da bude pozvan, a događaj ostaje za sledeće pokretanje.
+    monkeypatch.setattr(summarize, "MAX_CALLS", 4)
+    _event_with_doc(conn, 1, "tekst")
+    fixed = {**SUMMARY, "title_sr": "OpenAI navodno objavio GPT-6 Luna"}  # nije u kešu sudije
+    llm, calls = _llm(conn, _run_id(conn), [
+        _reply("{}"), _reply(json.dumps(SUMMARY)), _reply(_verdict("ograda")),
+        _reply(json.dumps(fixed)), _reply(PASS)])
+
+    errors = summarize_events(conn, llm, llm, NOW)
+    assert [e["kind"] for e in errors] == ["limit"]
+    assert len(calls) == 4 and len(pending(conn)) == 1
+    assert llm.budget.call_limit is None  # limit važi samo za korak sažetaka
+
+
+@pytest.mark.db
 def test_potrosen_budzet_zaustavlja_sazetke(conn: Conn) -> None:
     _event_with_doc(conn, 1, "tekst")
     conn.execute("INSERT INTO runs (started_at, cost_usd) VALUES (%s, 5)", (NOW,))
