@@ -3,7 +3,7 @@
 ```
 Naziv dokumenta:  Specifikacija za implementaciju — AI Tracker (radni naziv)
 Oznaka:           SPEC-AIT-001
-Verzija:          1.8
+Verzija:          1.9
 Datum:            28.11.2026.
 Autor:            Miloš Lazić
 Status:           Odobreno za implementaciju
@@ -20,6 +20,7 @@ Status:           Odobreno za implementaciju
 | 1.6 | 28.11.2026. | Miloš Lazić | 14: stavka klasterisanja kapije F4 ostaje otvorena do F6; do tada prag 0,95 (praktično isključeno grupisanje) |
 | 1.7 | 28.11.2026. | Miloš Lazić | 8: `events.summarized_at` (ADR-002, migracija `002`); 10: sažetak za događaj bez sažetka ili izmenjen posle njega |
 | 1.8 | 29.11.2026. | Miloš Lazić | 10: provera sažetka pre objave (ADR-003); 13, 14: vernost za kapiju F4 meri se automatski, kriterijum „nula ozbiljnih grešaka“ u objavljenim sažecima, uz odziv sudije na podmetnutim greškama |
+| 1.9 | 30.11.2026. | Miloš Lazić | 1, 9, 10.3: uzak AI feed: AI sekcije The Verge, Ars Technica i TechCrunch umesto opštih feedova; uže definicije kategorija (`event_summary_v3`), `null` ne ulazi u feed; `min_score` = 0,3 |
 
 ---
 
@@ -443,6 +444,8 @@ score = n_sources × mean_weight × (1 + log10(1 + hn_points_max)) × exp(−age
 - `mean_weight` = prosečna `sources.weight` tih izvora.
 - `hn_points_max` = najveći `hn_points` među dokumentima događaja (0 ako nema).
 - `age_hours` = sati od `first_seen` do trenutka pokretanja; `tau_hours` podrazumevano 24.
+
+Feed je uzak (odluka vlasnika 30. 11. 2026): AI i ono što direktno utiče na AI. Kategorije su definisane u promptu sažetka (`event_summary_v3`): `ai`, `hardware` (čipovi i infrastruktura za AI), `big_tech` (odluke velikih kompanija koje se tiču AI-ja), `security` (bezbednost i zloupotreba AI-ja); sve ostalo je `null`. `min_score` = 0,3 (vest jednog običnog izvora do ~29 h).
 
 Feed za dan D: događaji sa `score ≥ min_score` koji još nisu bili u feedu, sortirani po skoru, najviše `max_per_day` (10) ukupno i `max_per_category` (4) po kategoriji. Izabrani dobijaju `feed_date = D`. Događaj sa `category IS NULL` ne ulazi u feed. Prazan ili kratak feed je ispravno ponašanje.
 
