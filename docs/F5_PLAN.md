@@ -7,7 +7,7 @@ i otvorena pitanja. Kod sajta se ne piše dok F4 ne prođe.
 
 | # | Odluka | Datum | Obrazloženje |
 | --- | --- | --- | --- |
-| 1 | Ime proizvoda: **Kontam**, domen **kontam.rs** (zamenjuje raniji izbor „Kontekst“, čiji su .com i .rs zauzeti) | 29. 11. 2026. | Sleng za „razumem“: zvučno, kratko, bez dijakritika, lako se pamti; ime i domen su isti. Vlasnik je razmotrio i odbio Kontalica, Kontekstam, Izdanje i druge (videti Domen). Domen nije kupljen. |
+| 1 | Ime proizvoda: **Prvi bit**, domen **prvibit.rs** (odluka vlasnika; zamenjuje ranije izbore „Kontekst“ i „Kontam“) | 30. 11. 2026. | „Bit“ ima dvostruko značenje: jedinica informacije i „bit stvari“ (suština). „Prvi bit“ = ono što prvo treba da znaš. Rizik: „prvi“ može da se čita kao „prvi sa vešću“, a pipeline radi jednom dnevno (NFR-F-001: do 24 h), pa slogan ne sme da obećava brzinu. RNIDS WHOIS 30. 11. 2026: „prvibit.rs is available“; prvibit.com je takođe slobodan (Verisign RDAP). Ništa nije kupljeno. |
 | 2 | Vizija ostaje kao u SPEC 1: tracker modela je jezgro, a feed donosi samo najbitnije vesti (≤ 10 dnevno) | 29. 11. 2026. | Ime ne sme da obeća širok tech portal: tu bi sajt bio slabiji od velikih portala, a diferencijator su strukturirani podaci o modelima na srpskom. |
 | 3 | Vizuelni pravac: **H = F („Monohrom“) + odeljak „Novi modeli“ iz G** (zamenjuje raniji izbor B) | 29. 11. 2026. | Playfair Display 900 za logo i naslove, Source Serif 4 za tekst, JetBrains Mono za oznake, datume i brojeve; samo crno i belo. Modeli na `/` su lista na beloj pozadini ispod dvostruke linije, naslov „Novi modeli“. Raspored odgovara SPEC 12.2 (`/` = feed + najnoviji modeli), pa SPEC ne treba menjati. Rizici: veliki Playfair 900 mora da se učita bez skoka rasporeda (NFR-P-001: `font-display`, podskup latinice sa č ć š ž đ), a početna strana zavisi od kvaliteta feeda. |
 | 4 | Domen: `ukontekstu.com` odbijen; kontekst.com je zauzet | 29. 11. 2026. | Traži se novi predlog. |
@@ -106,9 +106,9 @@ Ime ne blokira F5: do odluke sajt radi na `*.pages.dev`, a ime je jedna konstant
 
 ## Otvorena pitanja
 
-- Kupovina kontam.rs (vlasnik): RNIDS WHOIS 29. 11. 2026. kaže „Domain name kontam.rs is available!“. Cena kod ovlašćenih registara je oko 2.300–2.500 RSD godišnje sa PDV-om (npr. Hostingsrbija 2.300, Metoda 2.400, BeoHosting 2.500), a obnova obično košta isto. DNS i Pages ostaju na besplatnom Cloudflare nalogu (nameserveri registrara se preusmere na Cloudflare).
-- Izmena SPEC 17 (traži odobrenje vlasnika): domen `.rs` kod domaćeg registrara umesto `.com` preko Cloudflare Registrara; ime „Kontam“ umesto radnog naziva u `web/src/lib/site.ts`. Trošak domena (~21 EUR godišnje) je jedini trošak van besplatnih planova; SPEC ga je i ranije predviđao (.com).
-- Skice još nose logo „Kontekst“; zameniti sa „Kontam“.
+- Kupovina prvibit.rs (vlasnik). Cena .rs kod ovlašćenih registara je oko 2.300–2.500 RSD godišnje sa PDV-om (npr. Hostingsrbija 2.300, Metoda 2.400, BeoHosting 2.500), a obnova obično košta isto. prvibit.com je takođe slobodan (oko 11,17 USD godišnje kod Cloudflare-a); vredi ga uzeti uz .rs da ga niko drugi ne zauzme. DNS i Pages ostaju na besplatnom Cloudflare nalogu (nameserveri registrara se preusmere na Cloudflare).
+- Izmena SPEC 17 (traži odobrenje vlasnika): domen `.rs` kod domaćeg registrara umesto `.com` preko Cloudflare Registrara; ime „Prvi bit“ umesto radnog naziva u `web/src/lib/site.ts`. Trošak domena (~21 EUR godišnje) je jedini trošak van besplatnih planova; SPEC ga je i ranije predviđao (.com).
+- Skice još nose logo „Kontekst“; zameniti sa „Prvi bit“.
 
 - Analitika poseta: nije odlučeno. Ako se uvodi, mora biti besplatna i navedena na „Kako radi“.
 - Skica H još ima „Kako“ u glavnoj navigaciji; po odluci 8 link ide samo u podnožje.
