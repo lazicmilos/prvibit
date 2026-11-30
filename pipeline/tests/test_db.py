@@ -22,4 +22,22 @@ def test_migrate_ponovno_pokretanje_ne_primenjuje_nista(conn: Conn) -> None:
     # fixture je već primenio migracije
     assert migrate(conn) == []
     rows = conn.execute("SELECT version FROM schema_migrations ORDER BY version").fetchall()
-    assert rows == [("001_init",), ("002_events_summarized_at",)]
+    assert rows == [("001_init",), ("002_events_summarized_at",), ("003_resummarize_v3",)]
+
+
+@pytest.mark.db
+def test_migracija_003_salje_neobjavljene_sazetke_na_ponovno_sazimanje(conn: Conn) -> None:
+    conn.execute("DELETE FROM schema_migrations WHERE version = '003_resummarize_v3'")
+    rows = conn.execute(
+        "INSERT INTO events (title_sr, centroid, first_seen, summarized_at, feed_date) VALUES "
+        "('objavljen', array_fill(0, ARRAY[384])::vector, now(), now(), current_date), "
+        "('neobjavljen', array_fill(0, ARRAY[384])::vector, now(), now(), NULL), "
+        "(NULL, array_fill(0, ARRAY[384])::vector, now(), now(), NULL) "
+        "RETURNING id").fetchall()
+    published, unpublished, withheld = (row[0] for row in rows)
+
+    assert migrate(conn) == ["003_resummarize_v3"]
+    summarized: dict[int, bool] = dict(
+        conn.execute("SELECT id, summarized_at IS NOT NULL FROM events").fetchall())
+    # Uskraćen (bez naslova) ne plaća novi pokušaj; objavljen zadržava sažetak za arhivu.
+    assert summarized == {published: True, unpublished: False, withheld: True}

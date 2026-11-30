@@ -21,13 +21,14 @@ def score_events(conn: Conn, params: FeedConfig, now: datetime) -> int:
     Objavljen događaj zadržava skor iz dana objave (arhiva pokazuje ono što je izabrano).
     """
     # Jedan red po (događaj, izvor): `n_sources` broji izvore, ne dokumente, a prosek težine je
-    # prosek izvora (SPEC 10.3).
+    # prosek izvora (SPEC 10.3). LEFT JOIN: događaj bez dokumenata dobija skor 0, umesto da
+    # zadrži skor iz ranijeg dana koji više ne opada.
     rows = conn.execute(
         """
-        SELECT e.id, count(*), avg(x.weight), coalesce(max(x.hn), 0),
+        SELECT e.id, count(x.source_id), coalesce(avg(x.weight), 0), coalesce(max(x.hn), 0),
                extract(epoch FROM %s - e.first_seen) / 3600
         FROM events e
-        JOIN (SELECT ed.event_id, d.source_id, s.weight, max(d.hn_points) AS hn
+        LEFT JOIN (SELECT ed.event_id, d.source_id, s.weight, max(d.hn_points) AS hn
               FROM event_documents ed
               JOIN documents d ON d.id = ed.document_id
               JOIN sources s ON s.id = d.source_id
@@ -50,7 +51,9 @@ def select_feed(conn: Conn, params: FeedConfig, day: date) -> list[int]:
 
     Ponovno pokretanje istog dana dopunjuje feed do ograničenja, ne bira ga iznova.
     Kandidati su događaji sa sažetkom i kategorijom (SPEC 10.3: bez kategorije nema feeda),
-    koji još nisu bili u feedu i imaju skor ≥ `min_score`.
+    koji još nisu bili u feedu i imaju skor ≥ `min_score`. Sažetak mora biti aktuelan
+    (ADR-002, isto pravilo kao `summarize.pending`): događaj kome je posle sažetka pridružen
+    dokument, a nije ponovo sažet (limit, greška provajdera, bez LLM-a), čeka sledeći run.
     """
     taken = Counter(c for (c,) in conn.execute(
         "SELECT category FROM events WHERE feed_date = %s", (day,)))
@@ -58,7 +61,7 @@ def select_feed(conn: Conn, params: FeedConfig, day: date) -> list[int]:
         """
         SELECT id, category FROM events
         WHERE feed_date IS NULL AND category IS NOT NULL AND title_sr IS NOT NULL
-          AND score >= %s
+          AND summarized_at >= updated_at AND score >= %s
         ORDER BY score DESC, id
         """,
         (params.min_score,),

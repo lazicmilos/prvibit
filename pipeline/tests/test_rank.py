@@ -30,8 +30,8 @@ def _source(conn: Conn, name: str, weight: float) -> int:
 def _event(conn: Conn, n: int, category: str | None = "ai", title: str | None = "Naslov",
            at: datetime = T0) -> int:
     event = _event_with_doc(conn, n, "tekst", at)
-    conn.execute("UPDATE events SET category = %s, title_sr = %s WHERE id = %s",
-                 (category, title, event))
+    conn.execute("UPDATE events SET category = %s, title_sr = %s, summarized_at = updated_at "
+                 "WHERE id = %s", (category, title, event))
     return event
 
 
@@ -58,6 +58,16 @@ def test_score_events_ne_menja_skor_objavljenog_dogadjaja(conn: Conn) -> None:
     conn.execute("UPDATE events SET score = 7, feed_date = %s WHERE id = %s", (DAY, event))
     assert score_events(conn, PARAMS, NOW) == 0
     assert conn.execute("SELECT score FROM events").fetchone() == (7,)
+
+
+@pytest.mark.db
+def test_score_events_dogadjaj_bez_dokumenata_dobija_nulu(conn: Conn) -> None:
+    event = _event(conn, 1, at=NOW)
+    conn.execute("UPDATE events SET score = 2 WHERE id = %s", (event,))
+    conn.execute("DELETE FROM event_documents WHERE event_id = %s", (event,))
+
+    assert score_events(conn, PARAMS, NOW) == 1
+    assert conn.execute("SELECT score FROM events").fetchone() == (0,)
 
 
 def _scored(conn: Conn, rows: list[tuple[str | None, float]]) -> list[int]:
@@ -89,9 +99,23 @@ def test_select_feed_bez_sazetka_ili_ispod_min_score_ne_ulazi(conn: Conn) -> Non
     assert conn.execute("SELECT feed_date FROM events WHERE id = %s", (low,)).fetchone() == (None,)
 
 
+@pytest.mark.db
+def test_select_feed_preskace_dogadjaj_izmenjen_posle_sazetka(conn: Conn) -> None:
+    stale, fresh = _scored(conn, [("ai", 5), ("ai", 4)])
+    # Posle sažetka mu je pridružen dokument, a run nije stigao da ga sažme ponovo.
+    conn.execute("UPDATE events SET updated_at = summarized_at + interval '1 hour' "
+                 "WHERE id = %s", (stale,))
+    no_summary_time = _event(conn, 3)
+    conn.execute("UPDATE events SET score = 9, summarized_at = NULL WHERE id = %s",
+                 (no_summary_time,))
+
+    assert select_feed(conn, PARAMS, DAY) == [fresh]
+
+
 def test_ranking_yaml_ima_parametre_feeda() -> None:
     assert load_ranking().feed == FeedConfig(tau_hours=24, max_per_day=10, max_per_category=4,
                                              min_score=0.3)
+    assert FeedConfig() == load_ranking().feed  # podrazumevano = yaml, i bez `feed:` sekcije
 
 
 @pytest.mark.db

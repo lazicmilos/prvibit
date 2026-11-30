@@ -20,7 +20,7 @@ Status:           Odobreno za implementaciju
 | 1.6 | 28.11.2026. | Miloš Lazić | 14: stavka klasterisanja kapije F4 ostaje otvorena do F6; do tada prag 0,95 (praktično isključeno grupisanje) |
 | 1.7 | 28.11.2026. | Miloš Lazić | 8: `events.summarized_at` (ADR-002, migracija `002`); 10: sažetak za događaj bez sažetka ili izmenjen posle njega |
 | 1.8 | 29.11.2026. | Miloš Lazić | 10: provera sažetka pre objave (ADR-003); 13, 14: vernost za kapiju F4 meri se automatski, kriterijum „nula ozbiljnih grešaka“ u objavljenim sažecima, uz odziv sudije na podmetnutim greškama |
-| 1.9 | 30.11.2026. | Miloš Lazić | 1, 9, 10.3: uzak AI feed: AI sekcije The Verge, Ars Technica i TechCrunch umesto opštih feedova; uže definicije kategorija (`event_summary_v3`), `null` ne ulazi u feed; `min_score` = 0,3 |
+| 1.9 | 30.11.2026. | Miloš Lazić | 1, 9, 10.3: uzak AI feed: AI sekcije The Verge, Ars Technica i TechCrunch umesto opštih feedova; uže definicije kategorija (`event_summary_v3`; migracija `003` neobjavljene sažetke šalje na ponovno sažimanje), `null` ne ulazi u feed; feed bira samo aktuelan sažetak (`summarized_at ≥ updated_at`); `min_score` = 0,3 |
 
 ---
 
@@ -447,7 +447,7 @@ score = n_sources × mean_weight × (1 + log10(1 + hn_points_max)) × exp(−age
 
 Feed je uzak (odluka vlasnika 30. 11. 2026): AI i ono što direktno utiče na AI. Kategorije su definisane u promptu sažetka (`event_summary_v3`): `ai`, `hardware` (čipovi i infrastruktura za AI), `big_tech` (odluke velikih kompanija koje se tiču AI-ja), `security` (bezbednost i zloupotreba AI-ja); sve ostalo je `null`. `min_score` = 0,3 (vest jednog običnog izvora do ~29 h).
 
-Feed za dan D: događaji sa `score ≥ min_score` koji još nisu bili u feedu, sortirani po skoru, najviše `max_per_day` (10) ukupno i `max_per_category` (4) po kategoriji. Izabrani dobijaju `feed_date = D`. Događaj sa `category IS NULL` ne ulazi u feed. Prazan ili kratak feed je ispravno ponašanje.
+Feed za dan D: događaji sa `score ≥ min_score` koji još nisu bili u feedu, sortirani po skoru, najviše `max_per_day` (10) ukupno i `max_per_category` (4) po kategoriji. Izabrani dobijaju `feed_date = D`. Događaj sa `category IS NULL` ne ulazi u feed, kao ni događaj kome sažetak nije aktuelan (`summarized_at` je NULL ili stariji od `updated_at`, ADR-002). Prazan ili kratak feed je ispravno ponašanje.
 
 ---
 
