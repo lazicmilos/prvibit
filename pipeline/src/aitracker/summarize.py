@@ -29,7 +29,9 @@ FIX_PROMPT = "event_summary_fix_v2"  # ponovno pisanje uz tvrdnje koje je sudija
 # Plaćenih poziva po pokretanju, uz mesečni budžet. Događaj troši 2 poziva (sažetak, sudija), a
 # do 4 kad se piše ponovo; lokalni run je dao ~7 novih događaja dnevno.
 MAX_CALLS = 100
-CALLS_PER_EVENT = 4  # najgori slučaj: sažetak, sudija, ponovno pisanje, sudija
+# Pozivi događaja bez retry-ja: sažetak, sudija, ponovno pisanje, sudija. Retry neispravnog
+# izlaza je plaćen poziv više (do 8 ukupno); taj višak zaustavlja `call_limit` u budžetu.
+CALLS_PER_EVENT = 4
 # Greška provajdera (429, 5xx, veza) se ne naplaćuje, pa je MAX_CALLS ne broji; posle ovoliko
 # uzastopnih korak staje, umesto da svaki preostali događaj plati tri pokušaja i pauze.
 MAX_ERROR_STREAK = 3
