@@ -1,3 +1,4 @@
+import sys
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import Any
@@ -6,7 +7,17 @@ import pytest
 
 from aitracker.config import SourcesFile
 from aitracker.db import Conn
-from aitracker.embed import DIM, PREFIX, EmbedError, embed_documents, embed_text, wrap
+from aitracker.embed import (
+    DIM,
+    MODEL,
+    PREFIX,
+    REVISION,
+    EmbedError,
+    embed_documents,
+    embed_text,
+    load_e5,
+    wrap,
+)
 from aitracker.run import Ctx, run
 
 NOW = datetime(2026, 11, 28, 5, tzinfo=UTC)
@@ -129,3 +140,54 @@ def test_model_se_ne_ucitava_kad_nema_novih_dokumenata(conn: Conn) -> None:
     ctx = Ctx(now=NOW, config=SourcesFile(sources=[]), client=None,  # type: ignore[arg-type]
               embedder=broken)
     assert run(conn, ctx) == "ok"
+
+
+@pytest.mark.db
+def test_model_vrati_manje_vektora_nego_dokumenata_paket_se_ne_upisuje(conn: Conn) -> None:
+    _docs(conn, 2)
+    short = wrap(BrokenModel([[0.1] * DIM]))  # BVA: n − 1 vektora za n dokumenata
+
+    with pytest.raises(EmbedError, match="1 vektora za 2 dokumenata"):
+        embed_documents(conn, short)
+
+    assert conn.execute("SELECT count(*) FROM documents WHERE embedding IS NOT NULL"
+                        ).fetchone() == (0,)
+
+
+class FakeSentenceTransformer:
+    """Zamena za sentence_transformers.SentenceTransformer; beleži argumente konstruktora."""
+
+    created: list[tuple[tuple[Any, ...], dict[str, Any]]] = []
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        type(self).created.append((args, kwargs))
+
+    def encode(self, texts: list[str], **kwargs: Any) -> Any:
+        return [[1.0] + [0.0] * (DIM - 1) for _ in texts]
+
+
+def _fake_module(cls: type) -> Any:
+    return type("sentence_transformers", (), {"SentenceTransformer": cls})
+
+
+def test_load_e5_ucitava_zakucanu_reviziju_na_cpu(monkeypatch: pytest.MonkeyPatch) -> None:
+    FakeSentenceTransformer.created = []
+    monkeypatch.setitem(sys.modules, "sentence_transformers",
+                        _fake_module(FakeSentenceTransformer))
+
+    embed = load_e5()
+
+    # SPEC 4: druga revizija bi promenila vektore i poništila prag iz eval/cluster_pairs.csv.
+    assert FakeSentenceTransformer.created == [((MODEL,), {"revision": REVISION, "device": "cpu"})]
+    assert embed(["tekst"]) == [[1.0] + [0.0] * (DIM - 1)]
+
+
+def test_load_e5_model_se_ne_ucitava_daje_embed_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Offline:
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            raise OSError("nema mreže ni keša")
+
+    monkeypatch.setitem(sys.modules, "sentence_transformers", _fake_module(Offline))
+
+    with pytest.raises(EmbedError, match=f"{MODEL} se ne učitava: OSError"):
+        load_e5()
