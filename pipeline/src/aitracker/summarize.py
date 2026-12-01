@@ -102,11 +102,15 @@ def named_in(text: str, mentioned: list[str]) -> list[str]:
 
 
 def _save(conn: Conn, event_id: int, summary: EventSummary, text: str, now: datetime) -> None:
+    """Upisuje sažetak i veze. Objavljen događaj dobija nov tekst (ADR-002), ali zadržava
+    kategoriju po kojoj je izabran: `null` ili puna kategorija bi naknadno pokvarili feed tog dana.
+    """
     with conn.transaction():
         conn.execute(
-            "UPDATE events SET title_sr = %s, summary_sr = %s, category = %s, summarized_at = %s "
+            "UPDATE events SET title_sr = %s, summary_sr = %s, summarized_at = %s, "
+            "category = CASE WHEN feed_date IS NULL THEN %s ELSE category END "
             "WHERE id = %s",
-            (summary.title_sr, summary.summary_sr, summary.category, now, event_id),
+            (summary.title_sr, summary.summary_sr, now, summary.category, event_id),
         )
         link_event(conn, event_id, named_in(text, summary.mentioned_models))
 

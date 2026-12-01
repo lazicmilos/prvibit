@@ -20,7 +20,7 @@ Status:           Odobreno za implementaciju
 | 1.6 | 28.11.2026. | Miloš Lazić | 14: stavka klasterisanja kapije F4 ostaje otvorena do F6; do tada prag 0,95 (praktično isključeno grupisanje) |
 | 1.7 | 28.11.2026. | Miloš Lazić | 8: `events.summarized_at` (ADR-002, migracija `002`); 10: sažetak za događaj bez sažetka ili izmenjen posle njega |
 | 1.8 | 29.11.2026. | Miloš Lazić | 10: provera sažetka pre objave (ADR-003); 13, 14: vernost za kapiju F4 meri se automatski, kriterijum „nula ozbiljnih grešaka“ u objavljenim sažecima, uz odziv sudije na podmetnutim greškama |
-| 1.9 | 30.11.2026. | Miloš Lazić | 1, 9, 10, 10.3: uzak AI feed: AI sekcije The Verge, Ars Technica i TechCrunch umesto opštih feedova; uže definicije kategorija (`event_summary_v3`; migracija `003` neobjavljene sažetke iz poslednja 72 h šalje na ponovno sažimanje), `null` ne ulazi u feed; feed bira samo aktuelan sažetak (`summarized_at ≥ updated_at`); prozor kandidata 72 h za skor, sažimanje i feed; `min_score` = 0,3 |
+| 1.9 | 30.11.2026. | Miloš Lazić | 1, 9, 10, 10.3: uzak AI feed: AI sekcije The Verge, Ars Technica i TechCrunch umesto opštih feedova; uže definicije kategorija (`event_summary_v3`; migracija `003` neobjavljene sažetke iz poslednja 72 h šalje na ponovno sažimanje), `null` ne ulazi u feed; feed bira samo aktuelan sažetak (`summarized_at ≥ updated_at`); prozor kandidata 72 h za skor, sažimanje i feed; objavljen događaj zadržava kategoriju i kad dobije nov sažetak (ADR-002); `min_score` = 0,3 |
 
 ---
 

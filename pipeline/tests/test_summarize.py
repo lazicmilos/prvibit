@@ -151,6 +151,25 @@ def test_neuspeo_nov_sazetak_izmenjenog_dogadjaja_brise_stari_osim_objavljenog(
 
 
 @pytest.mark.db
+@pytest.mark.parametrize(("feed_date", "category"), [(None, None), ("2026-11-19", "ai")])
+def test_nov_sazetak_objavljenog_dogadjaja_menja_tekst_ali_ne_kategoriju(
+    conn: Conn, feed_date: str | None, category: str | None
+) -> None:
+    # ADR-002: objavljen događaj sa novim izvorom dobija nov sažetak, ali kategorija po kojoj je
+    # izabran ostaje (v3 `null` bi ga ostavio u feedu bez kategorije).
+    event = _event_with_doc(conn, 1, "OpenAI objavljuje GPT-6 Luna, dostupan preko API-ja.")
+    conn.execute("UPDATE events SET title_sr = 'Stari naslov', category = 'ai', feed_date = %s, "
+                 "summarized_at = updated_at - interval '1 hour' WHERE id = %s",
+                 (feed_date, event))
+    rewritten = {**SUMMARY, "category": None}
+    llm, _ = _llm(conn, _run_id(conn), [_reply(json.dumps(rewritten)), _reply(PASS)])
+
+    assert summarize_events(conn, llm, llm, NOW) == []
+    title, _, saved_category, summarized_at = _event(conn, event)
+    assert (title, saved_category, summarized_at) == (SUMMARY["title_sr"], category, NOW)
+
+
+@pytest.mark.db
 def test_uzastopne_greske_provajdera_prekidaju_korak(conn: Conn) -> None:
     for n in range(1, 5):
         _event_with_doc(conn, n, "tekst", T0 + timedelta(hours=n))
