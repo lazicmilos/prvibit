@@ -1,13 +1,15 @@
 import math
+import os
 from datetime import UTC, date, datetime, timedelta
 
+import psycopg
 import pytest
 from test_cluster import _doc, vec
 from test_summarize import NOW, T0, _event_with_doc
 
 from aitracker.config import FeedConfig, RankingFile, SourcesFile, load_ranking
-from aitracker.db import Conn
-from aitracker.rank import score, score_events, select_feed
+from aitracker.db import Conn, connect
+from aitracker.rank import HORIZON_TAUS, score, score_events, select_feed
 from aitracker.run import Ctx, run
 
 PARAMS = FeedConfig(tau_hours=24, max_per_day=10, max_per_category=4, min_score=0)
@@ -70,6 +72,17 @@ def test_score_events_dogadjaj_bez_dokumenata_dobija_nulu(conn: Conn) -> None:
     assert conn.execute("SELECT score FROM events").fetchone() == (0,)
 
 
+@pytest.mark.db
+def test_score_events_dogadjaj_van_horizonta_dobija_nulu_bez_racunanja(conn: Conn) -> None:
+    recent = _event(conn, 1, at=NOW)
+    old = _event(conn, 2, at=NOW - timedelta(hours=HORIZON_TAUS * 24 + 1))
+    conn.execute("UPDATE events SET score = 3 WHERE id = %s", (old,))
+
+    assert score_events(conn, PARAMS, NOW) == 1  # samo `recent` se računa
+    scores: dict[int, float] = dict(conn.execute("SELECT id, score FROM events").fetchall())
+    assert scores == {recent: 1, old: 0}
+
+
 def _scored(conn: Conn, rows: list[tuple[str | None, float]]) -> list[int]:
     ids = []
     for n, (category, value) in enumerate(rows, 1):
@@ -125,6 +138,22 @@ def test_ponovno_pokretanje_istog_dana_dopunjuje_feed(conn: Conn) -> None:
     assert select_feed(conn, params, DAY) == [first, third]
     assert select_feed(conn, params, DAY) == []  # pun dan
     assert select_feed(conn, params, DAY + timedelta(days=1)) == [second]
+
+
+@pytest.mark.db
+def test_select_feed_drugo_pokretanje_ceka_prvo(conn: Conn) -> None:
+    first, _ = _scored(conn, [("ai", 5), ("ai", 4)])
+    params = PARAMS.model_copy(update={"max_per_day": 1})
+    schema = conn.execute("SELECT current_schema()").fetchone()[0]  # type: ignore[index]
+
+    with connect(os.environ["TEST_DATABASE_URL"]) as other:
+        other.execute(f"SET search_path TO {schema}, public")  # noqa: S608 — ime iz fixture-a
+        other.execute("SET lock_timeout = '200ms'")
+        with conn.transaction():  # prvo pokretanje još nije završilo izbor
+            assert select_feed(conn, params, DAY) == [first]
+            with pytest.raises(psycopg.errors.LockNotAvailable):
+                select_feed(other, params, DAY)
+        assert select_feed(other, params, DAY) == []  # vidi pun dan, ne bira još jedan
 
 
 @pytest.mark.db
