@@ -33,13 +33,17 @@ def test_migracija_003_salje_neobjavljene_sazetke_na_ponovno_sazimanje(conn: Con
         "('objavljen', array_fill(0, ARRAY[384])::vector, now(), now(), current_date), "
         "('neobjavljen', array_fill(0, ARRAY[384])::vector, now(), now(), NULL), "
         "(NULL, array_fill(0, ARRAY[384])::vector, now(), now(), NULL), "
-        "('star', array_fill(0, ARRAY[384])::vector, now() - interval '73 hours', now(), NULL) "
+        "('rub', array_fill(0, ARRAY[384])::vector, now() - interval '72 hours 30 minutes', "
+        "now(), NULL), "
+        "('star', array_fill(0, ARRAY[384])::vector, now() - interval '74 hours', now(), NULL) "
         "RETURNING id").fetchall()
-    published, unpublished, withheld, old = (row[0] for row in rows)
+    published, unpublished, withheld, edge, old = (row[0] for row in rows)
 
     assert migrate(conn) == ["003_resummarize_v3"]
     summarized: dict[int, bool] = dict(
         conn.execute("SELECT id, summarized_at IS NOT NULL FROM events").fetchall())
     # Uskraćen (bez naslova) ne plaća novi pokušaj; objavljen zadržava sažetak za arhivu;
-    # star događaj ne može da dostigne `min_score`, pa se ne sažima ponovo.
-    assert summarized == {published: True, unpublished: False, withheld: True, old: True}
+    # star događaj ne može da dostigne `min_score`, pa se ne sažima ponovo. Rub prozora (sat
+    # rezerve preko 72 h) se resetuje, jer `now()` migracije kasni za `ctx.now` pokretanja.
+    assert summarized == {published: True, unpublished: False, withheld: True, edge: False,
+                          old: True}
