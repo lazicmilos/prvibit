@@ -1,4 +1,4 @@
-# Stanje projekta (28. 11. 2026.)
+# Stanje projekta (30. 11. 2026.)
 
 Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.9); ovde je samo
 šta je urađeno, šta je otvoreno i čime se nastavlja.
