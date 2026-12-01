@@ -31,6 +31,10 @@ from aitracker.normalize import canonical_url, content_hash, normalize_text
                      id="pogadjanje-razmaci-i-sema"),
         pytest.param("https://wwwexample.com/a", "https://wwwexample.com/a",
                      id="bva-www-bez-tacke-ostaje"),
+        # Iz mutacionog testiranja: http i prazan parametar nisu bili pokriveni.
+        pytest.param("http://example.com/a", "http://example.com/a", id="ep-http-sema"),
+        pytest.param("https://example.com/a?b=&a=1", "https://example.com/a?a=1&b=",
+                     id="bva-prazna-vrednost-parametra-ostaje"),
     ],
 )
 def test_canonical_url_vazeci_url_vraca_kanonski_oblik(url: str, expected: str) -> None:

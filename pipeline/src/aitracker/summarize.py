@@ -19,16 +19,21 @@ from aitracker.identity import normalize
 from aitracker.link import link_event
 from aitracker.llm.client import LLMClient, LLMError, ValidationFailed
 from aitracker.llm.schemas import EventSummary
+from aitracker.plural import plural
+from aitracker.rank import window_start
 from aitracker.verify import describe, serious_claims
 
 log = logging.getLogger(__name__)
 # v2: pravila za ogradu, uzročnu vezu, preciziranje, naslov i odsečen tekst (eval/README).
-PROMPT = "event_summary_v2"
-FIX_PROMPT = "event_summary_fix_v1"  # ponovno pisanje uz tvrdnje koje je sudija odbio
+# v3: iste reči kao v2, uže kategorije za uzak AI feed (SPEC 1.9); `null` ne ulazi u feed.
+PROMPT = "event_summary_v3"
+FIX_PROMPT = "event_summary_fix_v2"  # ponovno pisanje uz tvrdnje koje je sudija odbio
 # Plaćenih poziva po pokretanju, uz mesečni budžet. Događaj troši 2 poziva (sažetak, sudija), a
 # do 4 kad se piše ponovo; lokalni run je dao ~7 novih događaja dnevno.
 MAX_CALLS = 100
-CALLS_PER_EVENT = 4  # najgori slučaj: sažetak, sudija, ponovno pisanje, sudija
+# Pozivi događaja bez retry-ja: sažetak, sudija, ponovno pisanje, sudija. Retry neispravnog
+# izlaza je plaćen poziv više (do 8 ukupno); taj višak zaustavlja `call_limit` u budžetu.
+CALLS_PER_EVENT = 4
 # Greška provajdera (429, 5xx, veza) se ne naplaćuje, pa je MAX_CALLS ne broji; posle ovoliko
 # uzastopnih korak staje, umesto da svaki preostali događaj plati tri pokušaja i pauze.
 MAX_ERROR_STREAK = 3
@@ -43,22 +48,25 @@ def plain_text(title: str, content: str) -> str:
     return f"{title}\n\n{' '.join(text.split())}"
 
 
-def pending(conn: Conn) -> list[int]:
+def pending(conn: Conn, now: datetime) -> list[int]:
     """Događaji bez sažetka ili izmenjeni posle njega (ADR-002), najnoviji prvi.
 
+    Samo događaji u prozoru feeda (`rank.WINDOW_HOURS`): stariji ne može da uđe u feed, pa bi
+    sažetak bio plaćen uzalud (npr. posle pauze, kad ingest vrati dokumente stare do 72 h).
     Samo događaji sa bar jednim tekstom: posle brisanja teksta (NFR-L-001) ostaje samo naslov,
-    a sažetak iz naslova bi bio nagađanje. Najnoviji prvi, jer feed bira sveže događaje: događaj
-    star 7 dana, kome se tekst briše, ima skor ~exp(−7) i ne ulazi u feed. Koliko ih ostane bez
-    sažetka posle limita ili prekida, piše u `runs.errors`.
+    a sažetak iz naslova bi bio nagađanje. Najnoviji prvi, jer feed bira sveže događaje. Koliko
+    ih ostane bez sažetka posle limita ili prekida, piše u `runs.errors`.
     """
     rows = conn.execute(
         """
         SELECT e.id FROM events e
         WHERE (e.summarized_at IS NULL OR e.summarized_at < e.updated_at)
+          AND e.first_seen >= %s
           AND EXISTS (SELECT 1 FROM event_documents ed JOIN documents d ON d.id = ed.document_id
                       WHERE ed.event_id = e.id AND d.content IS NOT NULL)
         ORDER BY e.first_seen DESC, e.id
-        """
+        """,
+        (window_start(now),),
     ).fetchall()
     return [int(row[0]) for row in rows]
 
@@ -94,11 +102,15 @@ def named_in(text: str, mentioned: list[str]) -> list[str]:
 
 
 def _save(conn: Conn, event_id: int, summary: EventSummary, text: str, now: datetime) -> None:
+    """Upisuje sažetak i veze. Objavljen događaj dobija nov tekst (ADR-002), ali zadržava
+    kategoriju po kojoj je izabran: `null` ili puna kategorija bi naknadno pokvarili feed tog dana.
+    """
     with conn.transaction():
         conn.execute(
-            "UPDATE events SET title_sr = %s, summary_sr = %s, category = %s, summarized_at = %s "
+            "UPDATE events SET title_sr = %s, summary_sr = %s, summarized_at = %s, "
+            "category = CASE WHEN feed_date IS NULL THEN %s ELSE category END "
             "WHERE id = %s",
-            (summary.title_sr, summary.summary_sr, summary.category, now, event_id),
+            (summary.title_sr, summary.summary_sr, now, summary.category, event_id),
         )
         link_event(conn, event_id, named_in(text, summary.mentioned_models))
 
@@ -150,19 +162,22 @@ def _summarize(conn: Conn, writer: LLMClient, judge: LLMClient,
                now: datetime) -> list[dict[str, str]]:
     errors: list[dict[str, str]] = []
     start = writer.budget.calls()
-    events = pending(conn)
+    events = pending(conn, now)
     done = withheld = streak = 0
     for i, event_id in enumerate(events):
-        left = f"; bez sažetka ostaje {len(events) - i} događaja"
+        # Bez glagola: „ostaje“ bi se slagalo sa brojem („ostaju 2 događaja“).
+        left = f"; bez sažetka: {plural(len(events) - i, 'događaj', 'događaja', 'događaja')}"
         # Iz `runs.llm_calls`: broji i retry i plaćene neuspele pokušaje. Događaj počinje samo
         # ako staje i njegov najgori slučaj, da se plaćeni pozivi ne prekidaju usred događaja.
         if writer.budget.calls() - start + CALLS_PER_EVENT > MAX_CALLS:
             errors.append({"source": "summary", "kind": "limit",
-                           "message": f"dostignut limit od {MAX_CALLS} poziva po pokretanju{left}"})
+                           "message": f"limit od {MAX_CALLS} poziva po pokretanju nema mesta za "
+                                      f"još jedan događaj ({CALLS_PER_EVENT} poziva){left}"})
             break
         if streak >= MAX_ERROR_STREAK:
             errors.append({"source": "summary", "kind": "error",
-                           "message": f"{streak} uzastopne greške provajdera{left}"})
+                           "message": plural(streak, "uzastopna greška", "uzastopne greške",
+                                             "uzastopnih grešaka") + f" provajdera{left}"})
             break
         text = event_text(conn, event_id)
         try:
@@ -173,15 +188,18 @@ def _summarize(conn: Conn, writer: LLMClient, judge: LLMClient,
                 _mark(conn, event_id, now)
                 withheld += 1
                 errors.append({"source": "summary", "kind": "withheld",
-                               "message": f"događaj {event_id}: {problems} ozbiljnih tvrdnji "
-                                          "i posle ponovnog pisanja"})
+                               "message": f"događaj {event_id}: "
+                                          + plural(problems, "ozbiljna tvrdnja", "ozbiljne tvrdnje",
+                                                   "ozbiljnih tvrdnji")
+                                          + " i posle ponovnog pisanja"})
             else:
                 _save(conn, event_id, summary, text, now)
                 done += 1
         except CallLimitReached:
             # Retry klijenta je potrošio rezervu: događaj ostaje u `pending` za sledeće pokretanje.
             errors.append({"source": "summary", "kind": "limit",
-                           "message": f"dostignut limit od {MAX_CALLS} poziva po pokretanju{left}"})
+                           "message": f"retry usred događaja dostigao limit od {MAX_CALLS} "
+                                      f"poziva po pokretanju{left}"})
             break
         except BudgetExceeded as exc:  # FR-019
             errors.append({"source": "summary", "kind": "budget", "message": f"{exc}{left}"})

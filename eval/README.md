@@ -307,6 +307,24 @@ podmetnutim greškama je **31/32** (promašena jedna izmišljena uzročna veza).
 **Ocena srpskog, 30. 11. 2026** (`summaries_serbian.csv`, vlasnik, samo jezik, bez izvora): 29
 objavljenih sažetaka Luna Pro, prosek **4,69** (20 × 5, 9 × 4); cilj ≥ 4,0 prolazi.
 
+## Simulacija feeda (`rank.py`, 30. 11. 2026)
+
+Dnevni run u 05:00 UTC, dan po dan, nad lokalnim događajima (transakcija se poništava).
+
+**Pre (opšti feedovi, `event_summary_v2`, bez `min_score`):** feed 29. 11. je imao 9 vesti, od
+toga pet popusta, kupovine i lifestyle („Nimble punjač na popustu“, „Kodak kamera za ključeve“,
+„šta su čitaoci kupovali za Crni petak“); 28. 11. su mesta popunile vesti stare 2–3 dana (skor
+< 0,1). Model je popuste svrstavao u `hardware` i `big_tech`.
+
+**Posle (AI sekcije izvora, `event_summary_v3`, `min_score` 0,3):** od 72 sažeta događaja 30
+dobija `null` (svi popusti, poklon liste, televizori, sportska aplikacija) i ne ulazi u feed;
+feedovi 26.–30. 11. imaju 10, 4, 1, 4 i 1 vest. Preostale greške kategorije: „Kindle
+Paperwhite košta 250 dolara“ i „GTA VI među najuspešnijim lansiranjima“ kao `ai`, „X dodao
+roditeljski nadzor“ i „porota osudila Huawei“ kao `big_tech`. Kratki feedovi i ove greške
+dolaze delom od starih dokumenata iz opštih feedova u lokalnoj bazi; u produkciji ulaze samo AI
+sekcije. Pravila za `null` su pisana posle pregleda ovih istih događaja, pa je ovo pokazni
+primer, ne nezavisno merenje. Trošak ponovnog sažimanja: 0,31 USD.
+
 ## Blind test LLM-a (kapija F3)
 
 Isti 30 dokumenata iz baze ide kroz 2–3 kandidata preko prompta `event_summary_v1`. Uzorak je

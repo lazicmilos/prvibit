@@ -116,3 +116,19 @@ def test_update_hn_points_nepoznat_url_ne_pravi_dokument(conn: Conn) -> None:
 
     assert updated == 0
     assert _doc_count(conn) == 0
+
+
+@pytest.mark.db
+@pytest.mark.parametrize("bad", [
+    pytest.param(_item(hn_points=None), id="EP-nevazeca-bez-poena"),
+    pytest.param(_item(url="nije-url", hn_points=99), id="EP-nevazeca-neispravan-url"),
+])
+def test_update_hn_points_neupotrebljiva_stavka_se_preskace_a_ostale_obradjuju(
+    conn: Conn, bad: RawItem
+) -> None:
+    insert_new(conn, _source_id(conn), [_item()])
+
+    updated = update_hn_points(conn, [bad, _item(hn_points=40)])
+
+    assert updated == 1
+    assert conn.execute("SELECT hn_points FROM documents").fetchone() == (40,)

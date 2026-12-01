@@ -1,6 +1,6 @@
-# Stanje projekta (28. 11. 2026.)
+# Stanje projekta (30. 11. 2026.)
 
-Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.8); ovde je samo
+Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.9); ovde je samo
 šta je urađeno, šta je otvoreno i čime se nastavlja.
 
 ## Pregled po fazama
@@ -79,8 +79,8 @@ Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.8); ovd
      proverava sudija (ADR-003, `verify.py`). Lokalno: 29/30 objavljeno, odziv sudije 31/32.
      Srpski (vlasnik, 30. 11): 4,69 na 29 sažetaka Luna Pro, prolazi. Stavke sažetaka kapije F4
      su zatvorene; ostaju `rank.py` i klasterisanje (do F6).
-3. **`rank.py`:** skor iz SPEC 10.3 i izbor feeda (≤ 10 dnevno, ≤ 4 po kategoriji).
-   `min_score` nema vrednost u SPEC-u, pa je treba izabrati i zapisati.
+3. **`rank.py`** (grana `claude/rank`): skor i feed po SPEC 10.3, `min_score` 0,3, uzak AI feed
+   (AI sekcije izvora, kategorije `event_summary_v3`; SPEC 1.9). Simulacija u `eval/README.md`.
 4. **`link.py`:** spojen (#18), poziva ga korak sažetaka.
 5. Kapija F4: vernost ≥ 90%, srpski ≥ 4,0; klasterisanje ostaje otvoreno.
 
