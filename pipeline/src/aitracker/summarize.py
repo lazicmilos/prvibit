@@ -19,6 +19,7 @@ from aitracker.identity import normalize
 from aitracker.link import link_event
 from aitracker.llm.client import LLMClient, LLMError, ValidationFailed
 from aitracker.llm.schemas import EventSummary
+from aitracker.plural import plural
 from aitracker.verify import describe, serious_claims
 
 log = logging.getLogger(__name__)
@@ -156,7 +157,8 @@ def _summarize(conn: Conn, writer: LLMClient, judge: LLMClient,
     events = pending(conn)
     done = withheld = streak = 0
     for i, event_id in enumerate(events):
-        left = f"; bez sažetka ostaje {len(events) - i} događaja"
+        # Bez glagola: „ostaje“ bi se slagalo sa brojem („ostaju 2 događaja“).
+        left = f"; bez sažetka: {plural(len(events) - i, 'događaj', 'događaja', 'događaja')}"
         # Iz `runs.llm_calls`: broji i retry i plaćene neuspele pokušaje. Događaj počinje samo
         # ako staje i njegov najgori slučaj, da se plaćeni pozivi ne prekidaju usred događaja.
         if writer.budget.calls() - start + CALLS_PER_EVENT > MAX_CALLS:
@@ -166,7 +168,8 @@ def _summarize(conn: Conn, writer: LLMClient, judge: LLMClient,
             break
         if streak >= MAX_ERROR_STREAK:
             errors.append({"source": "summary", "kind": "error",
-                           "message": f"{streak} uzastopne greške provajdera{left}"})
+                           "message": plural(streak, "uzastopna greška", "uzastopne greške",
+                                             "uzastopnih grešaka") + f" provajdera{left}"})
             break
         text = event_text(conn, event_id)
         try:
@@ -177,8 +180,10 @@ def _summarize(conn: Conn, writer: LLMClient, judge: LLMClient,
                 _mark(conn, event_id, now)
                 withheld += 1
                 errors.append({"source": "summary", "kind": "withheld",
-                               "message": f"događaj {event_id}: {problems} ozbiljnih tvrdnji "
-                                          "i posle ponovnog pisanja"})
+                               "message": f"događaj {event_id}: "
+                                          + plural(problems, "ozbiljna tvrdnja", "ozbiljne tvrdnje",
+                                                   "ozbiljnih tvrdnji")
+                                          + " i posle ponovnog pisanja"})
             else:
                 _save(conn, event_id, summary, text, now)
                 done += 1

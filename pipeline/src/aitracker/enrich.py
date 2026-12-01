@@ -11,6 +11,7 @@ from aitracker.budget import BudgetExceeded
 from aitracker.db import Conn
 from aitracker.llm.client import LLMClient, LLMError, ValidationFailed
 from aitracker.llm.schemas import ModelFields
+from aitracker.plural import plural
 from aitracker.tracker import FIELDS
 
 LLM_FIELDS = ("org", *FIELDS, "summary_sr")
@@ -156,9 +157,10 @@ def enrich_models(conn: Conn, llm: LLMClient) -> list[dict[str, str]]:
         # Iz `runs.llm_calls`: tačno broji i retry i plaćene neuspele pokušaje.
         if llm.budget.calls() - start >= MAX_CALLS:
             # Kao kod sažetaka: koliko posla ostaje za sledeće pokretanje.
+            left = plural(len(pairs) - i, "par", "para", "parova")
             errors.append({"source": "llm", "kind": "limit",
                            "message": f"dostignut limit od {MAX_CALLS} poziva po pokretanju; "
-                                      f"bez dopune ostaje {len(pairs) - i} parova"})
+                                      f"bez dopune: {left}"})
             break
         try:
             fields, _ = llm.complete_json(

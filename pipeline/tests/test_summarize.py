@@ -156,7 +156,7 @@ def test_uzastopne_greske_provajdera_prekidaju_korak(conn: Conn) -> None:
     errors = summarize_events(conn, llm, llm, NOW)
     assert len(calls) == 3
     assert errors[-1] == {"source": "summary", "kind": "error",
-                          "message": "3 uzastopne greške provajdera; bez sažetka ostaje 1 događaja"}
+                          "message": "3 uzastopne greške provajdera; bez sažetka: 1 događaj"}
 
 
 @pytest.mark.db
@@ -181,7 +181,7 @@ def test_limit_poziva_po_pokretanju(conn: Conn, monkeypatch: pytest.MonkeyPatch)
     errors = summarize_events(conn, llm, llm, NOW)
     assert [e["kind"] for e in errors] == ["limit"]
     assert "nema mesta za još jedan događaj" in errors[0]["message"]
-    assert errors[0]["message"].endswith("bez sažetka ostaje 1 događaja")
+    assert errors[0]["message"].endswith("bez sažetka: 1 događaj")
     assert len(calls) == 2 and len(pending(conn)) == 1
 
 
@@ -279,7 +279,7 @@ def test_sazetak_koji_ni_posle_ponovnog_pisanja_ne_prodje_se_ne_objavljuje(conn:
 
     errors = summarize_events(conn, llm, llm, NOW)
     assert errors == [{"source": "summary", "kind": "withheld",
-                       "message": f"događaj {event}: 1 ozbiljnih tvrdnji i posle ponovnog pisanja"}]
+                       "message": f"događaj {event}: 1 ozbiljna tvrdnja i posle ponovnog pisanja"}]
     assert _event(conn, event) == (None, None, None, NOW)
     assert len(calls) == 4 and pending(conn) == []
 
