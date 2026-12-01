@@ -83,7 +83,8 @@ sažeci i provera (#19–#22, #24), `rank.py` i uzak feed (#23).
 - Posle spajanja #23 i #26 CI na `main` je bio crven (test je čekao staru poruku budžeta);
   ispravljeno na grani `claude/gallant-euler-hpemdq`, zajedno sa izolacijom DB testova.
 - Prvo produkcijsko pokretanje posle #23 primenjuje migraciju `003` i ponovo sažima
-  neobjavljene događaje iz poslednja 72 h. To je jednokratni trošak, procena ispod 0,10 USD.
+  neobjavljene događaje iz poslednja 72 h. Jednokratni trošak: lokalno je 72 događaja
+  koštalo 0,31 USD (#23), oko 6% mesečnog budžeta.
 
 ### F5
 
