@@ -316,6 +316,7 @@ def test_limit_broji_i_retry(conn: Conn, monkeypatch: pytest.MonkeyPatch) -> Non
     # Prvi par potroši 2 plaćena poziva (pokušaj i retry), pa drugi par ne dobija poziv.
     assert len(calls) == 2
     assert [e["kind"] for e in errors] == ["limit"]
+    assert errors[0]["message"].endswith("bez dopune: 1 par")
 
 
 @pytest.mark.db

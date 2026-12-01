@@ -21,6 +21,13 @@ EMPTY_FEED = b'<?xml version="1.0"?><rss version="2.0"><channel><title>x</title>
                        "dcu-shake-up-james-gunn-and-peter-safran-out-post-merger/"),
         ("verge.xml", 3, "https://www.theverge.com/tech/1029665/"
                          "seagate-firecuda-forge-hybrid-ssd-hard-drive-storage-alkemi-technology"),
+        # AI sekcije, izvori za uzak feed od 30. 11. 2026 (Atom kod Verge-a, RSS kod ostalih).
+        ("verge_ai.xml", 3, "https://www.theverge.com/ai-artificial-intelligence/1046023/"
+                            "jensen-huang-scheduled-to-testify-before-congress-this-week"),
+        ("ars_ai.xml", 3, "https://arstechnica.com/gadgets/2026/11/"
+                          "ars-live-recap-dont-expect-military-attacks-on-data-centers-to-stop/"),
+        ("techcrunch_ai.xml", 3, "https://techcrunch.com/2026/11/29/from-smart-contact-lenses-"
+                                 "to-smart-bandages-tech-is-getting-closer-to-the-human-body/"),
     ],
 )
 def test_parse_feed_stvarni_feed_vraca_sve_stavke(fixture: str, count: int, first_url: str) -> None:

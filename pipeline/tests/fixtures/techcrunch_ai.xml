@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>AI News &amp; Artificial Intelligence | TechCrunch</title>
+	<atom:link href="https://techcrunch.com/category/artificial-intelligence/feed/" rel="self" type="application/rss+xml" />
+	<link>https://techcrunch.com/category/artificial-intelligence/</link>
+	<description>Startup and Technology News</description>
+	<lastBuildDate>Sun, 29 Nov 2026 22:02:18 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=6.9.12</generator>
+
+<image>
+	<url>https://techcrunch.com/wp-content/uploads/2015/02/cropped-cropped-favicon-gradient.png?w=32</url>
+	<title>AI News &amp; Artificial Intelligence | TechCrunch</title>
+	<link>https://techcrunch.com/category/artificial-intelligence/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+	<item>
+		<title>From smart contact lenses to smart bandages, tech is getting closer to the human body</title>
+		<link>https://techcrunch.com/2026/11/29/from-smart-contact-lenses-to-smart-bandages-tech-is-getting-closer-to-the-human-body/</link>
+		
+		<dc:creator><![CDATA[Kate Park]]></dc:creator>
+		<pubDate>Sun, 29 Nov 2026 21:54:57 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Biotech & Health]]></category>
+		<category><![CDATA[smart ring]]></category>
+		<category><![CDATA[smart watch]]></category>
+		<category><![CDATA[wearable devices]]></category>
+		<category><![CDATA[xpanceo]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3192900</guid>
+
+					<description><![CDATA[Two startups are exploring the next frontier of wearable technology, bringing electronics directly onto the human eye and skin.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Whatever you do with AI, don’t use it to secretly record your dates</title>
+		<link>https://techcrunch.com/2026/11/29/whatever-you-do-with-ai-dont-use-it-to-secretly-record-your-dates/</link>
+		
+		<dc:creator><![CDATA[Anthony Ha]]></dc:creator>
+		<pubDate>Sun, 29 Nov 2026 21:29:31 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Apps]]></category>
+		<category><![CDATA[Social]]></category>
+		<category><![CDATA[Anthropic]]></category>
+		<category><![CDATA[granola]]></category>
+		<category><![CDATA[Hinge]]></category>
+		<category><![CDATA[Match]]></category>
+		<category><![CDATA[OpenAI]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3192903</guid>
+
+					<description><![CDATA[A hedge fund manager was so obsessed with optimizing his pursuit of romance that he secretly recorded his dates.]]></description>
+		
+		
+		
+			</item>
+		<item>
+		<title>Rocket, an Indian rival to Lovable and Replit, is shutting down</title>
+		<link>https://techcrunch.com/2026/11/29/rocket-an-indian-rival-to-lovable-and-replit-is-shutting-down/</link>
+		
+		<dc:creator><![CDATA[Jagmeet Singh]]></dc:creator>
+		<pubDate>Sun, 29 Nov 2026 15:36:00 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Startups]]></category>
+		<category><![CDATA[Accel]]></category>
+		<category><![CDATA[rocket]]></category>
+		<category><![CDATA[Salesforce Ventures]]></category>
+		<category><![CDATA[vibe coding]]></category>
+		<guid isPermaLink="false">https://techcrunch.com/?p=3192870</guid>
+
+					<description><![CDATA[Backed by Accel and Salesforce Ventures, Rocket says it was left with just months of runway after investors canceled a planned funding round.]]></description>
+		
+		
+		
+			</item>
+</channel>
+</rss>

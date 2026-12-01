@@ -30,6 +30,7 @@ from aitracker.dedup import insert_new, update_hn_points
 from aitracker.embed import Embedder, EmbedError, embed_documents, load_e5, pending
 from aitracker.enrich import enrich_models
 from aitracker.llm.client import LLMClient
+from aitracker.rank import score_events, select_feed
 from aitracker.sources.base import (
     EmptySource,
     ModelSource,
@@ -216,6 +217,18 @@ def summary_step(conn: Conn, llm: LLMClient, ctx: Ctx) -> list[dict[str, str]]:
         return [{"source": "summary", "kind": "error", "message": type(exc).__name__}]
 
 
+def rank_step(conn: Conn, ctx: Ctx) -> list[dict[str, str]]:
+    """Skor i feed za današnji dan (SPEC 10.3); greška baze ne obara run (NFR-R-002)."""
+    params = ctx.ranking.feed
+    try:
+        scored = score_events(conn, params, ctx.now)
+        picked = select_feed(conn, params, ctx.now)
+    except psycopg.Error as exc:
+        return [{"source": "rank", "kind": "error", "message": type(exc).__name__}]
+    log.info("feed", extra={"data": {"scored": scored, "picked": len(picked)}})
+    return []
+
+
 def run(conn: Conn, ctx: Ctx) -> str:
     """Izvršava pipeline, upisuje red u `runs` (NFR-O-001) i vraća status."""
     migrate(conn)
@@ -236,6 +249,7 @@ def run(conn: Conn, ctx: Ctx) -> str:
                 result.errors += cluster_step(conn, ctx)
         if llm is not None:
             result.errors += summary_step(conn, llm, ctx)
+        result.errors += rank_step(conn, ctx)  # i bez LLM-a: događaji sa ranijim sažecima
         purge_content(conn, ctx.now)  # posle dopune, embeddinga i sažetaka, kojima treba tekst
     except Exception as exc:
         fatal = [{"kind": "fatal", "message": type(exc).__name__}]

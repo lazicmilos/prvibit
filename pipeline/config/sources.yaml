@@ -1,5 +1,7 @@
-# Izvori (SPEC odeljak 9). URL-ovi provereni 10. 11. 2026; fixture za svaki je u tests/fixtures/.
+# Izvori (SPEC odeljak 9). URL-ovi provereni 10. 11. 2026, AI sekcije The Verge, Ars Technica i
+# TechCrunch 30. 11. 2026; fixture za svaki je u tests/fixtures/ (`*_ai.xml` za AI sekcije).
 lookback_hours: 72        # koliko unazad ingest gleda; deduplikacija čini ponavljanje bezopasnim
+# Mora biti jednako `rank.WINDOW_HOURS` i `cluster.window_hours` u ranking.yaml (test_rank).
 # Različiti nazivi iste organizacije po izvorima (mala slova) → zajednički ključ.
 # Koristi se samo za pravilo sličnosti iz SPEC 10.1; prikazani naziv se ne menja.
 org_aliases:
@@ -26,9 +28,13 @@ sources:
   # Nemaju RSS (404 na proveri); bez HTML scrapinga u v1, zato isključeni.
   - {name: anthropic-blog, kind: rss, role: both, weight: 1.5, enabled: false, url: "https://www.anthropic.com/news"}
   - {name: meta-ai-blog,   kind: rss, role: both, weight: 1.5, enabled: false, url: "https://ai.meta.com/blog/"}
-  - {name: the-verge,    kind: rss, role: news, url: "https://www.theverge.com/rss/index.xml"}
-  - {name: ars-technica, kind: rss, role: news, url: "https://feeds.arstechnica.com/arstechnica/index"}
-  - {name: techcrunch,   kind: rss, role: news, url: "https://techcrunch.com/feed/"}
+  # Uzak feed (odluka vlasnika 30. 11. 2026, SPEC 1.9): samo AI sekcije opštih sajtova.
+  # Opšti feedovi su donosili popuste, kupovne vodiče i lifestyle (simulacija u eval/README).
+  - {name: the-verge,    kind: rss, role: news,
+     url: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"}
+  - {name: ars-technica, kind: rss, role: news, url: "https://arstechnica.com/ai/feed/"}
+  - {name: techcrunch,   kind: rss, role: news,
+     url: "https://techcrunch.com/category/artificial-intelligence/feed/"}
   - name: hackernews
     kind: api
     role: signal

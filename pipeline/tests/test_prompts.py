@@ -13,6 +13,8 @@ VARIABLES = {
     "event_summary_v2": {"text", "glossary"},
     "event_summary_fix_v1": {"text", "glossary", "previous", "problems"},
     "judge_claims_v2": {"source", "summaries"},
+    "event_summary_v3": {"text", "glossary"},
+    "event_summary_fix_v2": {"text", "glossary", "previous", "problems"},
 }
 
 

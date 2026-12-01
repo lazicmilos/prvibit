@@ -2,6 +2,9 @@
 cluster:
   enabled: true
   window_hours: 72   # kandidati: događaji sa first_seen u poslednjih ovoliko sati pre pokretanja
+  # Mora biti jednako `rank.WINDOW_HOURS` (prozor skora, sažimanja i feeda), `lookback_hours` u
+  # sources.yaml i prozor migracije 003 (72 h + sat rezerve); test_rank proverava yaml.
+  # Menja se sve zajedno.
   # 0,95 je praktično isključeno grupisanje do merenja u F6 (SPEC 14, kapija F4): na
   # eval/cluster_pairs.csv nijedan prag ne razdvaja isti događaj od iste teme, a iznad 0,95
   # nije bilo pogrešnih spajanja (2 od 2). Skoro svaki dokument je svoj događaj.
@@ -10,3 +13,11 @@ cluster:
   # promene spajaju sa događajima iz poslednjih 72 h, pa propušteno spajanje ostaje samo u
   # arhivi, a pogrešno bi spojilo dve vesti u jedan objavljen sažetak.
   similarity: 0.95
+feed:
+  tau_hours: 24
+  max_per_day: 10
+  max_per_category: 4
+  # 0,3 propušta vest jednog običnog izvora (težina 1) do ~29 h starosti, a blog laboratorije
+  # (1,5) do ~39 h: dnevni run uzima vesti od prethodnog dana. Bez granice su feed popunjavale
+  # vesti stare 2–3 dana (simulacija na lokalnim podacima, 30. 11. 2026).
+  min_score: 0.3

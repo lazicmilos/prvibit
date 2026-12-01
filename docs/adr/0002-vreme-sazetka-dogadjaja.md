@@ -18,6 +18,11 @@ kad se promeni. Tada se brišu i `title_sr`, `summary_sr`, `category` i veze sa 
 stari sažetak izmenjenog događaja ne opisuje nove dokumente; izuzetak je događaj već objavljen
 u feedu (`feed_date`), koji zadržava objavljen sažetak.
 
+Dopuna 30. 11. 2026 (SPEC 1.9, `rank.py`): uspešan nov sažetak objavljenog događaja menja
+naslov, tekst i veze, ali ne `category`. Kategorija je osnov izbora za feed tog dana; nova bi
+mogla biti `null` (uzak feed, `event_summary_v3`) ili kategorija koja je tog dana već puna
+(`max_per_category`), pa bi objavljen feed naknadno prekršio SPEC 10.3.
+
 ## Razlozi
 
 - Sa samo `title_sr IS NULL` događaj zadržava sažetak prvog dokumenta i kad mu se pridruže
