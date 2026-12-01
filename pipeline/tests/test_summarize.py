@@ -200,6 +200,8 @@ def test_retry_usred_dogadjaja_ne_prelazi_limit(
 
     errors = summarize_events(conn, llm, llm, NOW)
     assert [e["kind"] for e in errors] == ["limit"]
+    # Druga poruka nego kad događaj ni ne počne: iz `runs.errors` se vidi koji limit je stao.
+    assert errors[0]["message"].startswith("retry usred događaja dostigao limit od 4 poziva")
     assert len(calls) == 4 and len(pending(conn)) == 1
     assert llm.budget.call_limit is None  # limit važi samo za korak sažetaka
 

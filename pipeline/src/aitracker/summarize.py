@@ -185,7 +185,8 @@ def _summarize(conn: Conn, writer: LLMClient, judge: LLMClient,
         except CallLimitReached:
             # Retry klijenta je potrošio rezervu: događaj ostaje u `pending` za sledeće pokretanje.
             errors.append({"source": "summary", "kind": "limit",
-                           "message": f"dostignut limit od {MAX_CALLS} poziva po pokretanju{left}"})
+                           "message": f"retry usred događaja dostigao limit od {MAX_CALLS} "
+                                      f"poziva po pokretanju{left}"})
             break
         except BudgetExceeded as exc:  # FR-019
             errors.append({"source": "summary", "kind": "budget", "message": f"{exc}{left}"})
