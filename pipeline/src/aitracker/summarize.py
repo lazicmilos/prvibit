@@ -20,6 +20,7 @@ from aitracker.link import link_event
 from aitracker.llm.client import LLMClient, LLMError, ValidationFailed
 from aitracker.llm.schemas import EventSummary
 from aitracker.plural import plural
+from aitracker.rank import window_start
 from aitracker.verify import describe, serious_claims
 
 log = logging.getLogger(__name__)
@@ -47,22 +48,25 @@ def plain_text(title: str, content: str) -> str:
     return f"{title}\n\n{' '.join(text.split())}"
 
 
-def pending(conn: Conn) -> list[int]:
+def pending(conn: Conn, now: datetime) -> list[int]:
     """Događaji bez sažetka ili izmenjeni posle njega (ADR-002), najnoviji prvi.
 
+    Samo događaji u prozoru feeda (`rank.WINDOW_HOURS`): stariji ne može da uđe u feed, pa bi
+    sažetak bio plaćen uzalud (npr. posle pauze, kad ingest vrati dokumente stare do 72 h).
     Samo događaji sa bar jednim tekstom: posle brisanja teksta (NFR-L-001) ostaje samo naslov,
-    a sažetak iz naslova bi bio nagađanje. Najnoviji prvi, jer feed bira sveže događaje: događaj
-    star 7 dana, kome se tekst briše, ima skor ~exp(−7) i ne ulazi u feed. Koliko ih ostane bez
-    sažetka posle limita ili prekida, piše u `runs.errors`.
+    a sažetak iz naslova bi bio nagađanje. Najnoviji prvi, jer feed bira sveže događaje. Koliko
+    ih ostane bez sažetka posle limita ili prekida, piše u `runs.errors`.
     """
     rows = conn.execute(
         """
         SELECT e.id FROM events e
         WHERE (e.summarized_at IS NULL OR e.summarized_at < e.updated_at)
+          AND e.first_seen >= %s
           AND EXISTS (SELECT 1 FROM event_documents ed JOIN documents d ON d.id = ed.document_id
                       WHERE ed.event_id = e.id AND d.content IS NOT NULL)
         ORDER BY e.first_seen DESC, e.id
-        """
+        """,
+        (window_start(now),),
     ).fetchall()
     return [int(row[0]) for row in rows]
 
@@ -154,7 +158,7 @@ def _summarize(conn: Conn, writer: LLMClient, judge: LLMClient,
                now: datetime) -> list[dict[str, str]]:
     errors: list[dict[str, str]] = []
     start = writer.budget.calls()
-    events = pending(conn)
+    events = pending(conn, now)
     done = withheld = streak = 0
     for i, event_id in enumerate(events):
         # Bez glagola: „ostaje“ bi se slagalo sa brojem („ostaju 2 događaja“).

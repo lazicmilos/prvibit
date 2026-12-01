@@ -14,6 +14,7 @@ from aitracker import summarize
 from aitracker.cluster import cluster_documents
 from aitracker.config import LlmFile, RankingFile, SourcesFile
 from aitracker.db import Conn
+from aitracker.rank import WINDOW_HOURS
 from aitracker.run import Ctx, run
 from aitracker.summarize import event_text, named_in, pending, plain_text, summarize_events
 
@@ -76,12 +77,14 @@ def test_pending_novi_i_izmenjeni_najnoviji_prvi_bez_obrisanog_teksta(conn: Conn
     old = _event_with_doc(conn, 1, "tekst", T0)
     new = _event_with_doc(conn, 2, "tekst", T0 + timedelta(hours=2))
     _event_with_doc(conn, 3, None, T0 + timedelta(hours=3))  # tekst obrisan (NFR-L-001)
-    assert pending(conn) == [new, old]
+    assert pending(conn, NOW) == [new, old]
     conn.execute("UPDATE events SET summarized_at = updated_at")
-    assert pending(conn) == []
+    assert pending(conn, NOW) == []
     conn.execute("UPDATE events SET updated_at = updated_at + interval '1 day' WHERE id = %s",
                  (old,))  # pridružen dokument posle sažetka (ADR-002)
-    assert pending(conn) == [old]
+    assert pending(conn, NOW) == [old]
+    # Van prozora feeda sažetak bi bio plaćen uzalud.
+    assert pending(conn, T0 + timedelta(hours=WINDOW_HOURS, minutes=1)) == []
 
 
 def test_named_in_propusta_samo_cela_imena_iz_teksta() -> None:
@@ -107,7 +110,7 @@ def test_sazetak_se_upisuje_i_povezuje_samo_modele_iz_teksta(conn: Conn) -> None
     assert links.fetchall() == [(luna,)]
     assert "GPT-6 Luna" in calls[0]["messages"][0]["content"]
     assert SUMMARY["summary_sr"] in calls[1]["messages"][0]["content"]  # sudija vidi sažetak
-    assert pending(conn) == []
+    assert pending(conn, NOW) == []
 
 
 @pytest.mark.db
@@ -119,7 +122,7 @@ def test_neispravan_izlaz_oznacava_dogadjaj_i_ne_ponavlja_se(conn: Conn) -> None
     assert errors == [{"source": "summary", "kind": "invalid",
                        "message": f"događaj {event}: ValidationFailed"}]
     assert _event(conn, event) == (None, None, None, NOW)
-    assert len(calls) == 2 and pending(conn) == []
+    assert len(calls) == 2 and pending(conn, NOW) == []
 
 
 @pytest.mark.db
@@ -141,7 +144,7 @@ def test_neuspeo_nov_sazetak_izmenjenog_dogadjaja_brise_stari_osim_objavljenog(
 
     assert [e["kind"] for e in summarize_events(conn, llm, llm, later)] == ["invalid"]
     title, _, _, summarized_at = _event(conn, event)
-    assert summarized_at == later and pending(conn) == []
+    assert summarized_at == later and pending(conn, NOW) == []
     assert (title == SUMMARY["title_sr"]) is kept
     links = conn.execute("SELECT model_id FROM model_events").fetchall()
     assert links == ([(luna,)] if kept else [])
@@ -167,7 +170,7 @@ def test_greska_provajdera_ostavlja_dogadjaj_za_sutra(conn: Conn) -> None:
     errors = summarize_events(conn, llm, llm, NOW)
     assert errors == [{"source": "summary", "kind": "error",
                        "message": f"događaj {event}: HTTP 400"}]
-    assert pending(conn) == [event]
+    assert pending(conn, NOW) == [event]
 
 
 @pytest.mark.db
@@ -182,7 +185,7 @@ def test_limit_poziva_po_pokretanju(conn: Conn, monkeypatch: pytest.MonkeyPatch)
     assert [e["kind"] for e in errors] == ["limit"]
     assert "nema mesta za još jedan događaj" in errors[0]["message"]
     assert errors[0]["message"].endswith("bez sažetka: 1 događaj")
-    assert len(calls) == 2 and len(pending(conn)) == 1
+    assert len(calls) == 2 and len(pending(conn, NOW)) == 1
 
 
 @pytest.mark.db
@@ -202,7 +205,7 @@ def test_retry_usred_dogadjaja_ne_prelazi_limit(
     assert [e["kind"] for e in errors] == ["limit"]
     # Druga poruka nego kad događaj ni ne počne: iz `runs.errors` se vidi koji limit je stao.
     assert errors[0]["message"].startswith("retry usred događaja dostigao limit od 4 poziva")
-    assert len(calls) == 4 and len(pending(conn)) == 1
+    assert len(calls) == 4 and len(pending(conn, NOW)) == 1
     assert llm.budget.call_limit is None  # limit važi samo za korak sažetaka
 
 
@@ -281,7 +284,7 @@ def test_sazetak_koji_ni_posle_ponovnog_pisanja_ne_prodje_se_ne_objavljuje(conn:
     assert errors == [{"source": "summary", "kind": "withheld",
                        "message": f"događaj {event}: 1 ozbiljna tvrdnja i posle ponovnog pisanja"}]
     assert _event(conn, event) == (None, None, None, NOW)
-    assert len(calls) == 4 and pending(conn) == []
+    assert len(calls) == 4 and pending(conn, NOW) == []
 
 
 @pytest.mark.db

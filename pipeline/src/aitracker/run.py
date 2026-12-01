@@ -222,7 +222,7 @@ def rank_step(conn: Conn, ctx: Ctx) -> list[dict[str, str]]:
     params = ctx.ranking.feed
     try:
         scored = score_events(conn, params, ctx.now)
-        picked = select_feed(conn, params, ctx.now.astimezone(UTC).date())
+        picked = select_feed(conn, params, ctx.now)
     except psycopg.Error as exc:
         return [{"source": "rank", "kind": "error", "message": type(exc).__name__}]
     log.info("feed", extra={"data": {"scored": scored, "picked": len(picked)}})

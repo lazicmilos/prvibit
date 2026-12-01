@@ -7,9 +7,9 @@ import pytest
 from test_cluster import _doc, vec
 from test_summarize import NOW, T0, _event_with_doc
 
-from aitracker.config import FeedConfig, RankingFile, SourcesFile, load_ranking
+from aitracker.config import FeedConfig, RankingFile, SourcesFile, load_ranking, load_sources
 from aitracker.db import Conn, connect
-from aitracker.rank import HORIZON_TAUS, score, score_events, select_feed
+from aitracker.rank import WINDOW_HOURS, score, score_events, select_feed
 from aitracker.run import Ctx, run
 
 PARAMS = FeedConfig(tau_hours=24, max_per_day=10, max_per_category=4, min_score=0)
@@ -73,9 +73,9 @@ def test_score_events_dogadjaj_bez_dokumenata_dobija_nulu(conn: Conn) -> None:
 
 
 @pytest.mark.db
-def test_score_events_dogadjaj_van_horizonta_dobija_nulu_bez_racunanja(conn: Conn) -> None:
+def test_score_events_dogadjaj_van_prozora_dobija_nulu_bez_racunanja(conn: Conn) -> None:
     recent = _event(conn, 1, at=NOW)
-    old = _event(conn, 2, at=NOW - timedelta(hours=HORIZON_TAUS * 24 + 1))
+    old = _event(conn, 2, at=NOW - timedelta(hours=WINDOW_HOURS, minutes=1))
     conn.execute("UPDATE events SET score = 3 WHERE id = %s", (old,))
 
     assert score_events(conn, PARAMS, NOW) == 1  # samo `recent` se računa
@@ -97,7 +97,7 @@ def test_select_feed_po_skoru_sa_ogranicenjem_po_danu_i_kategoriji(conn: Conn) -
     ids = _scored(conn, [("ai", 5), ("ai", 4), ("ai", 3), ("security", 2), (None, 9), ("ai", 1)])
     params = PARAMS.model_copy(update={"max_per_day": 3, "max_per_category": 2})
 
-    assert select_feed(conn, params, DAY) == [ids[0], ids[1], ids[3]]  # treći „ai“ ne staje
+    assert select_feed(conn, params, NOW) == [ids[0], ids[1], ids[3]]  # treći „ai“ ne staje
     assert conn.execute("SELECT count(*) FROM events WHERE feed_date = %s",
                         (DAY,)).fetchone() == (3,)
 
@@ -108,7 +108,7 @@ def test_select_feed_bez_sazetka_ili_ispod_min_score_ne_ulazi(conn: Conn) -> Non
     no_title = _event(conn, 3, title=None)
     conn.execute("UPDATE events SET score = 9 WHERE id = %s", (no_title,))
 
-    assert select_feed(conn, PARAMS.model_copy(update={"min_score": 0.3}), DAY) == [ok]
+    assert select_feed(conn, PARAMS.model_copy(update={"min_score": 0.3}), NOW) == [ok]
     assert conn.execute("SELECT feed_date FROM events WHERE id = %s", (low,)).fetchone() == (None,)
 
 
@@ -122,7 +122,24 @@ def test_select_feed_preskace_dogadjaj_izmenjen_posle_sazetka(conn: Conn) -> Non
     conn.execute("UPDATE events SET score = 9, summarized_at = NULL WHERE id = %s",
                  (no_summary_time,))
 
-    assert select_feed(conn, PARAMS, DAY) == [fresh]
+    assert select_feed(conn, PARAMS, NOW) == [fresh]
+
+
+@pytest.mark.db
+def test_select_feed_dogadjaj_van_prozora_ne_ulazi_ni_uz_min_score_nula(conn: Conn) -> None:
+    # Stariji od prozora zadržava v2 kategoriju (migracija 003), pa ga ne sme pustiti ni
+    # `min_score` 0, ni zastareo skor koji `score_events` još nije oborio.
+    old = _event(conn, 1, at=NOW - timedelta(hours=WINDOW_HOURS, minutes=1))
+    recent = _event(conn, 2, at=NOW)
+    conn.execute("UPDATE events SET score = 5 WHERE id = %s", (old,))
+
+    assert select_feed(conn, PARAMS, NOW) == [recent]
+
+
+def test_prozor_feeda_je_prozor_ingesta_i_klasterisanja() -> None:
+    # Jedno pravilo za kandidate: migracija 003 (72 h u SQL-u), `pending`, skor i izbor feeda.
+    assert load_ranking().cluster.window_hours == WINDOW_HOURS
+    assert load_sources().lookback_hours == WINDOW_HOURS
 
 
 def test_ranking_yaml_ima_parametre_feeda() -> None:
@@ -135,9 +152,9 @@ def test_ranking_yaml_ima_parametre_feeda() -> None:
 def test_ponovno_pokretanje_istog_dana_dopunjuje_feed(conn: Conn) -> None:
     first, second, third = _scored(conn, [("ai", 5), ("ai", 4), ("security", 3)])
     params = PARAMS.model_copy(update={"max_per_day": 2, "max_per_category": 1})
-    assert select_feed(conn, params, DAY) == [first, third]
-    assert select_feed(conn, params, DAY) == []  # pun dan
-    assert select_feed(conn, params, DAY + timedelta(days=1)) == [second]
+    assert select_feed(conn, params, NOW) == [first, third]
+    assert select_feed(conn, params, NOW) == []  # pun dan
+    assert select_feed(conn, params, NOW + timedelta(days=1)) == [second]
 
 
 @pytest.mark.db
@@ -150,10 +167,10 @@ def test_select_feed_drugo_pokretanje_ceka_prvo(conn: Conn) -> None:
         other.execute(f"SET search_path TO {schema}, public")  # noqa: S608 — ime iz fixture-a
         other.execute("SET lock_timeout = '200ms'")
         with conn.transaction():  # prvo pokretanje još nije završilo izbor
-            assert select_feed(conn, params, DAY) == [first]
+            assert select_feed(conn, params, NOW) == [first]
             with pytest.raises(psycopg.errors.LockNotAvailable):
-                select_feed(other, params, DAY)
-        assert select_feed(other, params, DAY) == []  # vidi pun dan, ne bira još jedan
+                select_feed(other, params, NOW)
+        assert select_feed(other, params, NOW) == []  # vidi pun dan, ne bira još jedan
 
 
 @pytest.mark.db
