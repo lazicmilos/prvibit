@@ -1,6 +1,8 @@
 import functools
+import json
 from contextlib import nullcontext
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -19,6 +21,7 @@ from aitracker.config import (
 )
 from aitracker.db import Conn
 from aitracker.embed import load_e5
+from aitracker.export import EXPORT_DIR
 from aitracker.llm.client import LLMClient
 from aitracker.run import Ctx, build_model_source, build_source, run
 from aitracker.sources.base import SourceError
@@ -227,6 +230,35 @@ def test_run_bez_llm_podesavanja_belezi_obavestenje_a_status_ostaje_ok(conn: Con
     assert [(e["source"], e["kind"]) for e in _last_run(conn)[2]] == [("llm", "disabled")]
 
 
+@pytest.mark.parametrize(("overrides", "expected"), [
+    ({}, "ok"),
+    ({"openai.example": httpx.Response(500)}, "partial"),
+])
+@pytest.mark.db
+def test_run_izvoz_nosi_status_ovog_pokretanja(
+    conn: Conn, tmp_path: Path, overrides: dict[str, httpx.Response], expected: str
+) -> None:
+    ctx = _ctx(overrides)
+    ctx.export_dir = tmp_path
+
+    assert run(conn, ctx) == expected
+    meta = json.loads((tmp_path / "meta.json").read_text())
+    assert meta == {"generated_at": "2026-11-10T12:00:00Z", "model_count": 0,
+                    "last_run_status": _last_run(conn)[0]}
+
+
+@pytest.mark.db
+def test_run_neuspeo_izvoz_daje_partial_i_belezi_gresku(conn: Conn, tmp_path: Path) -> None:
+    ctx = _ctx()
+    ctx.export_dir = tmp_path / "fajl"
+    ctx.export_dir.write_text("nije direktorijum")
+
+    assert run(conn, ctx) == "partial"
+    status, _, errors, finished = _last_run(conn)
+    assert (status, finished) == ("partial", True)
+    assert [(e["source"], e["kind"]) for e in errors] == [("export", "error")]
+
+
 # --- izbor klijenta izvora (EP: poznata vrsta / poznato ime / nepoznato ime) ----------------
 
 
@@ -279,6 +311,7 @@ def test_main_sa_llm_podesavanjima_pravi_klijent_za_model_iz_okruzenja(
     assert ctx.llm.keywords == {"model": "openai/gpt-6-luna", "api_key": "sk-or-test"}
     assert ctx.embedder is load_e5
     assert (ctx.config, ctx.ranking, ctx.models) == (load_sources(), load_ranking(), load_llm())
+    assert ctx.export_dir == EXPORT_DIR
 
 
 def test_main_bez_llm_podesavanja_upozorava_i_pokrece_bez_llm(

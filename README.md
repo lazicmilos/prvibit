@@ -31,8 +31,10 @@ cd pipeline && uv sync
 uv run --env-file ../.env python -m aitracker.run
 ```
 
-Pokretanje primenjuje migracije, preuzima vesti i modele iz izvora u `config/sources.yaml` i
-upisuje red u tabelu `runs`. Ponovno pokretanje ne pravi duplikate.
+Pokretanje primenjuje migracije, preuzima vesti i modele iz izvora u `config/sources.yaml`,
+izvozi JSON za sajt u `web/public/data/` (SPEC 12.1) i upisuje red u tabelu `runs`. Ponovno
+pokretanje ne pravi duplikate, a izvoz menja samo fajlove čiji se sadržaj promenio (uvek
+`meta.json`).
 
 Ako su postavljeni `LLM_MODEL` i `OPENROUTER_API_KEY`, pokretanje dopunjuje `NULL` polja modela
 iz najava laboratorija (mesečni budžet 5 USD). Bez njih se korak preskače. U GitHub Actions ključ
@@ -130,6 +132,7 @@ pipeline/
     verify.py             provera sažetka pre objave: sudija i tabela ozbiljnosti (ADR-003)
     faithfulness.py       provere vernosti bez LLM-a (za merenje; nisu u pipeline-u)
     link.py               veze događaj–model iz pomena u sažetku (samo tačan alias)
+    export.py             deterministički JSON izvoz u web/public/data/ (SPEC 12.1)
     llm/                  klijent (OpenRouter, keš, retry), šeme izlaza, promptovi (verzija u imenu)
     sources/              klijenti izvora (RSS, Hacker News, OpenRouter, Hugging Face) i pun tekst najava
   tests/fixtures/         stvarni odgovori izvora
