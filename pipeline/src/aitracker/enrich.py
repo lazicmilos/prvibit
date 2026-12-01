@@ -151,11 +151,14 @@ def enrich_models(conn: Conn, llm: LLMClient) -> list[dict[str, str]]:
     """Dopuna za svaki par iz `find_pairs`; vraća greške za `runs.errors`."""
     errors: list[dict[str, str]] = []
     start = llm.budget.calls()
-    for model_id, name, doc_id, url, content in find_pairs(conn):
+    pairs = find_pairs(conn)
+    for i, (model_id, name, doc_id, url, content) in enumerate(pairs):
         # Iz `runs.llm_calls`: tačno broji i retry i plaćene neuspele pokušaje.
         if llm.budget.calls() - start >= MAX_CALLS:
+            # Kao kod sažetaka: koliko posla ostaje za sledeće pokretanje.
             errors.append({"source": "llm", "kind": "limit",
-                           "message": f"dostignut limit od {MAX_CALLS} poziva po pokretanju"})
+                           "message": f"dostignut limit od {MAX_CALLS} poziva po pokretanju; "
+                                      f"bez dopune ostaje {len(pairs) - i} parova"})
             break
         try:
             fields, _ = llm.complete_json(
