@@ -10,7 +10,7 @@ Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.9); ovd
 | F1 Temelji, ingest, deduplikacija | prošla |
 | F2 Tracker modela | prošla |
 | F3 LLM obrada i srpski | **prošla** (vlasnik potvrdio 28. 11.) |
-| F4 Vesti | **kapija podneta 1. 12, čeka potvrdu vlasnika**; klasterisanje otvoreno do F6 |
+| F4 Vesti | **prošla delimično** (vlasnik potvrdio 1. 12); klasterisanje otvoreno do F6 |
 | F5 Frontend i deploy | nije počela |
 | F6 30 dana u produkciji | nije počela |
 
@@ -59,7 +59,7 @@ Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.9); ovd
 
 ## Ostalo
 
-### Kapija F4: izveštaj (1. 12. 2026)
+### Kapija F4: izveštaj (1. 12. 2026, vlasnik potvrdio isti dan)
 
 Svi zadaci koda F4 su u `main`: `embed.py` (#15), `cluster.py` (#16), `link.py` (#18),
 sažeci i provera (#19–#22, #24), `rank.py` i uzak feed (#23).
