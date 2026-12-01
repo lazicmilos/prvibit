@@ -101,9 +101,9 @@ Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.8); ovd
 
 - **#13** (`run_eval.py` za `models_gold.csv`) je zastareo: F3 meri ekstrakciju popisom.
   Zatvoriti ga.
-- **DB testovi pišu u `public` šemu** kad `TEST_DATABASE_URL` pokazuje na istu bazu kao
-  pipeline (lažan red `runs` sa 4,96 USD obara budžet). Predloženo kao poseban zadatak;
-  dok se ne popravi, za testove koristi **posebnu bazu**.
+- ~~DB testovi pišu u `public` šemu~~ ispravljeno 1. 12: `migrate()` je tražio
+  `schema_migrations` kroz ceo `search_path`, pa je tabela iz `public` preskakala migracije
+  test šeme. Posebna test baza i dalje je preporučena, ali više nije uslov.
 - Commit `19197ce` u istoriji `main` sadrži kratke citate iz tri DeepMind najave (~3 KB).
   Svesno ostavljeno, jer je prepisivanje istorije `main` rizičnije. PR-ove spajati sa
   **Squash and merge**.
