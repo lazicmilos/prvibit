@@ -93,7 +93,12 @@ sažeci i provera (#19–#22, #24), `rank.py` i uzak feed (#23).
    `/uporedi`), pa vesti (`/`, `/arhiva`, `/kako-radi`). Next 16, statički izvoz, CI build nad
    `web/fixtures/data`.
 3. Daily workflow posle izvoza commituje `web/public/data/` i pokreće deploy.
-4. Lighthouse. **Vlasnik bira hosting i domen.**
+4. Lighthouse (`claude/f5-lighthouse`, draft PR): NFR-P-001 i NFR-A-001 prolaze lokalno, na
+   1000 modela. `/modeli/` Fast 4G: Performance 97, LCP 0,38 s; ostale stranice 97–99.
+   Pristupačnost 100 na svih 6 stranica, u svetloj i tamnoj temi. Ispravka: tabela prikazuje
+   100 redova uz „Prikaži još“ (bez nje Performance 78). Lighthouse nema preset „Fast 4G“, pa
+   je primenjen DevTools preset; obrazloženje je u README. Merenje na javnom linku sledi posle
+   deploya. **Vlasnik bira hosting i domen.**
 
 ### F6
 
