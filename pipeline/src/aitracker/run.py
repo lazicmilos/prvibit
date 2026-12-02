@@ -238,11 +238,14 @@ def export_step(conn: Conn, ctx: Ctx, status: Literal["ok", "partial"]) -> list[
     """JSON izvoz za sajt (SPEC 10 korak 7); neuspeh ostavlja prethodni izvoz i daje `partial`."""
     assert ctx.export_dir is not None
     try:
-        written, removed = export(conn, ctx.export_dir, ctx.now, status)
+        # Vreme izvoza, ne početka pokretanja: koraci pre izvoza traju i desetine minuta.
+        written, removed, skipped = export(conn, ctx.export_dir, datetime.now(UTC), status)
     except ExportError as exc:
         return [{"source": "export", "kind": "error", "message": str(exc)}]
     log.info("izvoz", extra={"data": {"written": written, "removed": removed}})
-    return []
+    # Izostavljen model nije neuspeh izvoza (ostatak sajta je ažuran), pa ne daje `partial`.
+    return [{"source": "export", "kind": "skipped", "message": f"neispravan slug: {slug}"}
+            for slug in skipped]
 
 
 def run_status(conn: Conn, run_id: int, errors: list[dict[str, str]],
@@ -280,22 +283,30 @@ def run(conn: Conn, ctx: Ctx) -> str:
             result.errors += summary_step(conn, llm, ctx)
         result.errors += rank_step(conn, ctx)  # i bez LLM-a: događaji sa ranijim sažecima
         purge_content(conn, ctx.now)  # posle dopune, embeddinga i sažetaka, kojima treba tekst
-        # Status pre izvoza, da `meta.json` nosi status ovog pokretanja (SPEC 12.1).
-        status = run_status(conn, run_id, result.errors, ctx.now)
-        if ctx.export_dir is not None:
-            failed_export = export_step(conn, ctx, status)
-            if failed_export:
-                result.errors += failed_export
-                status = "partial"
     except Exception as exc:
-        fatal = [{"kind": "fatal", "message": type(exc).__name__}]
-        _close_run(conn, run_id, "failed", StepResult(), fatal)
+        _fail_run(conn, run_id, exc)
         raise
+    # Status pre izvoza, da `meta.json` nosi status ovog pokretanja (SPEC 12.1).
+    status = run_status(conn, run_id, result.errors, ctx.now)
+    if ctx.export_dir is not None:
+        try:
+            export_errors = export_step(conn, ctx, status)
+        except Exception as exc:
+            _fail_run(conn, run_id, exc)
+            raise
+        result.errors += export_errors
+        if any(error["kind"] in PARTIAL_KINDS for error in export_errors):
+            status = "partial"
     _close_run(conn, run_id, status, result, result.errors)
     log.info("pokretanje završeno", extra={"data": {
         "run_id": run_id, "status": status, "new_docs": result.new_docs,
         "new_models": result.new_models, "errors": result.errors}})
     return status
+
+
+def _fail_run(conn: Conn, run_id: int, exc: Exception) -> None:
+    fatal = [{"kind": "fatal", "message": type(exc).__name__}]
+    _close_run(conn, run_id, "failed", StepResult(), fatal)
 
 
 def _close_run(

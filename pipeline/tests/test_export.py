@@ -223,14 +223,28 @@ def test_bez_podataka_izvoz_je_prazan_ali_ispravan(conn: Conn) -> None:
 
 @pytest.mark.db
 @pytest.mark.parametrize("slug", ["Veliko", "a/b", "a:free", "-crtica", "..", ""])
-def test_slug_koji_nije_bezbedan_za_fajl_i_url_obara_izvoz(
+def test_slug_koji_nije_bezbedan_za_fajl_i_url_se_izostavlja_i_prijavljuje(
     conn: Conn, slug: str, tmp_path: Path
 ) -> None:
-    _model(conn, slug)
+    bad = _model(conn, slug)
+    good = _model(conn, "dobar")
+    event = _event(conn, "Događaj", DAY2)
+    for model in (bad, good):
+        conn.execute("INSERT INTO model_events VALUES (%s, %s)", (model, event))
 
-    with pytest.raises(ExportError, match="neispravan zapis"):
-        export(conn, tmp_path, NOW, "ok")
-    assert list(tmp_path.iterdir()) == []
+    assert export(conn, tmp_path, NOW, "ok")[2] == [slug]
+    assert sorted(p.name for p in (tmp_path / "models").iterdir()) == ["dobar.json"]
+    assert [m["slug"] for m in json.loads((tmp_path / "models.json").read_bytes())] == ["dobar"]
+    feed = json.loads((tmp_path / "feed/2026-12-01.json").read_bytes())
+    assert feed[0]["models"] == [{"slug": "dobar", "name": "DOBAR"}]
+
+
+@pytest.mark.db
+def test_nan_iz_numeric_obara_izvoz_umesto_neispravnog_json(conn: Conn) -> None:
+    _model(conn, "nan-model", price_in="NaN")
+
+    with pytest.raises(ExportError, match="nije JSON"):
+        build(conn, NOW, "ok")
 
 
 @pytest.mark.db
@@ -278,6 +292,15 @@ def test_write_tree_ne_dira_neizmenjen_fajl_i_brise_zastarele(tmp_path: Path) ->
     assert not (tmp_path / "feed/2026-11-30.json").exists()
     assert (tmp_path / "README.md").exists() and (tmp_path / "models/beleska.txt").exists()
     assert sorted(p.name for p in tmp_path.rglob(".*")) == []  # bez privremenih fajlova
+
+
+def test_write_tree_brise_privremene_fajlove_prekinutog_upisa(tmp_path: Path) -> None:
+    (tmp_path / "models").mkdir()
+    (tmp_path / "models/.x.json.tmp").write_bytes(b"pola")
+    (tmp_path / ".models.json.tmp").write_bytes(b"pola")
+
+    assert write_tree(tmp_path, {"meta.json": b"1"}) == (1, 2)
+    assert sorted(p.name for p in tmp_path.rglob(".*")) == []
 
 
 def test_write_tree_prekinut_upis_ne_menja_meta(tmp_path: Path) -> None:

@@ -16,9 +16,12 @@ from aitracker.llm.schemas import Category
 
 EXPORT_DIR = PIPELINE_ROOT.parent / "web" / "public" / "data"
 # Fajlovi koje izvoz poseduje: samo oni se brišu kad zastare, ništa drugo u direktorijumu.
-MANAGED = ("meta.json", "models.json", "models/*.json", "feed/*.json")
+# Privremeni fajlovi prekinutog upisa (`write_tree`) su takođe njegovi i uvek zastareli.
+MANAGED = ("meta.json", "models.json", "models/*.json", "feed/*.json",
+           ".*.json.tmp", "models/.*.json.tmp", "feed/.*.json.tmp")
 # `slug` je ime fajla i deo URL-a (`/modeli/[slug]`); `identity.normalize` ga pravi od ID-ja
-# izvora, pa se proverava ovde, umesto da loš znak tiho napravi fajl koji sajt ne može da nađe.
+# izvora, pa može da sadrži `:`, `+` i sl. Takav model se izostavlja iz izvoza i prijavljuje,
+# umesto da jedan loš slug zaustavi ceo izvoz. Šablon važi i u Postgresu (`~`) i u Pythonu.
 SLUG_PATTERN = r"^[a-z0-9][a-z0-9._-]*$"
 
 
@@ -115,7 +118,11 @@ def _dump(data: BaseModel | Sequence[BaseModel] | Sequence[str]) -> bytes:
         plain: object = data.model_dump(mode="json")
     else:
         plain = [x.model_dump(mode="json") if isinstance(x, BaseModel) else x for x in data]
-    text = json.dumps(plain, ensure_ascii=False, sort_keys=True, indent=2)
+    try:
+        # NUMERIC dozvoljava 'NaN', a `NaN` nije JSON: sajt ga ne bi parsirao.
+        text = json.dumps(plain, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
+    except ValueError as exc:
+        raise ExportError(f"vrednost koja nije JSON: {exc}") from exc
     return (text + "\n").encode()
 
 
@@ -138,7 +145,7 @@ def _models(conn: Conn) -> list[ModelFile]:
     rows = conn.execute(
         "SELECT id, slug, name, org, released_at, params_b, context_window, price_in, price_out, "
         "license, open_weights, verified, summary_sr, source_url, field_sources "
-        "FROM models ORDER BY slug"
+        "FROM models WHERE slug ~ %s ORDER BY slug", (SLUG_PATTERN,)
     ).fetchall()
     return [
         ModelFile(
@@ -169,7 +176,8 @@ def _feeds(conn: Conn) -> dict[date, list[FeedEvent]]:
     for event_id, slug, name in conn.execute(
         "SELECT me.event_id, m.slug, m.name FROM model_events me "
         "JOIN events e ON e.id = me.event_id JOIN models m ON m.id = me.model_id "
-        "WHERE e.feed_date IS NOT NULL ORDER BY me.event_id, m.slug"
+        "WHERE e.feed_date IS NOT NULL AND m.slug ~ %s ORDER BY me.event_id, m.slug",
+        (SLUG_PATTERN,),
     ):
         models[event_id].append(ModelRef(slug=slug, name=name))
     feeds: defaultdict[date, list[FeedEvent]] = defaultdict(list)
@@ -236,7 +244,18 @@ def write_tree(root: Path, files: dict[str, bytes]) -> tuple[int, int]:
     return written, len(stale)
 
 
+def skipped_slugs(conn: Conn) -> list[str]:
+    """Slugovi modela koje izvoz izostavlja jer nisu bezbedni za ime fajla i URL."""
+    try:
+        rows = conn.execute("SELECT slug FROM models WHERE slug !~ %s ORDER BY slug",
+                            (SLUG_PATTERN,)).fetchall()
+    except psycopg.Error as exc:
+        raise ExportError(f"čitanje baze: {type(exc).__name__}") from exc
+    return [row[0] for row in rows]
+
+
 def export(conn: Conn, root: Path, now: datetime,
-           status: Literal["ok", "partial"]) -> tuple[int, int]:
-    """Pravi izvoz i upisuje ga u `root`; vraća (upisano, obrisano)."""
-    return write_tree(root, build(conn, now, status))
+           status: Literal["ok", "partial"]) -> tuple[int, int, list[str]]:
+    """Pravi izvoz i upisuje ga u `root`; vraća (upisano, obrisano, izostavljeni slugovi)."""
+    written, removed = write_tree(root, build(conn, now, status))
+    return written, removed, skipped_slugs(conn)

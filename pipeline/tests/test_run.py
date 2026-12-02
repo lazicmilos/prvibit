@@ -241,10 +241,12 @@ def test_run_izvoz_nosi_status_ovog_pokretanja(
     ctx = _ctx(overrides)
     ctx.export_dir = tmp_path
 
+    before = datetime.now(UTC)
     assert run(conn, ctx) == expected
     meta = json.loads((tmp_path / "meta.json").read_text())
-    assert meta == {"generated_at": "2026-11-10T12:00:00Z", "model_count": 0,
-                    "last_run_status": _last_run(conn)[0]}
+    # Vreme izvoza, ne `ctx.now` (početak pokretanja).
+    assert datetime.fromisoformat(meta.pop("generated_at")) >= before.replace(microsecond=0)
+    assert meta == {"model_count": 0, "last_run_status": _last_run(conn)[0]}
 
 
 @pytest.mark.db
