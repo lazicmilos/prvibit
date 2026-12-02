@@ -114,7 +114,7 @@ export default async function ModelPage({ params }: PageProps<"/modeli/[slug]">)
             {model.events.map((e) => (
               <li key={e.id}>
                 <span className="muted tabular-nums">{formatDay(e.date)} </span>
-                {e.title}
+                <Link href={`/arhiva/${e.date}/#dogadjaj-${e.id}`}>{e.title}</Link>
               </li>
             ))}
           </ul>

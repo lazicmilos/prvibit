@@ -5,7 +5,8 @@ export default function NotFound() {
     <div className="space-y-4">
       <h1>Stranica ne postoji</h1>
       <p>
-        Možda je link zastareo. Pogledaj <Link href="/modeli/">listu modela</Link>.
+        Možda je link zastareo. Pogledaj <Link href="/modeli/">listu modela</Link> ili{" "}
+        <Link href="/arhiva/">arhivu vesti</Link>.
       </p>
     </div>
   );
