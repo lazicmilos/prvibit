@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { formatNumber, sourceLabel } from "@/lib/format";
+import { formatNumber, sourceHome, sourceLabel } from "@/lib/format";
 import { readFeedConfig, readLlmModels, readSources, type SourceConfig } from "@/lib/pipeline-config";
 import { REPO_URL } from "@/lib/site";
 
@@ -22,8 +22,8 @@ export default function HowItWorksPage() {
     <article className="max-w-prose space-y-8 leading-relaxed">
       <h1>Kako radi</h1>
       <p>
-        Sajt se pravi automatski jednom dnevno u 05:00 UTC (6 ujutru po našem vremenu, leti 7):
-        program preuzme podatke iz izvora, obradi ih i objavi statičke stranice. Između dva
+        Podaci se osvežavaju jednom dnevno u 05:00 UTC (6 ujutru po našem vremenu, leti 7):
+        program preuzme podatke iz izvora, obradi ih i izveze ih za ovaj sajt. Između dva
         pokretanja podaci se ne menjaju.
       </p>
 
@@ -53,7 +53,7 @@ export default function HowItWorksPage() {
         <ul className="space-y-1">
           {sources.map((s) => (
             <li key={s.name}>
-              <a href={new URL(s.url).origin} rel="noopener">{sourceLabel(s.name)}</a>
+              <a href={sourceHome(s.name, s.url)} rel="noopener">{sourceLabel(s.name)}</a>
               <span className="muted"> · {ROLES[s.role]}</span>
               {s.role !== "tracker" && s.role !== "signal" && (
                 <span className="muted"> · težina {formatNumber(s.weight)}</span>
@@ -77,7 +77,7 @@ export default function HowItWorksPage() {
           <li><strong>n_izvora</strong>: broj različitih izvora koji pišu o događaju.</li>
           <li><strong>prosečna_težina</strong>: blogovi laboratorija vrede više od opštih sajtova (težine gore).</li>
           <li><strong>hn_bodovi</strong>: najveći broj bodova na Hacker News-u među člancima događaja.</li>
-          <li><strong>starost</strong>: sati od prvog članka; skor se prepolovi za oko {formatNumber(Math.round(feed.tau_hours * Math.LN2 * 10) / 10)} h.</li>
+          <li><strong>starost</strong>: sati od trenutka kad je program prvi put video događaj; skor se prepolovi za oko {formatNumber(Math.round(feed.tau_hours * Math.LN2 * 10) / 10)} h.</li>
         </ul>
         <p>
           Dnevni izbor ima najviše {feed.max_per_day} vesti, najviše {feed.max_per_category} iz
