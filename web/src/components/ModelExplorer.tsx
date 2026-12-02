@@ -80,27 +80,42 @@ export function ModelExplorer({ models }: { models: ModelListItem[] }) {
         const q = toSearchParams(next).toString();
         router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
       }}
+      interactive
     />
   );
 }
 
 /**
- * Isti prikaz sa podrazumevanim filterima, za statički HTML dok se ne pročita URL (`Suspense`
- * fallback): bez URL-a nema čega da se drži, a isti izgled sprečava pomeranje sadržaja.
+ * Isti prikaz sa podrazumevanim filterima za statički HTML dok se ne pročita URL (`Suspense`
+ * fallback). Isti izgled sprečava pomeranje sadržaja; kontrole su isključene, jer bi izbor
+ * napravljen u ovoj kopiji nestao kad je zameni prava komponenta.
  */
 export function ModelExplorerFallback({ models }: { models: ModelListItem[] }) {
-  return <ModelBrowser models={models} filters={DEFAULT_FILTERS} onChange={() => {}} />;
+  return (
+    <ModelBrowser models={models} filters={DEFAULT_FILTERS} onChange={() => {}} interactive={false} />
+  );
+}
+
+/** Vrednosti za padajuću listu, uz vrednost iz URL-a koje nema u podacima (inače bi lista
+ * pokazivala „Sve“ dok filter i dalje važi). */
+function withCurrent(values: string[], current: string): string[] {
+  return current && !values.includes(current) ? [current, ...values] : values;
 }
 
 /** Lista modela sa filterima (FR-007) i izborom 2–3 modela za poređenje (FR-009). */
-function ModelBrowser({ models, filters, onChange }: {
+function ModelBrowser({ models, filters, onChange, interactive }: {
   models: ModelListItem[]; filters: Filters; onChange: (filters: Filters) => void;
+  interactive: boolean;
 }) {
   const [selected, setSelected] = useState<string[]>([]);
   const [limit, setLimit] = useState(PAGE_SIZE);
 
-  const orgs = useMemo(() => distinct(models, (m) => m.org), [models]);
-  const licenses = useMemo(() => distinct(models, (m) => m.license), [models]);
+  const orgs = withCurrent(useMemo(() => distinct(models, (m) => m.org), [models]), filters.org);
+  const licenses = withCurrent(
+    useMemo(() => distinct(models, (m) => m.license), [models]), filters.license);
+  // Izbor ostaje i kad ga filter sakrije (filtriranjem se traži sledeći model za poređenje),
+  // pa se izabrani prikazuju iznad tabele, gde mogu da se uklone.
+  const chosen = selected.flatMap((slug) => models.find((m) => m.slug === slug) ?? []);
   const shown = useMemo(() => applyFilters(models, filters), [models, filters]);
 
   const update = (change: Partial<Filters>) => onChange({ ...filters, ...change });
@@ -119,6 +134,8 @@ function ModelBrowser({ models, filters, onChange }: {
         className="flex flex-wrap items-end gap-3"
         onSubmit={(e) => e.preventDefault()}
       >
+        <fieldset disabled={!interactive} className="contents">
+        <legend className="sr-only">Filteri</legend>
         <Select label="Organizacija" value={filters.org} onChange={(org) => update({ org })}>
           <option value="">Sve</option>
           {orgs.map((org) => <option key={org} value={org}>{org}</option>)}
@@ -147,7 +164,7 @@ function ModelBrowser({ models, filters, onChange }: {
         >
           <option value="">Bilo koji</option>
           {/* Vrednost iz ručno izmenjenog URL-a koja nije među koracima ostaje izabrana. */}
-          {[...new Set([...CONTEXT_STEPS, ...(filters.contextMin ? [filters.contextMin] : [])])]
+          {[...new Set([...CONTEXT_STEPS, ...(filters.contextMin !== null ? [filters.contextMin] : [])])]
             .sort((a, b) => a - b)
             .map((n) => <option key={n} value={n}>{formatContext(n)} tokena</option>)}
         </Select>
@@ -163,6 +180,7 @@ function ModelBrowser({ models, filters, onChange }: {
             Poništi filtere
           </button>
         )}
+        </fieldset>
       </form>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -170,9 +188,9 @@ function ModelBrowser({ models, filters, onChange }: {
           Filterima odgovara {shown.length} od {models.length} modela.
         </p>
         <p>
-          {selected.length >= 2 ? (
-            <Link href={`/uporedi/?m=${selected.join(",")}`} className="font-medium">
-              Uporedi izabrane ({selected.length})
+          {chosen.length >= 2 ? (
+            <Link href={`/uporedi/?m=${chosen.map((m) => m.slug).join(",")}`} className="font-medium">
+              Uporedi izabrane ({chosen.length})
             </Link>
           ) : (
             <span className="muted">Označi 2–{MAX_COMPARE} modela za poređenje.</span>
@@ -180,10 +198,28 @@ function ModelBrowser({ models, filters, onChange }: {
         </p>
       </div>
 
+      {chosen.length > 0 && (
+        <ul aria-label="Izabrano za poređenje" className="flex flex-wrap gap-2 text-sm">
+          {chosen.map((m) => (
+            <li key={m.slug} className="flex items-center gap-1 rounded border border-neutral-300 px-2 py-0.5 dark:border-neutral-700">
+              {m.name}
+              <button
+                type="button"
+                className="px-1 text-blue-700 dark:text-blue-300"
+                onClick={() => toggle(m.slug)}
+                aria-label={`Ukloni ${m.name} iz izbora`}
+              >
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
       <ModelTable
         models={shown.slice(0, limit)}
         caption="Modeli"
-        compare={{ selected, max: MAX_COMPARE, toggle }}
+        compare={{ selected, max: MAX_COMPARE, toggle, disabled: !interactive }}
       />
       {shown.length > limit && (
         <button

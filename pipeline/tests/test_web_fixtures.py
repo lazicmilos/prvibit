@@ -49,6 +49,8 @@ def test_fixture_je_povezan() -> None:
     models = TypeAdapter(list[ModelListItem]).validate_json((FIXTURES / "models.json").read_bytes())
     dates = TypeAdapter(list[str]).validate_json((FIXTURES / "feed/index.json").read_bytes())
     assert sorted(dates, reverse=True) == dates
+    # Indeks navodi tačno one dane za koje postoji fajl feeda (izvoz piše oba iz istih podataka).
+    assert set(dates) == {p.stem for p in (FIXTURES / "feed").glob("*.json")} - {"index"}
     assert {f"models/{m.slug}.json" for m in models} == {
         p.relative_to(FIXTURES).as_posix() for p in (FIXTURES / "models").glob("*.json")}
     for model in models:
