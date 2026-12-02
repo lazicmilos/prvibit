@@ -245,9 +245,10 @@ def test_objavljen_dogadjaj_bez_naslova_obara_izvoz_umesto_praznog_naslova(conn:
 
 @pytest.mark.db
 def test_greska_baze_je_export_error(conn: Conn) -> None:
-    conn.execute("DROP TABLE model_price_history")
+    # Preimenovana kolona, ne obrisana tabela: upit bi se kroz search_path razrešio na public.
+    conn.execute("ALTER TABLE model_price_history RENAME COLUMN price_in TO cena")
 
-    with pytest.raises(ExportError, match="čitanje baze: UndefinedTable"):
+    with pytest.raises(ExportError, match="čitanje baze: UndefinedColumn"):
         build(conn, NOW, "ok")
 
 
