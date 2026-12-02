@@ -25,5 +25,7 @@ test("cena i context window", () => {
   assert.equal(formatContext(32_768), "32K");
   assert.equal(formatContext(200_000), "200K");
   assert.equal(formatContext(131_072), "128K");
+  assert.equal(formatContext(999_999), "1M");
+  assert.equal(formatContext(999_499), "999K");
   assert.equal(formatContext(null), "—");
 });

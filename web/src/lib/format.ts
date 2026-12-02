@@ -54,7 +54,8 @@ export function formatContext(value: number | null): string {
     if (value % 1_048_576 === 0) return `${number.format(value / 1_048_576)}M`;
     if (value % 1_024 === 0) return `${number.format(value / 1_024)}K`;
   }
-  if (value >= 1_000_000) return `${number.format(Math.round(value / 10_000) / 100)}M`;
+  // Od 999 500 bi zaokruživanje na hiljade dalo „1.000K“.
+  if (value >= 999_500) return `${number.format(Math.round(value / 10_000) / 100)}M`;
   if (value >= 1_000) return `${number.format(Math.round(value / 1_000))}K`;
   return number.format(value);
 }
