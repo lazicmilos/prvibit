@@ -1,0 +1,67 @@
+[
+  {
+    "context_window": null,
+    "license": null,
+    "name": "Nepoznati v2",
+    "open_weights": null,
+    "org": null,
+    "params_b": null,
+    "price_in": null,
+    "price_out": null,
+    "released_at": null,
+    "slug": "nepoznati.v2",
+    "verified": false
+  },
+  {
+    "context_window": 1048576,
+    "license": "primer-community",
+    "name": "Otvoreni 70B",
+    "open_weights": true,
+    "org": "Otvorena Grupa",
+    "params_b": 70.6,
+    "price_in": 0.4,
+    "price_out": 0.8,
+    "released_at": "2026-10-20",
+    "slug": "otvoreni-70b",
+    "verified": true
+  },
+  {
+    "context_window": 32768,
+    "license": "apache-2.0",
+    "name": "Otvoreni 7B",
+    "open_weights": true,
+    "org": "Otvorena Grupa",
+    "params_b": 7.0,
+    "price_in": 0.0,
+    "price_out": 0.0,
+    "released_at": "2026-09-15",
+    "slug": "otvoreni-7b",
+    "verified": true
+  },
+  {
+    "context_window": 200000,
+    "license": "proprietary",
+    "name": "Primer Model 1",
+    "open_weights": false,
+    "org": "Primer Lab",
+    "params_b": null,
+    "price_in": 1.0,
+    "price_out": 5.0,
+    "released_at": "2026-11-01",
+    "slug": "primer-model-1",
+    "verified": true
+  },
+  {
+    "context_window": 128000,
+    "license": "proprietary",
+    "name": "Primer Model 1 Mini",
+    "open_weights": false,
+    "org": "Primer Lab",
+    "params_b": null,
+    "price_in": 0.15,
+    "price_out": 0.6,
+    "released_at": "2026-11-01",
+    "slug": "primer-model-1-mini",
+    "verified": false
+  }
+]

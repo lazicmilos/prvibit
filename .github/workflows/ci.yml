@@ -37,4 +37,24 @@ jobs:
       - run: uv run mypy
       # Prag 80% (NFR-M-002) nad celim paketom; izveštaj po modulu je u logu.
       - run: uv run pytest --cov=aitracker --cov-branch --cov-report=term-missing --cov-fail-under=80
-  # Web lint i build dodaju se u F5.
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    # Sajt se gradi nad fixture-om; da je fixture ispravan izvoz proverava pipeline test.
+    env:
+      AITRACKER_DATA_DIR: fixtures/data
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

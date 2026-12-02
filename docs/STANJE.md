@@ -11,7 +11,7 @@ Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.9); ovd
 | F2 Tracker modela | prošla |
 | F3 LLM obrada i srpski | **prošla** (vlasnik potvrdio 28. 11.) |
 | F4 Vesti | **prošla delimično** (vlasnik potvrdio 1. 12); klasterisanje otvoreno do F6 |
-| F5 Frontend i deploy | nije počela |
+| F5 Frontend i deploy | u toku: izvoz spojen, sajt na pregledu |
 | F6 30 dana u produkciji | nije počela |
 
 ## Urađeno u ovoj sesiji
@@ -88,8 +88,10 @@ sažeci i provera (#19–#22, #24), `rank.py` i uzak feed (#23).
 
 ### F5
 
-1. `export.py` po SPEC 12.1 (deterministički JSON).
-2. Next.js sajt, rute iz 12.2.
+1. ~~`export.py` po SPEC 12.1~~ spojeno (#28, slugovi #29).
+2. Next.js sajt, rute iz 12.2, u dva PR-a: temelj i tracker (`/modeli`, `/modeli/[slug]`,
+   `/uporedi`), pa vesti (`/`, `/arhiva`, `/kako-radi`). Next 16, statički izvoz, CI build nad
+   `web/fixtures/data`.
 3. Daily workflow posle izvoza commituje `web/public/data/` i pokreće deploy.
 4. Lighthouse. **Vlasnik bira hosting i domen.**
 

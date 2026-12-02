@@ -95,6 +95,30 @@ uv run --env-file ../.env python -m aitracker.review
 
 Za svaku stavku biraš: `s` spoji sa ponuđenim modelom, `n` napravi novi model, `o` odbaci.
 
+## Sajt (web/)
+
+Next.js sa statičkim izvozom (ADR-001): build čita JSON iz `web/public/data/` i pravi HTML u
+`web/out/`. Treba Node 22.18+.
+
+```bash
+cd web && npm ci
+```
+
+Sa podacima iz lokalnog pokretanja pipeline-a:
+
+```bash
+npm run dev
+```
+
+Bez baze, nad malim fixture izvozom (isti format, proverava ga `test_web_fixtures.py`):
+
+```bash
+AITRACKER_DATA_DIR=fixtures/data npm run dev
+```
+
+Uz fixture stranica `/uporedi` ne nalazi listu modela, jer je pregledač učitava iz
+`public/data/`. Provere: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+
 ## Testovi i provere
 
 ```bash
@@ -136,8 +160,12 @@ pipeline/
     llm/                  klijent (OpenRouter, keš, retry), šeme izlaza, promptovi (verzija u imenu)
     sources/              klijenti izvora (RSS, Hacker News, OpenRouter, Hugging Face) i pun tekst najava
   tests/fixtures/         stvarni odgovori izvora
+web/
+  src/app/                rute iz SPEC 12.2
+  src/lib/                tipovi izvoza, čitanje podataka, filteri, formatiranje
+  fixtures/data/          mali izvoz za CI build
 eval/                     šabloni i skripte za evaluaciju (oznake unosi vlasnik)
-.github/workflows/        ci.yml (ruff, mypy, pytest), daily.yml (cron 05:00 UTC)
+.github/workflows/        ci.yml (ruff, mypy, pytest; ESLint, tsc, build sajta), daily.yml (cron 05:00 UTC)
 ```
 
 ## Dnevno pokretanje (GitHub Actions)

@@ -1,0 +1,26 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "license": "huggingface",
+    "open_weights": "huggingface",
+    "params_b": "huggingface",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "huggingface"
+  },
+  "license": "primer-community",
+  "name": "Otvoreni 70B",
+  "open_weights": true,
+  "org": "Otvorena Grupa",
+  "params_b": 70.6,
+  "price_history": [],
+  "price_in": 0.4,
+  "price_out": 0.8,
+  "released_at": "2026-10-20",
+  "slug": "otvoreni-70b",
+  "source_url": "https://huggingface.co/otvorena-grupa/otvoreni-70b",
+  "summary_sr": null,
+  "verified": true
+}
