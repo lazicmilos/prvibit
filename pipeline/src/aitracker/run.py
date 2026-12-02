@@ -6,6 +6,8 @@ import sys
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Literal
 
 import psycopg
 from psycopg.types.json import Jsonb
@@ -29,6 +31,7 @@ from aitracker.db import Conn, connect, migrate
 from aitracker.dedup import insert_new, update_hn_points
 from aitracker.embed import Embedder, EmbedError, embed_documents, load_e5, pending
 from aitracker.enrich import enrich_models
+from aitracker.export import EXPORT_DIR, ExportError, export
 from aitracker.llm.client import LLMClient
 from aitracker.rank import score_events, select_feed
 from aitracker.sources.base import (
@@ -65,6 +68,8 @@ class Ctx:
     ranking: RankingFile = field(default_factory=RankingFile)
     # Modeli za sažetke i sudiju (config/llm.yaml, ADR-003); LLM_MODEL ostaje za dopunu.
     models: LlmFile = field(default_factory=LlmFile)
+    # Direktorijum JSON izvoza (SPEC 12.1); None preskače izvoz (testovi drugih koraka).
+    export_dir: Path | None = None
 
 
 @dataclass
@@ -229,6 +234,33 @@ def rank_step(conn: Conn, ctx: Ctx) -> list[dict[str, str]]:
     return []
 
 
+def export_step(conn: Conn, ctx: Ctx, status: Literal["ok", "partial"]) -> list[dict[str, str]]:
+    """JSON izvoz za sajt (SPEC 10 korak 7); neuspeh ostavlja prethodni izvoz i daje `partial`."""
+    assert ctx.export_dir is not None
+    try:
+        # Vreme izvoza, ne početka pokretanja: koraci pre izvoza traju i desetine minuta.
+        written, removed, skipped = export(conn, ctx.export_dir, datetime.now(UTC), status)
+    except ExportError as exc:
+        return [{"source": "export", "kind": "error", "message": str(exc)}]
+    log.info("izvoz", extra={"data": {"written": written, "removed": removed}})
+    # Izostavljen model nije neuspeh izvoza (ostatak sajta je ažuran), pa ne daje `partial`.
+    return [{"source": "export", "kind": "skipped", "message": f"neispravan slug: {slug}"}
+            for slug in skipped]
+
+
+def run_status(conn: Conn, run_id: int, errors: list[dict[str, str]],
+               now: datetime) -> Literal["ok", "partial"]:
+    """`partial` za greške iz PARTIAL_KINDS i izvor prazan treći dan zaredom (NFR-R-003)."""
+    partial = False
+    for error in errors:
+        if error["kind"] in PARTIAL_KINDS:
+            partial = True
+        elif error["kind"] == "empty" and empty_streak(conn, run_id, error["source"], now):
+            partial = True
+            error["message"] += f" ({EMPTY_DAYS_LIMIT} dana zaredom)"
+    return "partial" if partial else "ok"
+
+
 def run(conn: Conn, ctx: Ctx) -> str:
     """Izvršava pipeline, upisuje red u `runs` (NFR-O-001) i vraća status."""
     migrate(conn)
@@ -252,22 +284,29 @@ def run(conn: Conn, ctx: Ctx) -> str:
         result.errors += rank_step(conn, ctx)  # i bez LLM-a: događaji sa ranijim sažecima
         purge_content(conn, ctx.now)  # posle dopune, embeddinga i sažetaka, kojima treba tekst
     except Exception as exc:
-        fatal = [{"kind": "fatal", "message": type(exc).__name__}]
-        _close_run(conn, run_id, "failed", StepResult(), fatal)
+        _fail_run(conn, run_id, exc)
         raise
-    partial = False
-    for error in result.errors:
-        if error["kind"] in PARTIAL_KINDS:
-            partial = True
-        elif error["kind"] == "empty" and empty_streak(conn, run_id, error["source"], ctx.now):
-            partial = True
-            error["message"] += f" ({EMPTY_DAYS_LIMIT} dana zaredom)"
-    status = "partial" if partial else "ok"
+    # Status pre izvoza, da `meta.json` nosi status ovog pokretanja (SPEC 12.1).
+    status = run_status(conn, run_id, result.errors, ctx.now)
+    if ctx.export_dir is not None:
+        try:
+            export_errors = export_step(conn, ctx, status)
+        except Exception as exc:
+            _fail_run(conn, run_id, exc)
+            raise
+        result.errors += export_errors
+        if any(error["kind"] in PARTIAL_KINDS for error in export_errors):
+            status = "partial"
     _close_run(conn, run_id, status, result, result.errors)
     log.info("pokretanje završeno", extra={"data": {
         "run_id": run_id, "status": status, "new_docs": result.new_docs,
         "new_models": result.new_models, "errors": result.errors}})
     return status
+
+
+def _fail_run(conn: Conn, run_id: int, exc: Exception) -> None:
+    fatal = [{"kind": "fatal", "message": type(exc).__name__}]
+    _close_run(conn, run_id, "failed", StepResult(), fatal)
 
 
 def _close_run(
@@ -290,7 +329,8 @@ def main() -> int:
         log.warning("LLM nije podešen", extra={"data": {"message": str(exc)}})
     with connect(database_url()) as conn:
         ctx = Ctx(now=datetime.now(UTC), config=load_sources(), client=PoliteClient(), llm=llm,
-                  embedder=load_e5, ranking=load_ranking(), models=load_llm())
+                  embedder=load_e5, ranking=load_ranking(), models=load_llm(),
+                  export_dir=EXPORT_DIR)
         run(conn, ctx)
     # `partial` je ispravan ishod (izlaz 0); `failed` izlazi kroz izuzetak.
     return 0
