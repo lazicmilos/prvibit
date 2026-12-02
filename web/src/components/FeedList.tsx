@@ -16,9 +16,9 @@ export function FeedList({ events }: { events: FeedEvent[] }) {
             <p className="muted text-xs font-medium uppercase tracking-wide">
               {CATEGORY_LABELS[event.category]}
             </p>
-            <h3 id={`naslov-${event.id}`} className="mt-1 text-lg font-semibold">
+            <h2 id={`naslov-${event.id}`} className="mt-1 text-lg font-semibold">
               {event.title}
-            </h3>
+            </h2>
             <p className="mt-2 max-w-prose leading-relaxed">{event.summary}</p>
             {event.models.length > 0 && (
               <p className="mt-2 text-sm">
