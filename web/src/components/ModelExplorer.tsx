@@ -14,6 +14,11 @@ import type { ModelListItem } from "@/lib/types";
 
 const CONTEXT_STEPS = [8_000, 32_000, 128_000, 200_000, 1_000_000];
 export const MAX_COMPARE = 3;
+/**
+ * Redova u tabeli pre „Prikaži još“. Hidratacija svih ~1000 redova blokira glavnu nit ~1 s na
+ * mobilnom profilu Lighthouse-a (NFR-P-001); filteri i sortiranje i dalje rade nad svim modelima.
+ */
+const PAGE_SIZE = 100;
 
 const field = "flex flex-col gap-1 text-sm";
 const control =
@@ -92,6 +97,7 @@ function ModelBrowser({ models, filters, onChange }: {
   models: ModelListItem[]; filters: Filters; onChange: (filters: Filters) => void;
 }) {
   const [selected, setSelected] = useState<string[]>([]);
+  const [limit, setLimit] = useState(PAGE_SIZE);
 
   const orgs = useMemo(() => distinct(models, (m) => m.org), [models]);
   const licenses = useMemo(() => distinct(models, (m) => m.license), [models]);
@@ -161,7 +167,7 @@ function ModelBrowser({ models, filters, onChange }: {
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <p aria-live="polite" className="muted">
-          Prikazano {shown.length} od {models.length} modela.
+          Filterima odgovara {shown.length} od {models.length} modela.
         </p>
         <p>
           {selected.length >= 2 ? (
@@ -175,10 +181,19 @@ function ModelBrowser({ models, filters, onChange }: {
       </div>
 
       <ModelTable
-        models={shown}
+        models={shown.slice(0, limit)}
         caption="Modeli"
         compare={{ selected, max: MAX_COMPARE, toggle }}
       />
+      {shown.length > limit && (
+        <button
+          type="button"
+          className="rounded border border-neutral-400 px-3 py-1.5 text-sm dark:border-neutral-600"
+          onClick={() => setLimit((n) => n + PAGE_SIZE)}
+        >
+          Prikaži još {Math.min(PAGE_SIZE, shown.length - limit)} (prikazano {limit} od {shown.length})
+        </button>
+      )}
     </div>
   );
 }
