@@ -54,7 +54,8 @@ export function formatContext(value: number | null): string {
     if (value % 1_048_576 === 0) return `${number.format(value / 1_048_576)}M`;
     if (value % 1_024 === 0) return `${number.format(value / 1_024)}K`;
   }
-  if (value >= 1_000_000) return `${number.format(Math.round(value / 10_000) / 100)}M`;
+  // Od 999 500 bi zaokruživanje na hiljade dalo „1.000K“.
+  if (value >= 999_500) return `${number.format(Math.round(value / 10_000) / 100)}M`;
   if (value >= 1_000) return `${number.format(Math.round(value / 1_000))}K`;
   return number.format(value);
 }
@@ -94,6 +95,24 @@ const SOURCE_LABELS: Record<string, string> = {
   techcrunch: "TechCrunch",
   hackernews: "Hacker News",
 };
+
+// Početna stranica izvora za čitaoca; URL iz konfiguracije je API ili RSS adresa.
+const SOURCE_HOMES: Record<string, string> = {
+  openrouter: "https://openrouter.ai/models",
+  huggingface: "https://huggingface.co/models",
+  "openai-blog": "https://openai.com/news/",
+  "deepmind-blog": "https://deepmind.google/blog/",
+  "mistral-blog": "https://mistral.ai/news",
+  "the-verge": "https://www.theverge.com/ai-artificial-intelligence",
+  "ars-technica": "https://arstechnica.com/ai/",
+  techcrunch: "https://techcrunch.com/category/artificial-intelligence/",
+  hackernews: "https://news.ycombinator.com/",
+};
+
+/** Stranica izvora za čitaoca; za izvor bez upisane stranice, koren njegovog URL-a. */
+export function sourceHome(name: string, configUrl: string): string {
+  return SOURCE_HOMES[name] ?? new URL(configUrl).origin;
+}
 
 /** Ime izvora za prikaz; nov izvor bez oznake se prikazuje imenom iz konfiguracije. */
 export function sourceLabel(name: string): string {

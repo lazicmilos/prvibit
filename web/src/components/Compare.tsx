@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useState } from "react";
+import { useId } from "react";
 
 import {
   formatContext, formatDay, formatLicense, formatOpenWeights, formatParams, formatPrice,
@@ -29,38 +29,21 @@ export function parseSlugs(raw: string | null): string[] {
   return [...new Set(slugs)].slice(0, MAX);
 }
 
-type State = { status: "loading" } | { status: "error" } | { status: "ok"; models: ModelListItem[] };
-
-/** Poređenje 2–3 modela preko `?m=` (FR-009); lista modela se učitava u pregledaču. */
-export function Compare() {
+/** Poređenje 2–3 modela preko `?m=` (FR-009); lista modela dolazi iz build-a, kao na `/modeli`. */
+export function Compare({ models }: { models: ModelListItem[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const slugs = parseSlugs(useSearchParams().get("m"));
-  const [state, setState] = useState<State>({ status: "loading" });
   const pickerId = useId();
 
-  useEffect(() => {
-    let live = true;
-    fetch("/data/models.json")
-      .then((r) => (r.ok ? (r.json() as Promise<ModelListItem[]>) : Promise.reject(r.status)))
-      .then((models) => live && setState({ status: "ok", models }))
-      .catch(() => live && setState({ status: "error" }));
-    return () => { live = false; };
-  }, []);
-
-  if (state.status === "loading") return <p className="muted">Učitavam modele…</p>;
-  if (state.status === "error") {
-    return <p>Lista modela trenutno nije dostupna. Pokušaj ponovo kasnije.</p>;
-  }
-
-  const bySlug = new Map(state.models.map((m) => [m.slug, m]));
+  const bySlug = new Map(models.map((m) => [m.slug, m]));
   const chosen = slugs.flatMap((s) => bySlug.get(s) ?? []);
   const missing = slugs.filter((s) => !bySlug.has(s));
   const setSlugs = (next: string[]) => {
     const query = next.length ? `?m=${next.join(",")}` : "";
     router.replace(`${pathname}${query}`, { scroll: false });
   };
-  const options = [...state.models]
+  const options = [...models]
     .filter((m) => !chosen.includes(m))
     .sort((a, b) => a.name.localeCompare(b.name, "sr-Latn"));
 

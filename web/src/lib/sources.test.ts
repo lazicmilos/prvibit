@@ -27,3 +27,11 @@ test("LLM dopuna vodi na najavu; polje bez izvora nema link", () => {
   assert.equal(fieldSource(model, "license")?.url, "https://lab.example/najava");
   assert.equal(fieldSource(model, "released_at"), null);
 });
+
+test("link koji nije http(s) se ne prikazuje kao link", () => {
+  const bad = { ...model, field_sources: { license: "llm:data:text/html,<b>x</b>",
+                                           params_b: "llm:javascript:alert(1)" } };
+  assert.deepEqual(fieldSource(bad, "license"),
+                   { label: "najava laboratorije (AI ekstrakcija)", url: null });
+  assert.equal(fieldSource(bad, "params_b")?.url, null);
+});

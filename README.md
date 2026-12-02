@@ -116,8 +116,7 @@ Bez baze, nad malim fixture izvozom (isti format, proverava ga `test_web_fixture
 AITRACKER_DATA_DIR=fixtures/data npm run dev
 ```
 
-Uz fixture stranica `/uporedi` ne nalazi listu modela, jer je pregledač učitava iz
-`public/data/`. Provere: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+Provere: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 ## Testovi i provere
 

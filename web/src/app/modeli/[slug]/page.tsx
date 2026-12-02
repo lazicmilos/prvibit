@@ -7,7 +7,7 @@ import {
   formatContext, formatDay, formatLicense, formatMoment, formatOpenWeights, formatParams,
   formatPrice,
 } from "@/lib/format";
-import { fieldSource } from "@/lib/sources";
+import { fieldSource, httpUrl } from "@/lib/sources";
 import type { ModelFile } from "@/lib/types";
 
 // Samo modeli iz izvoza; nepoznat slug je 404 statičkog hosta.
@@ -64,8 +64,10 @@ export default async function ModelPage({ params }: PageProps<"/modeli/[slug]">)
                 <dt className="muted">{label}</dt>
                 <dd className="tabular-nums">{show(model)}</dd>
                 <dd className="text-sm">
-                  {source ? (
+                  {source?.url ? (
                     <a href={source.url} rel="noopener">izvor: {source.label}</a>
+                  ) : source ? (
+                    <span className="muted">izvor: {source.label}</span>
                   ) : (
                     <span className="muted">izvor ne navodi</span>
                   )}
@@ -74,9 +76,11 @@ export default async function ModelPage({ params }: PageProps<"/modeli/[slug]">)
             );
           })}
         </dl>
-        <p className="text-sm">
-          Stranica modela kod izvora: <a href={model.source_url} rel="noopener">{model.source_url}</a>
-        </p>
+        {httpUrl(model.source_url) && (
+          <p className="text-sm">
+            Stranica modela kod izvora: <a href={model.source_url} rel="noopener">{model.source_url}</a>
+          </p>
+        )}
       </section>
 
       {model.price_history.length > 0 && (
