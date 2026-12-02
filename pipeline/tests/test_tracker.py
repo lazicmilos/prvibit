@@ -49,6 +49,22 @@ def test_upsert_novi_model_dobija_slug_alias_i_nije_verifikovan(conn: Conn) -> N
         "gpt-5", "openai/gpt-5-2026-11-01")
 
 
+def test_upsert_slug_je_bezbedan_a_alias_ostaje_iz_normalize(conn: Conn) -> None:
+    _upsert(conn, [_item("vendor/model:free")])
+
+    assert _one(conn, "SELECT slug FROM models") == ("model-free",)
+    assert _one(conn, "SELECT alias_norm FROM model_aliases") == ("model:free",)
+
+
+def test_upsert_isti_slug_za_razlicita_imena_dobija_sufiks(conn: Conn) -> None:
+    # Različiti aliasi i organizacije (pravilo 3: tri modela), a isti slug.
+    assert _upsert(conn, [_item("a/model:free", org="A"), _item("b/model-free", org="B"),
+                          _item("c/model+free", org="C")]) == (3, 0)
+
+    slugs = conn.execute("SELECT slug FROM models ORDER BY id").fetchall()
+    assert [row[0] for row in slugs] == ["model-free", "model-free-2", "model-free-3"]
+
+
 def test_upsert_polje_koje_izvor_ne_navodi_ostaje_null(conn: Conn) -> None:
     _upsert(conn, [_item(context_window=1000)])
 

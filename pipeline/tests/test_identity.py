@@ -1,6 +1,16 @@
+import re
+
 import pytest
 
-from aitracker.identity import Match, Registry, normalize, org_key, resolve
+from aitracker.identity import (
+    SLUG_PATTERN,
+    Match,
+    Registry,
+    normalize,
+    org_key,
+    resolve,
+    slugify,
+)
 
 
 @pytest.mark.parametrize(
@@ -36,6 +46,29 @@ from aitracker.identity import Match, Registry, normalize, org_key, resolve
 )
 def test_normalize_ime_modela_vraca_kanonski_alias(name: str, expected: str) -> None:
     assert normalize(name) == expected
+
+
+# Imena sa kojima je slug iz `normalize` bio neispravan; i migracija 004 se proverava na njima.
+SLUG_CASES = [
+    pytest.param("openai/gpt-5:free", "gpt-5-free", id="dvotacka-openrouter"),
+    pytest.param("Qwen/Qwen2.5+Coder", "qwen2.5-coder", id="plus"),
+    pytest.param("vendor/Model (beta), v2", "model-beta-v2", id="zagrade-zarez-razmak"),
+    pytest.param("mistral/Ministral-Café", "ministral-cafe", id="dijakritik-u-ascii"),
+    pytest.param("lab/Ђорђе-7b", "7b", id="cirilica-se-izostavlja"),
+    pytest.param("lab/模型", "model", id="bez-ascii-rezervni-slug"),
+    pytest.param("lab/-.model_", "model", id="znaci-na-krajevima"),
+    pytest.param("lab/a :: b", "a-b", id="ponovljene-crtice"),
+    pytest.param("openai/gpt-5-2026-11-01", "gpt-5", id="isto-kao-normalize-za-ispravno"),
+    pytest.param("llama-3.1-8b", "llama-3.1-8b", id="tacka-ostaje"),
+]
+
+
+@pytest.mark.parametrize(("name", "expected"), SLUG_CASES)
+def test_slugify_daje_slug_bezbedan_za_fajl_i_url(name: str, expected: str) -> None:
+    slug = slugify(name)
+
+    assert slug == expected
+    assert re.fullmatch(SLUG_PATTERN, slug)
 
 
 def test_normalize_vec_normalizovano_ime_ostaje_isto() -> None:

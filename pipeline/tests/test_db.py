@@ -1,7 +1,9 @@
 import pytest
+from test_identity import SLUG_CASES
 
 from aitracker.config import PIPELINE_ROOT
 from aitracker.db import Conn, migrate
+from aitracker.identity import normalize, slugify
 
 ALL_MIGRATIONS = [path.stem for path in sorted((PIPELINE_ROOT / "migrations").glob("*.sql"))]
 
@@ -25,7 +27,7 @@ def test_migrate_ponovno_pokretanje_ne_primenjuje_nista(conn: Conn) -> None:
     # fixture je već primenio migracije
     assert migrate(conn) == []
     rows = conn.execute("SELECT version FROM schema_migrations ORDER BY version").fetchall()
-    assert rows == [("001_init",), ("002_events_summarized_at",), ("003_resummarize_v3",)]
+    assert [row[0] for row in rows] == ALL_MIGRATIONS
 
 
 @pytest.mark.db
@@ -50,6 +52,40 @@ def test_migracija_003_salje_neobjavljene_sazetke_na_ponovno_sazimanje(conn: Con
     # rezerve preko 72 h) se resetuje, jer `now()` migracije kasni za `ctx.now` pokretanja.
     assert summarized == {published: True, unpublished: False, withheld: True, edge: False,
                           old: True}
+
+
+def _rerun_004(conn: Conn, slugs: list[str]) -> dict[str, str]:
+    """Upisuje modele sa datim starim slugovima, ponovo primenjuje 004; vraća stari → novi."""
+    conn.execute("DELETE FROM schema_migrations WHERE version = '004_safe_slugs'")
+    ids = {slug: conn.execute(
+        "INSERT INTO models (slug, name, source_url) VALUES (%s, %s, 'u') RETURNING id",
+        (slug, slug)).fetchone()[0] for slug in slugs}  # type: ignore[index]
+    assert migrate(conn) == ["004_safe_slugs"]
+    new: dict[int, str] = dict(conn.execute("SELECT id, slug FROM models").fetchall())
+    return {slug: new[model_id] for slug, model_id in ids.items()}
+
+
+@pytest.mark.db
+def test_migracija_004_prevodi_slug_istim_pravilima_kao_slugify(conn: Conn) -> None:
+    names = [str(case.values[0]) for case in SLUG_CASES]
+    # Stari slug je bio `normalize(ime)`; bez sudara, SQL i Python moraju da se slože.
+    old = {normalize(name): name for name in names if slugify(name) != "model"}
+
+    fixed = _rerun_004(conn, list(old))
+
+    assert fixed == {slug: slugify(name) for slug, name in old.items()}
+
+
+@pytest.mark.db
+def test_migracija_004_ne_dira_ispravan_slug_i_razresava_sudare(conn: Conn) -> None:
+    fixed = _rerun_004(conn, ["model-free", "model:free", "model+free", "模型", "Ђ"])
+    ids: dict[str, int] = dict(conn.execute("SELECT slug, id FROM models").fetchall())
+
+    assert fixed["model-free"] == "model-free"  # postojeća adresa ostaje
+    assert fixed["model:free"] == f"model-free-{ids[fixed['model:free']]}"
+    assert fixed["model+free"] == f"model-free-{ids[fixed['model+free']]}"
+    assert fixed["模型"] == "model"
+    assert fixed["Ђ"] == f"model-{ids[fixed['Ђ']]}"
 
 
 @pytest.mark.db

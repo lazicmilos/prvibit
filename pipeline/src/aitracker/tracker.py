@@ -7,7 +7,7 @@ from psycopg import sql
 from psycopg.types.json import Jsonb
 
 from aitracker.db import Conn
-from aitracker.identity import Registry, normalize, org_key, resolve
+from aitracker.identity import Registry, normalize, org_key, resolve, slugify
 from aitracker.sources.base import ModelItem
 
 log = logging.getLogger(__name__)
@@ -36,8 +36,8 @@ def create_model(conn: Conn, source: str, item: ModelItem) -> int:
         VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         RETURNING id
         """,
-        (normalize(item.raw_name), item.name, item.org, *values.values(), item.source_url,
-         Jsonb(field_sources)),
+        (_free_slug(conn, slugify(item.raw_name)), item.name, item.org, *values.values(),
+         item.source_url, Jsonb(field_sources)),
     ).fetchone()
     assert row is not None
     model_id: int = row[0]
@@ -45,6 +45,15 @@ def create_model(conn: Conn, source: str, item: ModelItem) -> int:
     if item.price_in is not None or item.price_out is not None:
         _record_price(conn, model_id, item.price_in, item.price_out)
     return model_id
+
+
+def _free_slug(conn: Conn, base: str) -> str:
+    """`base`, ili `base-2`, `base-3`… ako je zauzet: različita imena mogu dati isti slug
+    (`model:free` i `model-free`), a `slug` je UNIQUE."""
+    slug, n = base, 2
+    while conn.execute("SELECT 1 FROM models WHERE slug = %s", (slug,)).fetchone():
+        slug, n = f"{base}-{n}", n + 1
+    return slug
 
 
 def add_aliases(conn: Conn, model_id: int, names: list[str]) -> None:
