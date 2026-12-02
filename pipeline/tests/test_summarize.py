@@ -427,6 +427,6 @@ def test_potrosen_budzet_prekida_korak_bez_greske_za_svaki_dogadjaj(conn: Conn) 
 
     errors = summarize_events(conn, llm, llm, NOW)
 
-    assert [(e["kind"], e["message"].endswith("bez sažetka ostaje 2 događaja")) for e in errors] \
+    assert [(e["kind"], e["message"].endswith("; bez sažetka: 2 događaja")) for e in errors] \
         == [("budget", True)]
     assert calls == []

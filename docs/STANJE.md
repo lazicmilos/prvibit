@@ -1,4 +1,4 @@
-# Stanje projekta (30. 11. 2026.)
+# Stanje projekta (1. 12. 2026.)
 
 Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.9); ovde je samo
 šta je urađeno, šta je otvoreno i čime se nastavlja.
@@ -10,7 +10,7 @@ Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.9); ovd
 | F1 Temelji, ingest, deduplikacija | prošla |
 | F2 Tracker modela | prošla |
 | F3 LLM obrada i srpski | **prošla** (vlasnik potvrdio 28. 11.) |
-| F4 Vesti | **u toku**; stavka klasterisanja kapije otvorena do F6 |
+| F4 Vesti | **prošla delimično** (vlasnik potvrdio 1. 12); klasterisanje otvoreno do F6 |
 | F5 Frontend i deploy | nije počela |
 | F6 30 dana u produkciji | nije počela |
 
@@ -59,30 +59,32 @@ Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.9); ovd
 
 ## Ostalo
 
-### F4
+### Kapija F4: izveštaj (1. 12. 2026, vlasnik potvrdio isti dan)
 
-1. Spojiti #17 (nalazi pregleda su ispravljeni, odgovori su komentar u PR-u).
-2. **Sažeci događaja:** `summarize.py` (ADR-002, `events.summarized_at`), uključen u `run.py`
-   posle grupisanja, sa vezama sa modelima (`link_event`, samo pomeni iz teksta).
-   - Šablon `eval/summaries_review.csv` (30 sažetaka iz lokalnog runa 28. 11). **Vlasnik
-     ocenjuje vernost i srpski**, ručno; tekst koji je model video je u
-     `summaries_review_meta.json` (u `.gitignore`, gubi se resetom kontejnera).
-   - Lokalni run: 47 sažetaka, 0,008 USD za ceo run, 5 × HTTP 429 (run `partial`). LLM je
-     naveo samo jedan pomen modela, pa veza nema (FR-015 radi, ali retko pogađa).
-   - **Ocene vlasnika (28. 11):** srpski 4,57 (prolazi), vernost **73% (22/30), ne prolazi**.
-     Svih 8 nevernih našao je sudija, vlasnik ih je potvrdio; 73% je gornja granica.
-     Greške: izgubljena ograda, izmišljena uzročna veza, znanje van teksta, tumačenje u
-     naslovu, dopunjen odsečen RSS tekst (`eval/README.md`). Sledeće: `event_summary_v2` sa
-     tim pravilima, isti 30 tekstova, ponovna ocena (stranica za ocenjivanje i sudija postoje).
-   - **Odluke 29. 11:** vernost se meri automatski (SPEC 1.8), kriterijum „nula ozbiljnih“;
-     prompt v2 i poređenje modela u #20; sažetke piše `gpt-6-luna-pro`, a svaki pre objave
-     proverava sudija (ADR-003, `verify.py`). Lokalno: 29/30 objavljeno, odziv sudije 31/32.
-     Srpski (vlasnik, 30. 11): 4,69 na 29 sažetaka Luna Pro, prolazi. Stavke sažetaka kapije F4
-     su zatvorene; ostaju `rank.py` i klasterisanje (do F6).
-3. **`rank.py`** (grana `claude/rank`): skor i feed po SPEC 10.3, `min_score` 0,3, uzak AI feed
-   (AI sekcije izvora, kategorije `event_summary_v3`; SPEC 1.9). Simulacija u `eval/README.md`.
-4. **`link.py`:** spojen (#18), poziva ga korak sažetaka.
-5. Kapija F4: vernost ≥ 90%, srpski ≥ 4,0; klasterisanje ostaje otvoreno.
+Svi zadaci koda F4 su u `main`: `embed.py` (#15), `cluster.py` (#16), `link.py` (#18),
+sažeci i provera (#19–#22, #24), `rank.py` i uzak feed (#23).
+
+| Stavka kapije (SPEC 14, izmene 28. i 29. 11) | Cilj | Rezultat | Stanje |
+| --- | --- | --- | --- |
+| Klasterisanje P / R | ≥ 0,90 / ≥ 0,80 | nemerljivo: 4 od 100 parova su isti događaj; prag 0,95 | **otvoreno do F6** |
+| Objavljeni sažeci sa ozbiljnom greškom (sudija) | 0 | 0; sudija blokira objavu | prolazi |
+| Odziv sudije na podmetnutim greškama | ≥ 90% | 97% (31/32) | prolazi |
+| Udeo zadržanih događaja | ≤ 20% | 3% (1/30) | prolazi |
+| Srpski, prosek (vlasnik) | ≥ 4,0 | 4,69 (n = 29, prompt v2) | prolazi |
+| Pokrivenost (NFR-M-002) za `rank`, `cluster`, `dedup`, `identity`, `normalize`, izvore | ≥ 80% | 98–100% (grane) | prolazi |
+
+**Ograničenja koja vlasnik treba da zna pre potvrde:**
+
+- Merenja vernosti i srpskog su na lokalnom uzorku od 30 događaja, na promptu v2. #23 je
+  uveo `event_summary_v3`, koji menja samo definicije kategorija. Srpski na v3 nije ponovo
+  ocenjen.
+- #23 (769 linija, migracija `003`) je spojen bez komentara pregleda u PR-u, a pravilo 0.10
+  ga traži. Isto važi za #25 i #26.
+- Posle spajanja #23 i #26 CI na `main` je bio crven (test je čekao staru poruku budžeta);
+  ispravljeno na grani `claude/gallant-euler-hpemdq`, zajedno sa izolacijom DB testova.
+- Prvo produkcijsko pokretanje posle #23 primenjuje migraciju `003` i ponovo sažima
+  neobjavljene događaje iz poslednja 72 h. Jednokratni trošak: lokalno je 72 događaja
+  koštalo 0,31 USD (#23), oko 6% mesečnog budžeta.
 
 ### F5
 
@@ -101,9 +103,9 @@ Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.9); ovd
 
 - **#13** (`run_eval.py` za `models_gold.csv`) je zastareo: F3 meri ekstrakciju popisom.
   Zatvoriti ga.
-- **DB testovi pišu u `public` šemu** kad `TEST_DATABASE_URL` pokazuje na istu bazu kao
-  pipeline (lažan red `runs` sa 4,96 USD obara budžet). Predloženo kao poseban zadatak;
-  dok se ne popravi, za testove koristi **posebnu bazu**.
+- ~~DB testovi pišu u `public` šemu~~ ispravljeno 1. 12: `migrate()` je tražio
+  `schema_migrations` kroz ceo `search_path`, pa je tabela iz `public` preskakala migracije
+  test šeme. Posebna test baza i dalje je preporučena, ali više nije uslov.
 - Commit `19197ce` u istoriji `main` sadrži kratke citate iz tri DeepMind najave (~3 KB).
   Svesno ostavljeno, jer je prepisivanje istorije `main` rizičnije. PR-ove spajati sa
   **Squash and merge**.

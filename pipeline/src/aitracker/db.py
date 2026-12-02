@@ -18,7 +18,12 @@ def connect(url: str) -> Conn:
 def migrate(conn: Conn, directory: Path = PIPELINE_ROOT / "migrations") -> list[str]:
     """Primenjuje migracije koje još nisu u `schema_migrations`; vraća primenjene verzije."""
     # Tabelu schema_migrations pravi tek 001_init.sql, pa pre nje nema šta da se čita.
-    exists = conn.execute("SELECT to_regclass('schema_migrations') IS NOT NULL").fetchone()
+    # Traži se samo u current_schema(), gde migracije prave tabele: to_regclass ide kroz ceo
+    # search_path, pa bi tabela iz šeme dalje u putanji preskočila migracije i upise poslala tamo.
+    exists = conn.execute(
+        "SELECT EXISTS (SELECT 1 FROM pg_tables"
+        " WHERE schemaname = current_schema() AND tablename = 'schema_migrations')"
+    ).fetchone()
     done: set[str] = set()
     if exists and exists[0]:
         done = {row[0] for row in conn.execute("SELECT version FROM schema_migrations")}
