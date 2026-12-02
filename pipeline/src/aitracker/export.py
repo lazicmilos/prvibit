@@ -12,6 +12,7 @@ from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field
 
 from aitracker.config import PIPELINE_ROOT
 from aitracker.db import Conn
+from aitracker.identity import SLUG_PATTERN
 from aitracker.llm.schemas import Category
 
 EXPORT_DIR = PIPELINE_ROOT.parent / "web" / "public" / "data"
@@ -19,10 +20,9 @@ EXPORT_DIR = PIPELINE_ROOT.parent / "web" / "public" / "data"
 # Privremeni fajlovi prekinutog upisa (`write_tree`) su takođe njegovi i uvek zastareli.
 MANAGED = ("meta.json", "models.json", "models/*.json", "feed/*.json",
            ".*.json.tmp", "models/.*.json.tmp", "feed/.*.json.tmp")
-# `slug` je ime fajla i deo URL-a (`/modeli/[slug]`); `identity.normalize` ga pravi od ID-ja
-# izvora, pa može da sadrži `:`, `+` i sl. Takav model se izostavlja iz izvoza i prijavljuje,
-# umesto da jedan loš slug zaustavi ceo izvoz. Šablon važi i u Postgresu (`~`) i u Pythonu.
-SLUG_PATTERN = r"^[a-z0-9][a-z0-9._-]*$"
+# `identity.slugify` pravi slug koji odgovara šablonu, a migracija 004 je ispravila stare.
+# Ako se ipak pojavi loš (ručni upis), model se izostavlja i prijavljuje, umesto da zaustavi
+# ceo izvoz.
 
 
 class ExportError(Exception):
