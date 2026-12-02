@@ -56,6 +56,10 @@ test("URL: povratno preslikavanje i izostavljanje podrazumevanih vrednosti", () 
   assert.equal(toSearchParams(DEFAULT_FILTERS).toString(), "");
 });
 
+test("kontekst 0 je ispravna vrednost filtera, ne „bez vrednosti“", () => {
+  assert.equal(parseFilters(new URLSearchParams("kontekst=0")).contextMin, 0);
+});
+
 test("URL: neispravne vrednosti se ignorišu", () => {
   const f = parseFilters(new URLSearchParams("otvoreni=mozda&cena_od=-1&kontekst=x&sort=hack"));
   assert.deepEqual(f, DEFAULT_FILTERS);

@@ -9,7 +9,9 @@ interface Props {
   models: ModelListItem[];
   caption: string;
   /** Kolona za izbor modela za poređenje; bez nje tabela je čisto serverska. */
-  compare?: { selected: readonly string[]; max: number; toggle: (slug: string) => void };
+  compare?: {
+    selected: readonly string[]; max: number; toggle: (slug: string) => void; disabled?: boolean;
+  };
 }
 
 const th = "px-3 py-2 text-left font-medium whitespace-nowrap";
@@ -56,7 +58,7 @@ export function ModelTable({ models, caption, compare }: Props) {
                       type="checkbox"
                       className="size-4 align-middle"
                       checked={checked}
-                      disabled={!checked && compare.selected.length >= compare.max}
+                      disabled={compare.disabled || (!checked && compare.selected.length >= compare.max)}
                       onChange={() => compare.toggle(m.slug)}
                       aria-label={`Uporedi ${m.name}`}
                     />
