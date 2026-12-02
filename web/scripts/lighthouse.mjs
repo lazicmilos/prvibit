@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Lighthouse za NFR-P-001 i NFR-A-001 nad statičkim izvozom `out/` (posle `npm run build`).
 //
-//   npm run lighthouse -- --data <dir izvoza> [--runs 3] [--out <dir za izveštaje>] [--page /modeli/]
+//   npm run lighthouse -- [--runs 3] [--out <dir za izveštaje>] [--page /modeli/]
 //
 // Lighthouse nema preset „Fast 4G“: podrazumevani mobilni profil je „Slow 4G“ (150 ms RTT,
 // 1,6 Mb/s, CPU 4x; lighthouse/docs/throttling.md). „Fast 4G“ je preset DevTools-a
@@ -41,20 +41,12 @@ const { values: args } = parseArgs({
     out: { type: "string", default: path.join(os.tmpdir(), "aitracker-lighthouse") },
     dir: { type: "string", default: "out" },
     page: { type: "string", multiple: true }, // samo ove stranice (npr. --page /modeli/)
-    // Izvoz za `/data/`, ako nije u out/data (build sa AITRACKER_DATA_DIR ga ne kopira).
-    data: { type: "string" },
   },
 });
 const RUNS = Number(args.runs);
 const ROOT = path.resolve(args.dir);
 if (!existsSync(path.join(ROOT, "modeli/index.html"))) {
   console.error(`Nema ${ROOT}/modeli/index.html: prvo npm run build.`);
-  process.exit(2);
-}
-// `/uporedi` učitava /data/models.json u pregledaču; bez njega bi se merila stranica sa greškom.
-const DATA = path.resolve(args.data ?? path.join(ROOT, "data"));
-if (!existsSync(path.join(DATA, "models.json"))) {
-  console.error(`Nema ${DATA}/models.json: zadaj --data <dir izvoza> (isti koji je koristio build).`);
   process.exit(2);
 }
 mkdirSync(args.out, { recursive: true });
@@ -79,10 +71,8 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
   ".ico": "image/x-icon", ".woff2": "font/woff2", ".png": "image/png" };
 
 const server = createServer((req, res) => {
-  const urlPath = decodeURIComponent(new URL(req.url, "http://x").pathname);
-  const [base, rel] = urlPath.startsWith("/data/") ? [DATA, urlPath.slice(6)] : [ROOT, urlPath];
-  let file = path.join(base, rel);
-  if (!file.startsWith(base)) return res.writeHead(403).end();
+  let file = path.join(ROOT, decodeURIComponent(new URL(req.url, "http://x").pathname));
+  if (!file.startsWith(ROOT)) return res.writeHead(403).end();
   if (existsSync(file) && statSync(file).isDirectory()) file = path.join(file, "index.html");
   if (!existsSync(file)) {
     res.writeHead(404, { "content-type": TYPES[".html"] });
