@@ -225,6 +225,7 @@ function ModelBrowser({ models, filters, onChange, interactive }: {
         <button
           type="button"
           className="rounded border border-neutral-400 px-3 py-1.5 text-sm dark:border-neutral-600"
+          disabled={!interactive}
           onClick={() => setLimit((n) => n + PAGE_SIZE)}
         >
           Prikaži još {Math.min(PAGE_SIZE, shown.length - limit)} (prikazano {limit} od {shown.length})
