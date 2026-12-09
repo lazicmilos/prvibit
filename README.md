@@ -214,7 +214,13 @@ radi i commituje podatke kao i pre.
    Invoke-RestMethod -Method Patch -Uri "https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/pages/projects/<ime>" -Headers @{ Authorization = "Bearer <API_TOKEN>" } -ContentType "application/json" -Body '{"production_branch":"main"}'
    ```
 
-   Odgovor treba da ima `success: true`; posle toga ponovo pokrenuti deploy, jer se postojeći preview ne prebacuje
+   Ako je projekat napravljen preko „Connect to Git“, to nije Direct Upload: Cloudflare tada sam
+   gradi svaki push (provera „Cloudflare Pages“ na PR-ovima), a taj build ne pravi ovaj sajt.
+   Tada u dashboard-u (projekat → Settings → Build → Branch control) postaviti produkcionu
+   granu `main`, isključiti automatske produkcione deploye i za preview grane izabrati *None*,
+   da jedini deploy ostane onaj iz workflow-a.
+
+   Odgovor na PATCH treba da ima `success: true`; posle toga ponovo pokrenuti deploy, jer se postojeći preview ne prebacuje
    u produkciju. Sajt je na `https://<ime>.pages.dev`; domen se dodaje kasnije (Custom
    domains). Postupak proveren u Cloudflare dokumentaciji (Direct Upload, Branch build
    controls, Update Project) 9. 12. 2026.
