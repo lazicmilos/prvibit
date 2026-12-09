@@ -1,0 +1,42 @@
+{
+  "context_window": 200000,
+  "events": [
+    {
+      "date": "2026-12-02",
+      "id": 12,
+      "title": "Primer Lab pojeftinio Primer Model 1"
+    }
+  ],
+  "field_sources": {
+    "context_window": "openrouter",
+    "license": "llm:https://primer.example/najava",
+    "open_weights": "llm:https://primer.example/najava",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": "proprietary",
+  "name": "Primer Model 1",
+  "open_weights": false,
+  "org": "Primer Lab",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-01T05:03:12Z",
+      "price_in": 1.25,
+      "price_out": 6.0
+    },
+    {
+      "observed_at": "2026-11-20T05:04:40Z",
+      "price_in": 1.0,
+      "price_out": 5.0
+    }
+  ],
+  "price_in": 1.0,
+  "price_out": 5.0,
+  "released_at": "2026-11-01",
+  "slug": "primer-model-1",
+  "source_url": "https://openrouter.ai/primer-lab/primer-model-1",
+  "summary_sr": "Primer Model 1 je zatvoren model laboratorije Primer Lab sa kontekstom od 200 hiljada tokena.",
+  "verified": true
+}

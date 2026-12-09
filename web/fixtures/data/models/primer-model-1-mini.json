@@ -1,0 +1,31 @@
+{
+  "context_window": 128000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "license": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": "proprietary",
+  "name": "Primer Model 1 Mini",
+  "open_weights": false,
+  "org": "Primer Lab",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-01T05:03:12Z",
+      "price_in": 0.15,
+      "price_out": 0.6
+    }
+  ],
+  "price_in": 0.15,
+  "price_out": 0.6,
+  "released_at": "2026-11-01",
+  "slug": "primer-model-1-mini",
+  "source_url": "https://openrouter.ai/primer-lab/primer-model-1-mini",
+  "summary_sr": null,
+  "verified": false
+}

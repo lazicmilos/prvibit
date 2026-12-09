@@ -1,0 +1,38 @@
+{
+  "context_window": 32768,
+  "events": [
+    {
+      "date": "2026-12-01",
+      "id": 7,
+      "title": "Otvorena Grupa objavila Otvoreni 7B"
+    }
+  ],
+  "field_sources": {
+    "context_window": "openrouter",
+    "license": "huggingface",
+    "open_weights": "huggingface",
+    "params_b": "huggingface",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "huggingface"
+  },
+  "license": "apache-2.0",
+  "name": "Otvoreni 7B",
+  "open_weights": true,
+  "org": "Otvorena Grupa",
+  "params_b": 7.0,
+  "price_history": [
+    {
+      "observed_at": "2026-10-01T05:00:00Z",
+      "price_in": 0.0,
+      "price_out": 0.0
+    }
+  ],
+  "price_in": 0.0,
+  "price_out": 0.0,
+  "released_at": "2026-09-15",
+  "slug": "otvoreni-7b",
+  "source_url": "https://huggingface.co/otvorena-grupa/otvoreni-7b",
+  "summary_sr": "Mali model otvorenih težina pod licencom Apache 2.0.",
+  "verified": true
+}

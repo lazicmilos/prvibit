@@ -1,0 +1,18 @@
+{
+  "context_window": null,
+  "events": [],
+  "field_sources": {},
+  "license": null,
+  "name": "Nepoznati v2",
+  "open_weights": null,
+  "org": null,
+  "params_b": null,
+  "price_history": [],
+  "price_in": null,
+  "price_out": null,
+  "released_at": null,
+  "slug": "nepoznati.v2",
+  "source_url": "https://huggingface.co/neko/nepoznati.v2",
+  "summary_sr": null,
+  "verified": false
+}

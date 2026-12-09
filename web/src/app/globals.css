@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+/* Light i dark tema po `prefers-color-scheme` (SPEC 12.2); kontrast po WCAG AA (NFR-A-001). */
+:root {
+  color-scheme: light dark;
+}
+
+@layer base {
+  body {
+    @apply bg-white text-neutral-900 antialiased dark:bg-neutral-950 dark:text-neutral-100;
+  }
+  a {
+    @apply text-blue-700 underline decoration-1 underline-offset-2 hover:decoration-2 dark:text-blue-300;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-blue-600 dark:outline-blue-400;
+  }
+  h1 {
+    @apply text-2xl font-semibold tracking-tight;
+  }
+  h2 {
+    @apply text-lg font-semibold;
+  }
+}
+
+@utility muted {
+  @apply text-neutral-600 dark:text-neutral-400;
+}

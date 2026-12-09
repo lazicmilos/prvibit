@@ -1,0 +1,43 @@
+[
+  {
+    "category": "ai",
+    "id": 12,
+    "models": [
+      {
+        "name": "Primer Model 1",
+        "slug": "primer-model-1"
+      }
+    ],
+    "sources": [
+      {
+        "published_at": "2026-12-01T18:00:00Z",
+        "source": "the-verge",
+        "title": "Primer Lab cuts prices",
+        "url": "https://www.theverge.com/primer"
+      },
+      {
+        "published_at": "2026-12-01T19:30:00Z",
+        "source": "hackernews",
+        "title": "Primer Model 1 price cut",
+        "url": "https://news.ycombinator.com/item?id=1"
+      }
+    ],
+    "summary": "Primer Lab je spustio cenu modela Primer Model 1 na 1 USD po milionu ulaznih tokena. Cena izlaza je 5 USD. Laboratorija navodi da se model ne menja.",
+    "title": "Primer Lab pojeftinio Primer Model 1"
+  },
+  {
+    "category": "hardware",
+    "id": 13,
+    "models": [],
+    "sources": [
+      {
+        "published_at": null,
+        "source": "ars-technica",
+        "title": "New training chip",
+        "url": "https://arstechnica.com/primer-cip"
+      }
+    ],
+    "summary": "Proizvođač čipova je najavio novi akcelerator za treniranje velikih modela. Isporuke počinju sledeće godine. Cena nije objavljena.",
+    "title": "Novi čip za treniranje modela"
+  }
+]
