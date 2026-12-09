@@ -96,6 +96,24 @@ const SOURCE_LABELS: Record<string, string> = {
   hackernews: "Hacker News",
 };
 
+// Početna stranica izvora za čitaoca; URL iz konfiguracije je API ili RSS adresa.
+const SOURCE_HOMES: Record<string, string> = {
+  openrouter: "https://openrouter.ai/models",
+  huggingface: "https://huggingface.co/models",
+  "openai-blog": "https://openai.com/news/",
+  "deepmind-blog": "https://deepmind.google/blog/",
+  "mistral-blog": "https://mistral.ai/news",
+  "the-verge": "https://www.theverge.com/ai-artificial-intelligence",
+  "ars-technica": "https://arstechnica.com/ai/",
+  techcrunch: "https://techcrunch.com/category/artificial-intelligence/",
+  hackernews: "https://news.ycombinator.com/",
+};
+
+/** Stranica izvora za čitaoca; za izvor bez upisane stranice, koren njegovog URL-a. */
+export function sourceHome(name: string, configUrl: string): string {
+  return SOURCE_HOMES[name] ?? new URL(configUrl).origin;
+}
+
 /** Ime izvora za prikaz; nov izvor bez oznake se prikazuje imenom iz konfiguracije. */
 export function sourceLabel(name: string): string {
   return SOURCE_LABELS[name] ?? name;

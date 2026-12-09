@@ -92,8 +92,13 @@ sažeci i provera (#19–#22, #24), `rank.py` i uzak feed (#23).
 2. Next.js sajt, rute iz 12.2, u dva PR-a: temelj i tracker (`/modeli`, `/modeli/[slug]`,
    `/uporedi`), pa vesti (`/`, `/arhiva`, `/kako-radi`). Next 16, statički izvoz, CI build nad
    `web/fixtures/data`.
-3. Daily workflow posle izvoza commituje `web/public/data/` i pokreće deploy.
-4. Lighthouse. **Vlasnik bira hosting i domen.**
+3. Daily workflow posle izvoza commituje `web/public/data/` i pokreće deploy: na pregledu
+   (grana `claude/f5-deploy`). Posao `run` (pipeline + commit kao `github-actions[bot]`), pa
+   posao `deploy` (build tačno tog commita, `wrangler pages deploy`). Deploy je isključen
+   dok vlasnik ne napravi Pages projekat, token i `CLOUDFLARE_*` secrets/promenljivu
+   (README, „Deploy na Cloudflare Pages“).
+4. Lighthouse. Hosting je odlučen (Cloudflare Pages, SPEC 17); **domen kupuje vlasnik**, do tada
+   `*.pages.dev`.
 
 ### F6
 
