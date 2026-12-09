@@ -1,0 +1,30 @@
+{
+  "context_window": 32000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Moondream 3 Preview",
+  "open_weights": true,
+  "org": "Moondream",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.3,
+      "price_out": 2.5
+    }
+  ],
+  "price_in": 0.3,
+  "price_out": 2.5,
+  "released_at": "2026-10-15",
+  "slug": "moondream3-preview",
+  "source_url": "https://openrouter.ai/moondream/moondream3-preview",
+  "summary_sr": null,
+  "verified": false
+}

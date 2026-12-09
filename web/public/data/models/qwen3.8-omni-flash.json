@@ -1,0 +1,29 @@
+{
+  "context_window": 1000000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Qwen3.8 Omni Flash",
+  "open_weights": null,
+  "org": "Qwen",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.15,
+      "price_out": 0.47
+    }
+  ],
+  "price_in": 0.15,
+  "price_out": 0.47,
+  "released_at": "2026-09-21",
+  "slug": "qwen3.8-omni-flash",
+  "source_url": "https://openrouter.ai/qwen/qwen3.8-omni-flash",
+  "summary_sr": null,
+  "verified": false
+}

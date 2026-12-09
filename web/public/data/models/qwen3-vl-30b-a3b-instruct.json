@@ -1,0 +1,30 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Qwen3 VL 30B A3B Instruct",
+  "open_weights": true,
+  "org": "Qwen",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.15,
+      "price_out": 0.6
+    }
+  ],
+  "price_in": 0.15,
+  "price_out": 0.6,
+  "released_at": "2025-10-06",
+  "slug": "qwen3-vl-30b-a3b-instruct",
+  "source_url": "https://openrouter.ai/qwen/qwen3-vl-30b-a3b-instruct",
+  "summary_sr": null,
+  "verified": false
+}

@@ -1,0 +1,22 @@
+{
+  "context_window": null,
+  "events": [],
+  "field_sources": {
+    "license": "huggingface",
+    "open_weights": "huggingface",
+    "params_b": "huggingface"
+  },
+  "license": "gemma",
+  "name": "gemma-2b",
+  "open_weights": true,
+  "org": "google",
+  "params_b": 2.506,
+  "price_history": [],
+  "price_in": null,
+  "price_out": null,
+  "released_at": null,
+  "slug": "gemma-2b",
+  "source_url": "https://huggingface.co/google/gemma-2b",
+  "summary_sr": null,
+  "verified": false
+}

@@ -1,0 +1,30 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Amazon Ergo",
+  "open_weights": true,
+  "org": "amazon",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-12-01T23:16:52.616713Z",
+      "price_in": 1.0,
+      "price_out": 3.0
+    }
+  ],
+  "price_in": 1.0,
+  "price_out": 3.0,
+  "released_at": "2026-12-01",
+  "slug": "ergo-1.0",
+  "source_url": "https://openrouter.ai/amazon/ergo-1.0",
+  "summary_sr": null,
+  "verified": false
+}

@@ -1,0 +1,29 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Ember-1",
+  "open_weights": null,
+  "org": "Fireworks",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 3.0,
+      "price_out": 15.0
+    }
+  ],
+  "price_in": 3.0,
+  "price_out": 15.0,
+  "released_at": "2026-09-24",
+  "slug": "ember-1",
+  "source_url": "https://openrouter.ai/fireworks/ember-1",
+  "summary_sr": null,
+  "verified": false
+}

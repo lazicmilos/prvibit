@@ -1,0 +1,29 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Muse Ember 1.1",
+  "open_weights": null,
+  "org": "Meta",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-12-09T18:32:43.803040Z",
+      "price_in": 0.0,
+      "price_out": 0.0
+    }
+  ],
+  "price_in": 0.0,
+  "price_out": 0.0,
+  "released_at": "2026-12-08",
+  "slug": "muse-ember-1.1",
+  "source_url": "https://openrouter.ai/meta/muse-ember-1.1",
+  "summary_sr": null,
+  "verified": false
+}

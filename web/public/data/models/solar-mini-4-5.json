@@ -1,0 +1,29 @@
+{
+  "context_window": 524288,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Solar Mini 4.5 (Preview)",
+  "open_weights": null,
+  "org": "Upstage",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-25T15:03:46.385028Z",
+      "price_in": 0.01,
+      "price_out": 0.04
+    }
+  ],
+  "price_in": 0.01,
+  "price_out": 0.04,
+  "released_at": "2026-11-24",
+  "slug": "solar-mini-4-5",
+  "source_url": "https://openrouter.ai/upstage/solar-mini-4-5",
+  "summary_sr": null,
+  "verified": false
+}

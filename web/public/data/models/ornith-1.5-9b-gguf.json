@@ -1,0 +1,21 @@
+{
+  "context_window": null,
+  "events": [],
+  "field_sources": {
+    "license": "huggingface",
+    "open_weights": "huggingface"
+  },
+  "license": "mit",
+  "name": "Ornith-1.5-9B-GGUF",
+  "open_weights": true,
+  "org": "ornith-ai",
+  "params_b": null,
+  "price_history": [],
+  "price_in": null,
+  "price_out": null,
+  "released_at": null,
+  "slug": "ornith-1.5-9b-gguf",
+  "source_url": "https://huggingface.co/ornith-ai/Ornith-1.5-9B-GGUF",
+  "summary_sr": null,
+  "verified": false
+}

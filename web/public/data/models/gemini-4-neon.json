@@ -1,0 +1,29 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Gemini 4 Neon",
+  "open_weights": null,
+  "org": "Google",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-19T13:58:40.581142Z",
+      "price_in": 3.0,
+      "price_out": 15.0
+    }
+  ],
+  "price_in": 3.0,
+  "price_out": 15.0,
+  "released_at": "2026-11-18",
+  "slug": "gemini-4-neon",
+  "source_url": "https://openrouter.ai/google/gemini-4-neon",
+  "summary_sr": null,
+  "verified": false
+}

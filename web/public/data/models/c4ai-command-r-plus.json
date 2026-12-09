@@ -1,0 +1,22 @@
+{
+  "context_window": null,
+  "events": [],
+  "field_sources": {
+    "license": "huggingface",
+    "open_weights": "huggingface",
+    "params_b": "huggingface"
+  },
+  "license": "cc-by-nc-4.0",
+  "name": "c4ai-command-r-plus",
+  "open_weights": true,
+  "org": "CohereLabs",
+  "params_b": 103.811,
+  "price_history": [],
+  "price_in": null,
+  "price_out": null,
+  "released_at": null,
+  "slug": "c4ai-command-r-plus",
+  "source_url": "https://huggingface.co/CohereLabs/c4ai-command-r-plus",
+  "summary_sr": null,
+  "verified": false
+}

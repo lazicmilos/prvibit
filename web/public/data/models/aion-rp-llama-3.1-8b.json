@@ -1,0 +1,30 @@
+{
+  "context_window": 32768,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Aion-RP 1.0 (8B)",
+  "open_weights": true,
+  "org": "AionLabs",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.8,
+      "price_out": 1.6
+    }
+  ],
+  "price_in": 0.8,
+  "price_out": 1.6,
+  "released_at": "2025-02-04",
+  "slug": "aion-rp-llama-3.1-8b",
+  "source_url": "https://openrouter.ai/aion-labs/aion-rp-llama-3.1-8b",
+  "summary_sr": null,
+  "verified": false
+}

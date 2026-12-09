@@ -1,0 +1,35 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Gemma 4 31B",
+  "open_weights": true,
+  "org": "Google",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.2,
+      "price_out": 0.4
+    },
+    {
+      "observed_at": "2026-12-09T23:39:30.629692Z",
+      "price_in": 0.1,
+      "price_out": 0.34
+    }
+  ],
+  "price_in": 0.1,
+  "price_out": 0.34,
+  "released_at": "2026-04-02",
+  "slug": "gemma-4-31b-it",
+  "source_url": "https://openrouter.ai/google/gemma-4-31b-it",
+  "summary_sr": null,
+  "verified": false
+}

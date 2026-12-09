@@ -1,0 +1,35 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Kimi K2.6",
+  "open_weights": true,
+  "org": "MoonshotAI",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.65,
+      "price_out": 3.41
+    },
+    {
+      "observed_at": "2026-12-05T13:53:21.746505Z",
+      "price_in": 0.95,
+      "price_out": 4.0
+    }
+  ],
+  "price_in": 0.95,
+  "price_out": 4.0,
+  "released_at": "2026-04-20",
+  "slug": "kimi-k2.6",
+  "source_url": "https://openrouter.ai/moonshotai/kimi-k2.6",
+  "summary_sr": null,
+  "verified": false
+}

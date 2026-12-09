@@ -1,0 +1,21 @@
+{
+  "context_window": null,
+  "events": [],
+  "field_sources": {
+    "license": "huggingface",
+    "open_weights": "huggingface"
+  },
+  "license": "llama2",
+  "name": "Llama-2-7b",
+  "open_weights": true,
+  "org": "meta-llama",
+  "params_b": null,
+  "price_history": [],
+  "price_in": null,
+  "price_out": null,
+  "released_at": null,
+  "slug": "llama-2-7b",
+  "source_url": "https://huggingface.co/meta-llama/Llama-2-7b",
+  "summary_sr": null,
+  "verified": false
+}

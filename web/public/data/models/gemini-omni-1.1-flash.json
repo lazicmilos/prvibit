@@ -1,0 +1,29 @@
+{
+  "context_window": 131072,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Gemini Omni 1.1 Flash",
+  "open_weights": null,
+  "org": "Google",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 1.5,
+      "price_out": 9.0
+    }
+  ],
+  "price_in": 1.5,
+  "price_out": 9.0,
+  "released_at": "2026-11-04",
+  "slug": "gemini-omni-1.1-flash",
+  "source_url": "https://openrouter.ai/google/gemini-omni-1.1-flash",
+  "summary_sr": null,
+  "verified": false
+}

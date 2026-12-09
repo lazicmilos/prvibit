@@ -1,0 +1,22 @@
+{
+  "context_window": null,
+  "events": [],
+  "field_sources": {
+    "license": "huggingface",
+    "open_weights": "huggingface",
+    "params_b": "huggingface"
+  },
+  "license": "apache-2.0",
+  "name": "DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic",
+  "open_weights": true,
+  "org": "xtools-at",
+  "params_b": 9.41,
+  "price_history": [],
+  "price_in": null,
+  "price_out": null,
+  "released_at": null,
+  "slug": "deepseek-v4-pro-qwen3.5-9b-uncensored-heretic",
+  "source_url": "https://huggingface.co/xtools-at/DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic",
+  "summary_sr": null,
+  "verified": false
+}

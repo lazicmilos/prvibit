@@ -1,0 +1,95 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "GLM 5.3 Flash",
+  "open_weights": true,
+  "org": "Z.ai",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.0399,
+      "price_out": 0.0784
+    },
+    {
+      "observed_at": "2026-11-17T13:55:41.093344Z",
+      "price_in": 0.15,
+      "price_out": 0.5
+    },
+    {
+      "observed_at": "2026-11-20T13:39:59.753422Z",
+      "price_in": 0.0399,
+      "price_out": 0.0784
+    },
+    {
+      "observed_at": "2026-11-22T12:54:23.370850Z",
+      "price_in": 0.15,
+      "price_out": 0.5
+    },
+    {
+      "observed_at": "2026-11-23T15:27:22.837081Z",
+      "price_in": 0.0399,
+      "price_out": 0.074
+    },
+    {
+      "observed_at": "2026-11-24T15:22:34.479460Z",
+      "price_in": 0.15,
+      "price_out": 0.5
+    },
+    {
+      "observed_at": "2026-11-25T15:03:46.385028Z",
+      "price_in": 0.12,
+      "price_out": 0.38
+    },
+    {
+      "observed_at": "2026-11-26T14:33:36.387658Z",
+      "price_in": 0.15,
+      "price_out": 0.5
+    },
+    {
+      "observed_at": "2026-11-30T16:18:08.851607Z",
+      "price_in": 0.0356,
+      "price_out": 0.0815
+    },
+    {
+      "observed_at": "2026-12-03T04:25:07.666572Z",
+      "price_in": 0.15,
+      "price_out": 0.5
+    },
+    {
+      "observed_at": "2026-12-07T16:27:18.820151Z",
+      "price_in": 0.0356,
+      "price_out": 0.0815
+    },
+    {
+      "observed_at": "2026-12-08T16:02:00.905302Z",
+      "price_in": 0.0399,
+      "price_out": 0.0784
+    },
+    {
+      "observed_at": "2026-12-09T18:32:43.803040Z",
+      "price_in": 0.042,
+      "price_out": 0.184
+    },
+    {
+      "observed_at": "2026-12-09T23:39:30.629692Z",
+      "price_in": 0.105,
+      "price_out": 0.34
+    }
+  ],
+  "price_in": 0.105,
+  "price_out": 0.34,
+  "released_at": "2026-08-26",
+  "slug": "glm-5.3-flash",
+  "source_url": "https://openrouter.ai/z-ai/glm-5.3-flash",
+  "summary_sr": null,
+  "verified": false
+}

@@ -1,0 +1,95 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Gemma 4 26B A4B ",
+  "open_weights": true,
+  "org": "Google",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.08,
+      "price_out": 0.1
+    },
+    {
+      "observed_at": "2026-11-13T12:41:25.628336Z",
+      "price_in": 0.09,
+      "price_out": 0.3
+    },
+    {
+      "observed_at": "2026-11-14T11:48:38.526487Z",
+      "price_in": 0.0675,
+      "price_out": 0.225
+    },
+    {
+      "observed_at": "2026-11-16T13:11:53.961483Z",
+      "price_in": 0.09,
+      "price_out": 0.3
+    },
+    {
+      "observed_at": "2026-11-21T13:06:03.760442Z",
+      "price_in": 0.0675,
+      "price_out": 0.225
+    },
+    {
+      "observed_at": "2026-11-23T15:27:22.837081Z",
+      "price_in": 0.09,
+      "price_out": 0.3
+    },
+    {
+      "observed_at": "2026-11-28T13:43:52.913789Z",
+      "price_in": 0.0675,
+      "price_out": 0.225
+    },
+    {
+      "observed_at": "2026-11-30T16:18:08.851607Z",
+      "price_in": 0.09,
+      "price_out": 0.3
+    },
+    {
+      "observed_at": "2026-12-01T23:16:52.616713Z",
+      "price_in": 0.0765,
+      "price_out": 0.255
+    },
+    {
+      "observed_at": "2026-12-05T13:53:21.746505Z",
+      "price_in": 0.0675,
+      "price_out": 0.225
+    },
+    {
+      "observed_at": "2026-12-07T16:27:18.820151Z",
+      "price_in": 0.09,
+      "price_out": 0.27
+    },
+    {
+      "observed_at": "2026-12-08T16:02:00.905302Z",
+      "price_in": 0.04455,
+      "price_out": 0.16335
+    },
+    {
+      "observed_at": "2026-12-09T18:32:43.803040Z",
+      "price_in": 0.09,
+      "price_out": 0.27
+    },
+    {
+      "observed_at": "2026-12-09T23:39:30.629692Z",
+      "price_in": 0.04455,
+      "price_out": 0.16335
+    }
+  ],
+  "price_in": 0.04455,
+  "price_out": 0.16335,
+  "released_at": "2026-04-03",
+  "slug": "gemma-4-26b-a4b-it",
+  "source_url": "https://openrouter.ai/google/gemma-4-26b-a4b-it",
+  "summary_sr": null,
+  "verified": false
+}

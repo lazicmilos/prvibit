@@ -1,0 +1,29 @@
+{
+  "context_window": 1050000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "GPT-6.1 Terra",
+  "open_weights": null,
+  "org": "OpenAI",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 1.0,
+      "price_out": 5.0
+    }
+  ],
+  "price_in": 1.0,
+  "price_out": 5.0,
+  "released_at": "2026-10-26",
+  "slug": "gpt-6.1-terra",
+  "source_url": "https://openrouter.ai/openai/gpt-6.1-terra",
+  "summary_sr": null,
+  "verified": false
+}

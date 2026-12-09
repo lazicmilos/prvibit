@@ -1,0 +1,22 @@
+{
+  "context_window": null,
+  "events": [],
+  "field_sources": {
+    "license": "huggingface",
+    "open_weights": "huggingface",
+    "params_b": "huggingface"
+  },
+  "license": "apache-2.0",
+  "name": "Mistral-7B-v0.1",
+  "open_weights": true,
+  "org": "mistralai",
+  "params_b": 7.242,
+  "price_history": [],
+  "price_in": null,
+  "price_out": null,
+  "released_at": null,
+  "slug": "mistral-7b-v0.1",
+  "source_url": "https://huggingface.co/mistralai/Mistral-7B-v0.1",
+  "summary_sr": null,
+  "verified": false
+}

@@ -1,0 +1,32 @@
+{
+  "context_window": 1000000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "license": "huggingface",
+    "open_weights": "openrouter",
+    "params_b": "huggingface",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": "other",
+  "name": "Qwen3.8 2.4T A95B",
+  "open_weights": true,
+  "org": "Qwen",
+  "params_b": 2446.183,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 2.0,
+      "price_out": 6.0
+    }
+  ],
+  "price_in": 2.0,
+  "price_out": 6.0,
+  "released_at": "2026-08-12",
+  "slug": "qwen3.8-2.4t-a95b",
+  "source_url": "https://openrouter.ai/qwen/qwen3.8-2.4t-a95b",
+  "summary_sr": null,
+  "verified": false
+}

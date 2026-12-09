@@ -1,0 +1,30 @@
+{
+  "context_window": 131072,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "DeepSeek R1T2 Chimera",
+  "open_weights": true,
+  "org": "TNG",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-26T14:33:36.387658Z",
+      "price_in": 1.0,
+      "price_out": 2.625
+    }
+  ],
+  "price_in": 1.0,
+  "price_out": 2.625,
+  "released_at": "2025-07-08",
+  "slug": "deepseek-r1t2-chimera",
+  "source_url": "https://openrouter.ai/tngtech/deepseek-r1t2-chimera",
+  "summary_sr": null,
+  "verified": false
+}

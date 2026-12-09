@@ -1,0 +1,30 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "DaisyRose 27B",
+  "open_weights": true,
+  "org": "RadixArk",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-21T13:06:03.760442Z",
+      "price_in": 0.15,
+      "price_out": 1.875
+    }
+  ],
+  "price_in": 0.15,
+  "price_out": 1.875,
+  "released_at": "2026-11-21",
+  "slug": "daisyrose-27b",
+  "source_url": "https://openrouter.ai/radixark/daisyrose-27b",
+  "summary_sr": null,
+  "verified": false
+}

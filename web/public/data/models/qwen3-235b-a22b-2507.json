@@ -1,0 +1,35 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Qwen3 235B A22B Instruct 2507",
+  "open_weights": true,
+  "org": "Qwen",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.14,
+      "price_out": 0.8
+    },
+    {
+      "observed_at": "2026-12-09T18:32:43.803040Z",
+      "price_in": 0.09,
+      "price_out": 0.55
+    }
+  ],
+  "price_in": 0.09,
+  "price_out": 0.55,
+  "released_at": "2025-07-21",
+  "slug": "qwen3-235b-a22b-2507",
+  "source_url": "https://openrouter.ai/qwen/qwen3-235b-a22b-2507",
+  "summary_sr": null,
+  "verified": false
+}

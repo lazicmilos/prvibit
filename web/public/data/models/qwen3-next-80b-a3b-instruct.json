@@ -1,0 +1,35 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Qwen3 Next 80B A3B Instruct",
+  "open_weights": true,
+  "org": "Qwen",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.09,
+      "price_out": 1.1
+    },
+    {
+      "observed_at": "2026-11-18T13:31:10.988081Z",
+      "price_in": 0.1,
+      "price_out": 1.1
+    }
+  ],
+  "price_in": 0.1,
+  "price_out": 1.1,
+  "released_at": "2025-09-11",
+  "slug": "qwen3-next-80b-a3b-instruct",
+  "source_url": "https://openrouter.ai/qwen/qwen3-next-80b-a3b-instruct",
+  "summary_sr": null,
+  "verified": false
+}

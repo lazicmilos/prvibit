@@ -1,0 +1,29 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Gemini 4 Hydrogen",
+  "open_weights": null,
+  "org": "Google",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-13T12:41:25.628336Z",
+      "price_in": 1.5,
+      "price_out": 7.5
+    }
+  ],
+  "price_in": 1.5,
+  "price_out": 7.5,
+  "released_at": "2026-11-12",
+  "slug": "gemini-4-hydrogen",
+  "source_url": "https://openrouter.ai/google/gemini-4-hydrogen",
+  "summary_sr": null,
+  "verified": false
+}

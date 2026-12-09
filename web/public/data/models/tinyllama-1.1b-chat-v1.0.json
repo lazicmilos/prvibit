@@ -1,0 +1,22 @@
+{
+  "context_window": null,
+  "events": [],
+  "field_sources": {
+    "license": "huggingface",
+    "open_weights": "huggingface",
+    "params_b": "huggingface"
+  },
+  "license": "apache-2.0",
+  "name": "TinyLlama-1.1B-Chat-v1.0",
+  "open_weights": true,
+  "org": "TinyLlama",
+  "params_b": 1.1,
+  "price_history": [],
+  "price_in": null,
+  "price_out": null,
+  "released_at": null,
+  "slug": "tinyllama-1.1b-chat-v1.0",
+  "source_url": "https://huggingface.co/TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+  "summary_sr": null,
+  "verified": false
+}

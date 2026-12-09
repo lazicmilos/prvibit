@@ -1,0 +1,22 @@
+{
+  "context_window": null,
+  "events": [],
+  "field_sources": {
+    "license": "huggingface",
+    "open_weights": "huggingface",
+    "params_b": "huggingface"
+  },
+  "license": "mit",
+  "name": "zephyr-7b-beta",
+  "open_weights": true,
+  "org": "HuggingFaceH4",
+  "params_b": 7.242,
+  "price_history": [],
+  "price_in": null,
+  "price_out": null,
+  "released_at": null,
+  "slug": "zephyr-7b-beta",
+  "source_url": "https://huggingface.co/HuggingFaceH4/zephyr-7b-beta",
+  "summary_sr": null,
+  "verified": false
+}

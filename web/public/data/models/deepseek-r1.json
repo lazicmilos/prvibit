@@ -1,0 +1,47 @@
+{
+  "context_window": 163840,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "license": "huggingface",
+    "open_weights": "openrouter",
+    "params_b": "huggingface",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": "mit",
+  "name": "R1 0528",
+  "open_weights": true,
+  "org": "DeepSeek",
+  "params_b": 684.49,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.5,
+      "price_out": 2.15
+    },
+    {
+      "observed_at": "2026-11-18T13:31:10.988081Z",
+      "price_in": 0.571,
+      "price_out": 2.286
+    },
+    {
+      "observed_at": "2026-11-28T13:43:52.913789Z",
+      "price_in": 0.5,
+      "price_out": 2.18
+    },
+    {
+      "observed_at": "2026-12-03T04:25:07.666572Z",
+      "price_in": 0.5,
+      "price_out": 2.15
+    }
+  ],
+  "price_in": 0.5,
+  "price_out": 2.15,
+  "released_at": "2025-05-28",
+  "slug": "deepseek-r1",
+  "source_url": "https://openrouter.ai/deepseek/deepseek-r1-0528",
+  "summary_sr": null,
+  "verified": false
+}

@@ -1,0 +1,40 @@
+{
+  "context_window": 4096,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "MythoMax 13B",
+  "open_weights": true,
+  "org": "gryphe",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.08,
+      "price_out": 0.11
+    },
+    {
+      "observed_at": "2026-11-22T12:54:23.370850Z",
+      "price_in": 0.3,
+      "price_out": 0.5
+    },
+    {
+      "observed_at": "2026-12-05T13:53:21.746505Z",
+      "price_in": 0.08,
+      "price_out": 0.11
+    }
+  ],
+  "price_in": 0.08,
+  "price_out": 0.11,
+  "released_at": "2023-07-02",
+  "slug": "mythomax-l2-13b",
+  "source_url": "https://openrouter.ai/gryphe/mythomax-l2-13b",
+  "summary_sr": null,
+  "verified": false
+}

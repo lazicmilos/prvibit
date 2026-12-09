@@ -1,0 +1,37 @@
+{
+  "context_window": 131072,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "license": "huggingface",
+    "open_weights": "openrouter",
+    "params_b": "huggingface",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": "llama3.1",
+  "name": "Llama 3.1 8B Instruct",
+  "open_weights": true,
+  "org": "Meta",
+  "params_b": 8.03,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.02,
+      "price_out": 0.04
+    },
+    {
+      "observed_at": "2026-11-24T15:22:34.479460Z",
+      "price_in": 0.05,
+      "price_out": 0.08
+    }
+  ],
+  "price_in": 0.05,
+  "price_out": 0.08,
+  "released_at": "2024-07-23",
+  "slug": "llama-3.1-8b-instruct",
+  "source_url": "https://openrouter.ai/meta-llama/llama-3.1-8b-instruct",
+  "summary_sr": null,
+  "verified": false
+}

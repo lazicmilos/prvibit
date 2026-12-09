@@ -1,0 +1,35 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Hy4",
+  "open_weights": true,
+  "org": "Tencent",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.417,
+      "price_out": 1.2505
+    },
+    {
+      "observed_at": "2026-12-05T13:53:21.746505Z",
+      "price_in": 0.834,
+      "price_out": 2.501
+    }
+  ],
+  "price_in": 0.834,
+  "price_out": 2.501,
+  "released_at": "2026-11-04",
+  "slug": "hy4",
+  "source_url": "https://openrouter.ai/tencent/hy4",
+  "summary_sr": null,
+  "verified": false
+}

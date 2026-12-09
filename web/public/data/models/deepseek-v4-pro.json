@@ -1,0 +1,122 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "license": "huggingface",
+    "open_weights": "openrouter",
+    "params_b": "huggingface",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": "mit",
+  "name": "DeepSeek V4 Pro 0423",
+  "open_weights": true,
+  "org": "DeepSeek",
+  "params_b": 1598.84,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.95526,
+      "price_out": 1.91052
+    },
+    {
+      "observed_at": "2026-11-11T19:29:49.098420Z",
+      "price_in": 0.88044,
+      "price_out": 1.76088
+    },
+    {
+      "observed_at": "2026-11-12T13:21:04.319789Z",
+      "price_in": 0.894012,
+      "price_out": 1.788024
+    },
+    {
+      "observed_at": "2026-11-13T12:41:25.628336Z",
+      "price_in": 0.9,
+      "price_out": 1.5
+    },
+    {
+      "observed_at": "2026-11-24T15:22:34.479460Z",
+      "price_in": 1.28,
+      "price_out": 2.56
+    },
+    {
+      "observed_at": "2026-11-25T15:03:46.385028Z",
+      "price_in": 0.80954,
+      "price_out": 1.5464
+    },
+    {
+      "observed_at": "2026-11-26T14:33:36.387658Z",
+      "price_in": 0.855302,
+      "price_out": 1.5228
+    },
+    {
+      "observed_at": "2026-11-27T14:27:54.988119Z",
+      "price_in": 0.827984,
+      "price_out": 1.5381
+    },
+    {
+      "observed_at": "2026-11-28T13:43:52.913789Z",
+      "price_in": 0.89,
+      "price_out": 1.5069
+    },
+    {
+      "observed_at": "2026-11-30T16:18:08.851607Z",
+      "price_in": 0.8012,
+      "price_out": 1.5687
+    },
+    {
+      "observed_at": "2026-12-01T23:16:52.616713Z",
+      "price_in": 0.72515,
+      "price_out": 1.5228
+    },
+    {
+      "observed_at": "2026-12-03T04:25:07.666572Z",
+      "price_in": 0.888188,
+      "price_out": 1.5082
+    },
+    {
+      "observed_at": "2026-12-04T05:37:58.542818Z",
+      "price_in": 0.89,
+      "price_out": 1.5069
+    },
+    {
+      "observed_at": "2026-12-05T13:53:21.746505Z",
+      "price_in": 0.89,
+      "price_out": 1.585
+    },
+    {
+      "observed_at": "2026-12-06T14:00:28.258619Z",
+      "price_in": 0.89,
+      "price_out": 1.5069
+    },
+    {
+      "observed_at": "2026-12-07T16:27:18.820151Z",
+      "price_in": 0.79782,
+      "price_out": 1.564
+    },
+    {
+      "observed_at": "2026-12-08T16:02:00.905302Z",
+      "price_in": 0.80796,
+      "price_out": 1.564
+    },
+    {
+      "observed_at": "2026-12-09T18:32:43.803040Z",
+      "price_in": 0.74712,
+      "price_out": 1.5075
+    },
+    {
+      "observed_at": "2026-12-09T23:39:30.629692Z",
+      "price_in": 0.62544,
+      "price_out": 1.5075
+    }
+  ],
+  "price_in": 0.62544,
+  "price_out": 1.5075,
+  "released_at": "2026-04-24",
+  "slug": "deepseek-v4-pro",
+  "source_url": "https://openrouter.ai/deepseek/deepseek-v4-pro",
+  "summary_sr": null,
+  "verified": false
+}

@@ -1,0 +1,100 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Qwen3.5-9B",
+  "open_weights": true,
+  "org": "Qwen",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.17,
+      "price_out": 0.25
+    },
+    {
+      "observed_at": "2026-11-12T13:21:04.319789Z",
+      "price_in": 0.114,
+      "price_out": 0.168
+    },
+    {
+      "observed_at": "2026-11-13T12:41:25.628336Z",
+      "price_in": 0.026,
+      "price_out": 0.039
+    },
+    {
+      "observed_at": "2026-11-14T11:48:38.526487Z",
+      "price_in": 0.17,
+      "price_out": 0.25
+    },
+    {
+      "observed_at": "2026-11-15T12:20:09.995227Z",
+      "price_in": 0.019,
+      "price_out": 0.027
+    },
+    {
+      "observed_at": "2026-11-16T13:11:53.961483Z",
+      "price_in": 0.076,
+      "price_out": 0.111
+    },
+    {
+      "observed_at": "2026-11-17T13:55:41.093344Z",
+      "price_in": 0.17,
+      "price_out": 0.25
+    },
+    {
+      "observed_at": "2026-11-18T13:31:10.988081Z",
+      "price_in": 0.154,
+      "price_out": 0.226
+    },
+    {
+      "observed_at": "2026-11-19T13:58:40.581142Z",
+      "price_in": 0.17,
+      "price_out": 0.25
+    },
+    {
+      "observed_at": "2026-11-26T14:33:36.387658Z",
+      "price_in": 0.1,
+      "price_out": 0.25
+    },
+    {
+      "observed_at": "2026-11-28T13:43:52.913789Z",
+      "price_in": 0.077,
+      "price_out": 0.113
+    },
+    {
+      "observed_at": "2026-11-29T13:50:51.223356Z",
+      "price_in": 0.081,
+      "price_out": 0.119
+    },
+    {
+      "observed_at": "2026-11-30T16:18:08.851607Z",
+      "price_in": 0.085,
+      "price_out": 0.125
+    },
+    {
+      "observed_at": "2026-12-07T16:27:18.820151Z",
+      "price_in": 0.084,
+      "price_out": 0.123
+    },
+    {
+      "observed_at": "2026-12-08T16:02:00.905302Z",
+      "price_in": 0.085,
+      "price_out": 0.125
+    }
+  ],
+  "price_in": 0.085,
+  "price_out": 0.125,
+  "released_at": "2026-03-10",
+  "slug": "qwen3.5-9b",
+  "source_url": "https://openrouter.ai/qwen/qwen3.5-9b",
+  "summary_sr": null,
+  "verified": false
+}

@@ -1,0 +1,35 @@
+{
+  "context_window": 131072,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "gpt-oss-safeguard-20b",
+  "open_weights": true,
+  "org": "OpenAI",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.075,
+      "price_out": 0.3
+    },
+    {
+      "observed_at": "2026-12-01T23:16:52.616713Z",
+      "price_in": 0.17,
+      "price_out": 0.36
+    }
+  ],
+  "price_in": 0.17,
+  "price_out": 0.36,
+  "released_at": "2025-10-29",
+  "slug": "gpt-oss-safeguard-20b",
+  "source_url": "https://openrouter.ai/openai/gpt-oss-safeguard-20b",
+  "summary_sr": null,
+  "verified": false
+}

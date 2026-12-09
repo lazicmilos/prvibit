@@ -1,0 +1,50 @@
+{
+  "context_window": 131072,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Muse Glimmer 30B",
+  "open_weights": true,
+  "org": "Meta",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.3,
+      "price_out": 1.2
+    },
+    {
+      "observed_at": "2026-11-17T13:55:41.093344Z",
+      "price_in": 0.35,
+      "price_out": 1.5
+    },
+    {
+      "observed_at": "2026-11-27T14:27:54.988119Z",
+      "price_in": 0.3,
+      "price_out": 1.2
+    },
+    {
+      "observed_at": "2026-12-03T04:25:07.666572Z",
+      "price_in": 0.25,
+      "price_out": 1.1
+    },
+    {
+      "observed_at": "2026-12-04T05:37:58.542818Z",
+      "price_in": 0.3,
+      "price_out": 1.2
+    }
+  ],
+  "price_in": 0.3,
+  "price_out": 1.2,
+  "released_at": "2026-08-09",
+  "slug": "muse-glimmer-30b",
+  "source_url": "https://openrouter.ai/meta/muse-glimmer-30b",
+  "summary_sr": null,
+  "verified": false
+}

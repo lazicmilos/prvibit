@@ -1,0 +1,41 @@
+{
+  "context_window": 163840,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "params_b": "huggingface",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "DeepSeek V3",
+  "open_weights": true,
+  "org": "DeepSeek",
+  "params_b": 684.49,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.32,
+      "price_out": 0.89
+    },
+    {
+      "observed_at": "2026-11-14T11:48:38.526487Z",
+      "price_in": 0.2574,
+      "price_out": 1.0287
+    },
+    {
+      "observed_at": "2026-12-06T14:00:28.258619Z",
+      "price_in": 0.32,
+      "price_out": 0.89
+    }
+  ],
+  "price_in": 0.32,
+  "price_out": 0.89,
+  "released_at": "2024-12-26",
+  "slug": "deepseek-chat",
+  "source_url": "https://openrouter.ai/deepseek/deepseek-chat",
+  "summary_sr": null,
+  "verified": false
+}

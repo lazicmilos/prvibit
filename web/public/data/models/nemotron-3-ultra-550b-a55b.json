@@ -1,0 +1,55 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Nemotron 3 Ultra",
+  "open_weights": true,
+  "org": "NVIDIA",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.6,
+      "price_out": 2.4
+    },
+    {
+      "observed_at": "2026-11-17T13:55:41.093344Z",
+      "price_in": 0.5,
+      "price_out": 2.2
+    },
+    {
+      "observed_at": "2026-11-29T13:50:51.223356Z",
+      "price_in": 0.5,
+      "price_out": 2.15
+    },
+    {
+      "observed_at": "2026-12-08T16:02:00.905302Z",
+      "price_in": 0.25,
+      "price_out": 2.0
+    },
+    {
+      "observed_at": "2026-12-09T18:32:43.803040Z",
+      "price_in": 0.6,
+      "price_out": 2.4
+    },
+    {
+      "observed_at": "2026-12-09T23:39:30.629692Z",
+      "price_in": 0.3,
+      "price_out": 1.2
+    }
+  ],
+  "price_in": 0.3,
+  "price_out": 1.2,
+  "released_at": "2026-06-04",
+  "slug": "nemotron-3-ultra-550b-a55b",
+  "source_url": "https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b",
+  "summary_sr": null,
+  "verified": false
+}

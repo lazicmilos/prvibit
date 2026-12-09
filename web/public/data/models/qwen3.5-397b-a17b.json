@@ -1,0 +1,40 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Qwen3.5 397B A17B",
+  "open_weights": true,
+  "org": "Qwen",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.6,
+      "price_out": 3.6
+    },
+    {
+      "observed_at": "2026-11-16T13:11:53.961483Z",
+      "price_in": 0.45,
+      "price_out": 3.0
+    },
+    {
+      "observed_at": "2026-11-26T14:33:36.387658Z",
+      "price_in": 0.5,
+      "price_out": 3.6
+    }
+  ],
+  "price_in": 0.5,
+  "price_out": 3.6,
+  "released_at": "2026-02-16",
+  "slug": "qwen3.5-397b-a17b",
+  "source_url": "https://openrouter.ai/qwen/qwen3.5-397b-a17b",
+  "summary_sr": null,
+  "verified": false
+}

@@ -1,0 +1,30 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Qwen3 VL 235B A22B Instruct",
+  "open_weights": true,
+  "org": "Qwen",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.21,
+      "price_out": 1.9
+    }
+  ],
+  "price_in": 0.21,
+  "price_out": 1.9,
+  "released_at": "2025-09-23",
+  "slug": "qwen3-vl-235b-a22b-instruct",
+  "source_url": "https://openrouter.ai/qwen/qwen3-vl-235b-a22b-instruct",
+  "summary_sr": null,
+  "verified": false
+}

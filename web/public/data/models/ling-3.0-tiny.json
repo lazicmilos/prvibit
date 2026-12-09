@@ -1,0 +1,30 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Ling 3.0 Tiny",
+  "open_weights": true,
+  "org": "inclusionAI",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.015,
+      "price_out": 0.045
+    }
+  ],
+  "price_in": 0.015,
+  "price_out": 0.045,
+  "released_at": "2026-08-06",
+  "slug": "ling-3.0-tiny",
+  "source_url": "https://openrouter.ai/inclusionai/ling-3.0-tiny",
+  "summary_sr": null,
+  "verified": false
+}

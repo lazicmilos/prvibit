@@ -1,0 +1,37 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "license": "huggingface",
+    "open_weights": "openrouter",
+    "params_b": "huggingface",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": "mit",
+  "name": "DeepSeek V4 Flash 0423",
+  "open_weights": true,
+  "org": "DeepSeek",
+  "params_b": 290.945,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.091,
+      "price_out": 0.182
+    },
+    {
+      "observed_at": "2026-11-11T12:15:18.326842Z",
+      "price_in": 0.09,
+      "price_out": 0.18
+    }
+  ],
+  "price_in": 0.09,
+  "price_out": 0.18,
+  "released_at": "2026-04-24",
+  "slug": "deepseek-v4-flash",
+  "source_url": "https://openrouter.ai/deepseek/deepseek-v4-flash",
+  "summary_sr": null,
+  "verified": false
+}

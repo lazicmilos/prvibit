@@ -1,0 +1,22 @@
+{
+  "context_window": null,
+  "events": [],
+  "field_sources": {
+    "license": "huggingface",
+    "open_weights": "huggingface",
+    "params_b": "huggingface"
+  },
+  "license": "apache-2.0",
+  "name": "Spark-X2.5-4B",
+  "open_weights": true,
+  "org": "XHToken",
+  "params_b": 4.112,
+  "price_history": [],
+  "price_in": null,
+  "price_out": null,
+  "released_at": null,
+  "slug": "spark-x2.5-4b",
+  "source_url": "https://huggingface.co/XHToken/Spark-X2.5-4B",
+  "summary_sr": null,
+  "verified": false
+}

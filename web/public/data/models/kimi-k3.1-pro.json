@@ -1,0 +1,65 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Kimi K3.1 Pro",
+  "open_weights": true,
+  "org": "MoonshotAI",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 2.0,
+      "price_out": 10.0
+    },
+    {
+      "observed_at": "2026-11-12T13:21:04.319789Z",
+      "price_in": 0.2375,
+      "price_out": 8.7856
+    },
+    {
+      "observed_at": "2026-11-13T12:41:25.628336Z",
+      "price_in": 2.0,
+      "price_out": 10.0
+    },
+    {
+      "observed_at": "2026-11-15T12:20:09.995227Z",
+      "price_in": 0.2403,
+      "price_out": 8.4023
+    },
+    {
+      "observed_at": "2026-11-19T13:58:40.581142Z",
+      "price_in": 0.253,
+      "price_out": 8.8
+    },
+    {
+      "observed_at": "2026-11-22T12:54:23.370850Z",
+      "price_in": 0.2403,
+      "price_out": 8.4023
+    },
+    {
+      "observed_at": "2026-11-29T13:50:51.223356Z",
+      "price_in": 0.253,
+      "price_out": 8.8
+    },
+    {
+      "observed_at": "2026-12-06T14:00:28.258619Z",
+      "price_in": 0.253,
+      "price_out": 8.1
+    }
+  ],
+  "price_in": 0.253,
+  "price_out": 8.1,
+  "released_at": "2026-10-23",
+  "slug": "kimi-k3.1-pro",
+  "source_url": "https://openrouter.ai/moonshotai/kimi-k3.1-pro",
+  "summary_sr": null,
+  "verified": false
+}

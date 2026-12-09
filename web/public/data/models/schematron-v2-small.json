@@ -1,0 +1,30 @@
+{
+  "context_window": 128000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Schematron V2 Small",
+  "open_weights": true,
+  "org": "Inference.net",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.05,
+      "price_out": 0.23
+    }
+  ],
+  "price_in": 0.05,
+  "price_out": 0.23,
+  "released_at": "2026-09-12",
+  "slug": "schematron-v2-small",
+  "source_url": "https://openrouter.ai/inference-net/schematron-v2-small",
+  "summary_sr": null,
+  "verified": false
+}

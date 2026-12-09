@@ -1,0 +1,60 @@
+{
+  "context_window": 131072,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Gemma 3 4B",
+  "open_weights": true,
+  "org": "Google",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.05,
+      "price_out": 0.1
+    },
+    {
+      "observed_at": "2026-11-22T12:54:23.370850Z",
+      "price_in": 0.04,
+      "price_out": 0.05
+    },
+    {
+      "observed_at": "2026-11-27T14:27:54.988119Z",
+      "price_in": 0.05,
+      "price_out": 0.1
+    },
+    {
+      "observed_at": "2026-11-28T13:43:52.913789Z",
+      "price_in": 0.04,
+      "price_out": 0.05
+    },
+    {
+      "observed_at": "2026-12-01T23:16:52.616713Z",
+      "price_in": 0.05,
+      "price_out": 0.1
+    },
+    {
+      "observed_at": "2026-12-08T16:02:00.905302Z",
+      "price_in": 0.04,
+      "price_out": 0.05
+    },
+    {
+      "observed_at": "2026-12-09T18:32:43.803040Z",
+      "price_in": 0.05,
+      "price_out": 0.1
+    }
+  ],
+  "price_in": 0.05,
+  "price_out": 0.1,
+  "released_at": "2025-03-13",
+  "slug": "gemma-3-4b-it",
+  "source_url": "https://openrouter.ai/google/gemma-3-4b-it",
+  "summary_sr": null,
+  "verified": false
+}

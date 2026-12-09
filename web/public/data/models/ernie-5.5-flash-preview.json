@@ -1,0 +1,35 @@
+{
+  "context_window": 1024000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "ERNIE-5.5-Flash-Preview",
+  "open_weights": true,
+  "org": "Baidu",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-11T12:15:18.326842Z",
+      "price_in": 0.0,
+      "price_out": 0.0
+    },
+    {
+      "observed_at": "2026-12-07T16:27:18.820151Z",
+      "price_in": 0.28,
+      "price_out": 1.13
+    }
+  ],
+  "price_in": 0.28,
+  "price_out": 1.13,
+  "released_at": "2026-11-10",
+  "slug": "ernie-5.5-flash-preview",
+  "source_url": "https://openrouter.ai/baidu/ernie-5.5-flash-preview",
+  "summary_sr": null,
+  "verified": false
+}

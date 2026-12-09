@@ -1,0 +1,32 @@
+{
+  "context_window": 16384,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "license": "huggingface",
+    "open_weights": "openrouter",
+    "params_b": "huggingface",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": "mit",
+  "name": "Phi 4",
+  "open_weights": true,
+  "org": "Microsoft",
+  "params_b": 14.66,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.07,
+      "price_out": 0.14
+    }
+  ],
+  "price_in": 0.07,
+  "price_out": 0.14,
+  "released_at": "2025-01-10",
+  "slug": "phi-4",
+  "source_url": "https://openrouter.ai/microsoft/phi-4",
+  "summary_sr": null,
+  "verified": false
+}

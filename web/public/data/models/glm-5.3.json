@@ -1,0 +1,47 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "license": "huggingface",
+    "open_weights": "openrouter",
+    "params_b": "huggingface",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": "other",
+  "name": "GLM 5.3",
+  "open_weights": true,
+  "org": "Z.ai",
+  "params_b": 753.33,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.0699,
+      "price_out": 1.4
+    },
+    {
+      "observed_at": "2026-11-13T12:41:25.628336Z",
+      "price_in": 0.084,
+      "price_out": 3.6
+    },
+    {
+      "observed_at": "2026-11-16T13:11:53.961483Z",
+      "price_in": 0.0699,
+      "price_out": 1.4
+    },
+    {
+      "observed_at": "2026-12-03T04:25:07.666572Z",
+      "price_in": 0.0697,
+      "price_out": 1.4
+    }
+  ],
+  "price_in": 0.0697,
+  "price_out": 1.4,
+  "released_at": "2026-08-18",
+  "slug": "glm-5.3",
+  "source_url": "https://openrouter.ai/z-ai/glm-5.3",
+  "summary_sr": null,
+  "verified": false
+}

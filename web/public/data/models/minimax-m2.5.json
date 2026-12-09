@@ -1,0 +1,57 @@
+{
+  "context_window": 65536,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "license": "huggingface",
+    "open_weights": "openrouter",
+    "params_b": "huggingface",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": "other",
+  "name": "MiniMax M2.5",
+  "open_weights": true,
+  "org": "MiniMax",
+  "params_b": 228.69,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.3,
+      "price_out": 1.2
+    },
+    {
+      "observed_at": "2026-11-11T12:15:18.326842Z",
+      "price_in": 0.27,
+      "price_out": 1.08
+    },
+    {
+      "observed_at": "2026-11-13T12:41:25.628336Z",
+      "price_in": 0.27,
+      "price_out": 0.95
+    },
+    {
+      "observed_at": "2026-11-16T13:11:53.961483Z",
+      "price_in": 0.295,
+      "price_out": 1.2
+    },
+    {
+      "observed_at": "2026-11-21T13:06:03.760442Z",
+      "price_in": 0.27,
+      "price_out": 0.95
+    },
+    {
+      "observed_at": "2026-11-25T15:03:46.385028Z",
+      "price_in": 0.3,
+      "price_out": 1.2
+    }
+  ],
+  "price_in": 0.3,
+  "price_out": 1.2,
+  "released_at": "2026-02-12",
+  "slug": "minimax-m2.5",
+  "source_url": "https://openrouter.ai/minimax/minimax-m2.5",
+  "summary_sr": null,
+  "verified": false
+}

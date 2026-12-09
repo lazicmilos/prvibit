@@ -1,0 +1,35 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Qwen4 35B A3B",
+  "open_weights": true,
+  "org": "Qwen",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-12-05T13:53:21.746505Z",
+      "price_in": 0.06,
+      "price_out": 0.36
+    },
+    {
+      "observed_at": "2026-12-09T18:32:43.803040Z",
+      "price_in": 0.024,
+      "price_out": 0.144
+    }
+  ],
+  "price_in": 0.024,
+  "price_out": 0.144,
+  "released_at": "2026-12-04",
+  "slug": "qwen4-35b-a3b",
+  "source_url": "https://openrouter.ai/qwen/qwen4-35b-a3b",
+  "summary_sr": null,
+  "verified": false
+}

@@ -1,0 +1,32 @@
+{
+  "context_window": 202752,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "license": "huggingface",
+    "open_weights": "openrouter",
+    "params_b": "huggingface",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": "mit",
+  "name": "GLM 4.6",
+  "open_weights": true,
+  "org": "Z.ai",
+  "params_b": 356.786,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.5,
+      "price_out": 2.0
+    }
+  ],
+  "price_in": 0.5,
+  "price_out": 2.0,
+  "released_at": "2025-09-30",
+  "slug": "glm-4.6",
+  "source_url": "https://openrouter.ai/z-ai/glm-4.6",
+  "summary_sr": null,
+  "verified": false
+}

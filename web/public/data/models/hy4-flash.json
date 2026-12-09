@@ -1,0 +1,35 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Hy4 flash",
+  "open_weights": true,
+  "org": "Tencent",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-17T13:55:41.093344Z",
+      "price_in": 0.035,
+      "price_out": 0.1405
+    },
+    {
+      "observed_at": "2026-11-30T16:18:08.851607Z",
+      "price_in": 0.07,
+      "price_out": 0.281
+    }
+  ],
+  "price_in": 0.07,
+  "price_out": 0.281,
+  "released_at": "2026-11-16",
+  "slug": "hy4-flash",
+  "source_url": "https://openrouter.ai/tencent/hy4-flash",
+  "summary_sr": null,
+  "verified": false
+}

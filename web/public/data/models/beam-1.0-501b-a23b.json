@@ -1,0 +1,50 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Beam 1.0 501B A23B",
+  "open_weights": true,
+  "org": "Reflection",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.3,
+      "price_out": 1.0
+    },
+    {
+      "observed_at": "2026-11-19T13:58:40.581142Z",
+      "price_in": 0.25,
+      "price_out": 1.0
+    },
+    {
+      "observed_at": "2026-11-26T14:33:36.387658Z",
+      "price_in": 0.3,
+      "price_out": 1.0
+    },
+    {
+      "observed_at": "2026-12-01T23:16:52.616713Z",
+      "price_in": 0.25,
+      "price_out": 1.0
+    },
+    {
+      "observed_at": "2026-12-04T05:37:58.542818Z",
+      "price_in": 0.3,
+      "price_out": 1.0
+    }
+  ],
+  "price_in": 0.3,
+  "price_out": 1.0,
+  "released_at": "2026-10-16",
+  "slug": "beam-1.0-501b-a23b",
+  "source_url": "https://openrouter.ai/reflection/beam-1.0-501b-a23b",
+  "summary_sr": null,
+  "verified": false
+}

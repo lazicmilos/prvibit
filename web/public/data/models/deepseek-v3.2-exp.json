@@ -1,0 +1,30 @@
+{
+  "context_window": 163840,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "DeepSeek V3.2 Exp",
+  "open_weights": true,
+  "org": "DeepSeek",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.27,
+      "price_out": 0.41
+    }
+  ],
+  "price_in": 0.27,
+  "price_out": 0.41,
+  "released_at": "2025-09-29",
+  "slug": "deepseek-v3.2-exp",
+  "source_url": "https://openrouter.ai/deepseek/deepseek-v3.2-exp",
+  "summary_sr": null,
+  "verified": false
+}

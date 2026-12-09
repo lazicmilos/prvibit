@@ -1,0 +1,29 @@
+{
+  "context_window": 261795,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Mi:dm K 3.0 Pro",
+  "open_weights": null,
+  "org": "KT",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-11T12:15:18.326842Z",
+      "price_in": 0.2,
+      "price_out": 0.8
+    }
+  ],
+  "price_in": 0.2,
+  "price_out": 0.8,
+  "released_at": "2026-11-05",
+  "slug": "midm-k-3.0-pro",
+  "source_url": "https://openrouter.ai/kt/midm-k-3.0-pro",
+  "summary_sr": null,
+  "verified": false
+}

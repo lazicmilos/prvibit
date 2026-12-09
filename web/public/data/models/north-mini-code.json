@@ -1,0 +1,30 @@
+{
+  "context_window": 256000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "North Mini Code",
+  "open_weights": true,
+  "org": "Cohere",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.0,
+      "price_out": 0.0
+    }
+  ],
+  "price_in": 0.0,
+  "price_out": 0.0,
+  "released_at": "2026-06-17",
+  "slug": "north-mini-code",
+  "source_url": "https://openrouter.ai/cohere/north-mini-code",
+  "summary_sr": null,
+  "verified": false
+}

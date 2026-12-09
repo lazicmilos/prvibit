@@ -1,0 +1,30 @@
+{
+  "context_window": 1024000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "UnslopNemo 12B",
+  "open_weights": true,
+  "org": "TheDrummer",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.4,
+      "price_out": 0.4
+    }
+  ],
+  "price_in": 0.4,
+  "price_out": 0.4,
+  "released_at": "2024-11-08",
+  "slug": "unslopnemo-12b",
+  "source_url": "https://openrouter.ai/thedrummer/unslopnemo-12b",
+  "summary_sr": null,
+  "verified": false
+}

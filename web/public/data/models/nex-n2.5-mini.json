@@ -1,0 +1,30 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Nex-N2.5-Mini",
+  "open_weights": true,
+  "org": "Nex AGI",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.025,
+      "price_out": 0.1
+    }
+  ],
+  "price_in": 0.025,
+  "price_out": 0.1,
+  "released_at": "2026-09-08",
+  "slug": "nex-n2.5-mini",
+  "source_url": "https://openrouter.ai/nex-agi/nex-n2.5-mini",
+  "summary_sr": null,
+  "verified": false
+}
