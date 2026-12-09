@@ -1,4 +1,4 @@
-# AI Tracker (radni naziv)
+# Prvi bit
 
 Tracker AI modela i dnevni feed tech vesti na srpskom. Pipeline se pokreće jednom dnevno,
 prikuplja podatke iz izvora, i (od faze F5) izvozi statički sajt. Specifikacija je u
