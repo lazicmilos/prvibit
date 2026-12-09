@@ -1,4 +1,5 @@
 import pytest
+from conftest import write_snapshot
 from test_identity import SLUG_CASES
 
 from aitracker.config import PIPELINE_ROOT
@@ -92,17 +93,54 @@ def test_migracija_004_ne_dira_ispravan_slug_i_razresava_sudare(conn: Conn) -> N
 def test_migrate_ne_vidi_schema_migrations_iz_seme_dalje_u_search_path(conn: Conn) -> None:
     # Šema fixture-a je migrirana; nova šema ispred nje u search_path mora dobiti svoje tabele.
     # Pre ispravke je to_regclass nalazio tuđu schema_migrations, pa su upisi išli u tu šemu.
-    outer = conn.execute("SELECT current_schema()").fetchone()
-    assert outer is not None
-    inner = f"{outer[0]}_unutra"
+    outer = _current(conn)
+    path = conn.execute("SHOW search_path").fetchone()
+    assert path is not None
+    inner = f"{outer}_unutra"
     conn.execute(f"CREATE SCHEMA {inner}")  # noqa: S608 — ime je izvedeno iz generisanog
     try:
-        conn.execute(f"SET search_path TO {inner}, {outer[0]}, public")  # noqa: S608
+        conn.execute(f"SET search_path TO {inner}, {path[0]}")  # noqa: S608
         assert migrate(conn) == ALL_MIGRATIONS
         rows = conn.execute(
             "SELECT tablename FROM pg_tables WHERE schemaname = %s", (inner,)
         ).fetchall()
         assert {row[0] for row in rows} == TABLES
     finally:
-        conn.execute(f"SET search_path TO {outer[0]}, public")  # noqa: S608
+        conn.execute(f"SET search_path TO {path[0]}")  # noqa: S608
         conn.execute(f"DROP SCHEMA {inner} CASCADE")  # noqa: S608
+
+
+@pytest.mark.db
+def test_conn_radi_samo_u_privremenoj_semi(conn: Conn) -> None:
+    schema = _current(conn)
+    assert schema.startswith("test_")
+    # Nijedna tabela aplikacije se ne razrešava van privremene šeme.
+    for table in TABLES:
+        row = conn.execute(
+            "SELECT relnamespace::regnamespace::text FROM pg_class WHERE oid = %s::regclass",
+            (table,),
+        ).fetchone()
+        assert row == (schema,), table
+
+
+@pytest.mark.db
+def test_write_snapshot_hvata_upis_i_novu_tabelu(conn: Conn) -> None:
+    # Isti detektor koji fixture `conn` primenjuje na `public` posle svakog testa.
+    schema = f"{_current(conn)}_guard"
+    try:
+        conn.execute(f"CREATE SCHEMA {schema}")  # noqa: S608
+        empty = write_snapshot(conn, schema)
+        conn.execute(f"CREATE TABLE {schema}.t (x int)")  # noqa: S608
+        created = write_snapshot(conn, schema)
+        conn.execute(f"INSERT INTO {schema}.t VALUES (1)")  # noqa: S608
+        written = write_snapshot(conn, schema)
+
+        assert empty == [] and created == [("t", 0)] and written == [("t", 1)]
+    finally:
+        conn.execute(f"DROP SCHEMA IF EXISTS {schema} CASCADE")  # noqa: S608
+
+
+def _current(conn: Conn) -> str:
+    row = conn.execute("SELECT current_schema()").fetchone()
+    assert row is not None
+    return str(row[0])

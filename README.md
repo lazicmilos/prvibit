@@ -130,7 +130,9 @@ uv run ruff check . && uv run mypy
 
 Testovi ne pristupaju mreži: rade nad stvarnim odgovorima izvora sačuvanim u
 `pipeline/tests/fixtures/`. Testovi označeni sa `db` traže `TEST_DATABASE_URL` (rade u privremenoj
-šemi koju brišu za sobom) i preskaču se ako promenljiva nije postavljena.
+šemi koju brišu za sobom) i preskaču se ako promenljiva nije postavljena. Mogu da dele bazu sa
+`DATABASE_URL`: tabele iz `public` ne čitaju, a test koji bilo šta upiše u `public` pada (traži
+Postgres 15+ zbog `pg_stat_force_next_flush`).
 
 ## Struktura
 
