@@ -164,13 +164,48 @@ web/
   src/lib/                tipovi izvoza, čitanje podataka, filteri, formatiranje
   fixtures/data/          mali izvoz za CI build
 eval/                     šabloni i skripte za evaluaciju (oznake unosi vlasnik)
-.github/workflows/        ci.yml (ruff, mypy, pytest; ESLint, tsc, build sajta), daily.yml (cron 05:00 UTC)
+.github/workflows/        ci.yml (ruff, mypy, pytest; ESLint, tsc, build sajta), daily.yml (cron 05:00 UTC: pipeline, commit izvoza, deploy)
 ```
 
 ## Dnevno pokretanje (GitHub Actions)
 
 `daily.yml` traži secret `DATABASE_URL` (Postgres 16 sa `pgvector` ekstenzijom, npr. Neon).
-`schedule` radi samo sa podrazumevane grane repozitorijuma.
+`schedule` radi samo sa podrazumevane grane repozitorijuma; ručno pokretanje
+(`workflow_dispatch`) sa druge grane se preskače.
+
+Tok jednog pokretanja:
+
+1. posao `run`: pipeline (`python -m aitracker.run`). Ako pokretanje završi kao `failed`,
+   posao pada i ništa dalje se ne radi; `partial` ide dalje;
+2. isti posao commituje izmene u `web/public/data/` kao `github-actions[bot]` i pushuje ih na
+   podrazumevanu granu (bez izmena nema commita);
+3. posao `deploy`: checkout tačno tog commita, `npm ci && npm run build` (Node 22) i
+   `wrangler pages deploy web/out` na Cloudflare Pages.
+
+Pokretanja se ne preklapaju (`concurrency`), pa deploy uvek ide redom. Push sa `GITHUB_TOKEN`
+ne pokreće druge workflow-e (CI se ne vrti nad commitom podataka). Ako je podrazumevana grana
+zaštićena pravilom koje traži PR, `github-actions[bot]` mora biti izuzet, inače push pada.
+
+### Deploy na Cloudflare Pages (jednom, ručno)
+
+Deploy je isključen dok ne postoji promenljiva `CLOUDFLARE_PAGES_PROJECT`; pipeline do tada
+radi i commituje podatke kao i pre.
+
+1. **Pages projekat (Direct Upload, bez povezivanja sa Git-om).** Najkraće iz terminala:
+   `npx wrangler login`, pa
+   `npx wrangler pages project create aitracker --production-branch=main`
+   (ili u dashboard-u, Workers & Pages, kao Pages projekat sa direktnim uploadom; ne birati
+   „Connect to Git“, jer build radi GitHub Actions). Produkciona grana
+   projekta mora biti ista kao podrazumevana grana repozitorijuma, inače svaki deploy postaje
+   preview. Sajt je na `https://<ime>.pages.dev`; domen se dodaje kasnije (Custom domains).
+2. **API token sa minimalnim pravima.** My Profile → API Tokens → Create Token → Custom token;
+   Permissions: *Account → Cloudflare Pages → Edit*; Account Resources: samo vaš nalog.
+   Ništa drugo nije potrebno (ni zona ni DNS).
+3. **Account ID.** Na početnoj strani naloga (Account home) ili u URL-u dashboard-a.
+4. **GitHub** (Settings → Secrets and variables → Actions):
+   - Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`;
+   - Variables: `CLOUDFLARE_PAGES_PROJECT` = ime projekta iz koraka 1.
+5. Actions → Dnevni pipeline → Run workflow, pa proveriti link iz loga koraka deploy.
 
 ## Kako doprineti
 
