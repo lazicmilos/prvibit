@@ -193,12 +193,37 @@ radi i commituje podatke kao i pre.
 
 1. **Pages projekat (Direct Upload, bez povezivanja sa Git-om; izbor se kasnije ne menja).**
    Iz terminala (Node 18+): `npx wrangler login`, pa `npx wrangler pages project create`, koji
-   pita ime projekta i produkcionu granu: upisati `main`. Dashboard (Workers & Pages → Create
-   application → Drag and drop your files) ne nudi izbor produkcione grane, zato terminal.
-   Produkciona grana mora biti ista kao podrazumevana grana repozitorijuma, inače svaki deploy
-   postaje preview (ispravka preko API-ja: `PATCH .../accounts/{id}/pages/projects/{ime}` sa
-   `{"production_branch": "main"}`). Sajt je na `https://<ime>.pages.dev`; domen se dodaje
-   kasnije (Custom domains). Postupak proveren u Cloudflare dokumentaciji 9. 12. 2026.
+   pita ime projekta i produkcionu granu: **upisati `main`**, ne prihvatati ponuđenu vrednost.
+   Dashboard (Workers & Pages → Create application → Drag and drop your files) ne nudi izbor
+   produkcione grane, zato terminal.
+
+   Produkciona grana mora biti ista kao grana iz koraka deploy (`main`). Inače je svaki deploy
+   preview: radi samo `https://main.<ime>.pages.dev`, a `https://<ime>.pages.dev` vraća
+   Cloudflare stranu „Deployment Not Found“. Za Direct Upload projekat grana se **ne može**
+   promeniti u dashboard-u, samo preko API-ja (token iz koraka 2 je dovoljan, traži *Pages Write*):
+
+   ```bash
+   curl -X PATCH "https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/pages/projects/<ime>" \
+     -H "Authorization: Bearer <API_TOKEN>" -H "Content-Type: application/json" \
+     --data '{"production_branch":"main"}'
+   ```
+
+   U Windows PowerShell-u (verzija 5.1 kvari navodnike u JSON-u koji se prosleđuje `curl.exe`):
+
+   ```powershell
+   Invoke-RestMethod -Method Patch -Uri "https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/pages/projects/<ime>" -Headers @{ Authorization = "Bearer <API_TOKEN>" } -ContentType "application/json" -Body '{"production_branch":"main"}'
+   ```
+
+   Ako je projekat napravljen preko „Connect to Git“, to nije Direct Upload: Cloudflare tada sam
+   gradi svaki push (provera „Cloudflare Pages“ na PR-ovima), a taj build ne pravi ovaj sajt.
+   Tada u dashboard-u (projekat → Settings → Build → Branch control) postaviti produkcionu
+   granu `main`, isključiti automatske produkcione deploye i za preview grane izabrati *None*,
+   da jedini deploy ostane onaj iz workflow-a.
+
+   Odgovor na PATCH treba da ima `success: true`; posle toga ponovo pokrenuti deploy, jer se postojeći preview ne prebacuje
+   u produkciju. Sajt je na `https://<ime>.pages.dev`; domen se dodaje kasnije (Custom
+   domains). Postupak proveren u Cloudflare dokumentaciji (Direct Upload, Branch build
+   controls, Update Project) 9. 12. 2026.
 2. **API token sa minimalnim pravima.** My Profile → API Tokens → Create Token → Custom token;
    Permissions: *Account → Cloudflare Pages → Edit*; Account Resources: samo vaš nalog.
    Ništa drugo nije potrebno (ni zona ni DNS).
