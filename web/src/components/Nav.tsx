@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   { href: "/modeli/", label: "Modeli" },
   { href: "/uporedi/", label: "Uporedi" },
+  { href: "/arhiva/", label: "Arhiva" },
+  { href: "/kako-radi/", label: "Kako radi" },
 ] as const;
 
 export function Nav() {

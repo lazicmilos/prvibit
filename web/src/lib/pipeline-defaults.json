@@ -1,0 +1,10 @@
+{
+  "sources_file_keys": ["lookback_hours", "org_aliases", "sources"],
+  "source_keys": ["enabled", "fulltext", "kind", "min_likes", "min_points", "name", "role", "url", "weight"],
+  "source": { "weight": 1.0, "enabled": true },
+  "ranking_file_keys": ["cluster", "feed"],
+  "feed": { "tau_hours": 24, "max_per_day": 10, "max_per_category": 4, "min_score": 0.3 },
+  "llm_file_keys": ["judge", "summary"],
+  "llm_choice_keys": ["model", "reasoning_effort"],
+  "llm": { "summary": "openai/gpt-6-luna-pro", "judge": "google/gemini-4-carbon" }
+}

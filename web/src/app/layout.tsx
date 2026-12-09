@@ -42,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               {meta.last_run_status === "partial" && " (poslednje pokretanje nije obradilo sve izvore)"}.
             </p>
             <p>
+              Naslove i sažetke na srpskom piše AI: <Link href="/kako-radi/">kako radi</Link>.
               Izvorni kod: <a href={REPO_URL}>GitHub</a>.
             </p>
           </div>
