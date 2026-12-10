@@ -68,10 +68,15 @@
       "observed_at": "2026-12-09T18:32:43.803040Z",
       "price_in": 0.0825,
       "price_out": 0.33
+    },
+    {
+      "observed_at": "2026-12-10T00:54:20.680223Z",
+      "price_in": 0.132,
+      "price_out": 0.528
     }
   ],
-  "price_in": 0.0825,
-  "price_out": 0.33,
+  "price_in": 0.132,
+  "price_out": 0.528,
   "released_at": "2026-07-06",
   "slug": "hy3",
   "source_url": "https://openrouter.ai/tencent/hy3",

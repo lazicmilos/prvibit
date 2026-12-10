@@ -115,10 +115,15 @@
       "observed_at": "2026-12-09T23:50:27.109146Z",
       "price_in": 0.6153,
       "price_out": 1.5075
+    },
+    {
+      "observed_at": "2026-12-10T00:54:20.680223Z",
+      "price_in": 0.59502,
+      "price_out": 1.5286
     }
   ],
-  "price_in": 0.6153,
-  "price_out": 1.5075,
+  "price_in": 0.59502,
+  "price_out": 1.5286,
   "released_at": "2026-04-24",
   "slug": "deepseek-v4-pro",
   "source_url": "https://openrouter.ai/deepseek/deepseek-v4-pro",

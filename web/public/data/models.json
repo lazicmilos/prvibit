@@ -500,8 +500,8 @@
     "open_weights": true,
     "org": "DeepSeek",
     "params_b": 1598.84,
-    "price_in": 0.6153,
-    "price_out": 1.5075,
+    "price_in": 0.59502,
+    "price_out": 1.5286,
     "released_at": "2026-04-24",
     "slug": "deepseek-v4-pro",
     "verified": false
@@ -2073,8 +2073,8 @@
     "open_weights": true,
     "org": "Tencent",
     "params_b": null,
-    "price_in": 0.0825,
-    "price_out": 0.33,
+    "price_in": 0.132,
+    "price_out": 0.528,
     "released_at": "2026-07-06",
     "slug": "hy3",
     "verified": false
@@ -3165,8 +3165,8 @@
     "open_weights": true,
     "org": "NVIDIA",
     "params_b": null,
-    "price_in": 0.06,
-    "price_out": 0.16,
+    "price_in": 0.025,
+    "price_out": 0.1,
     "released_at": "2026-08-11",
     "slug": "nemotron-3.5-lightning",
     "verified": false
