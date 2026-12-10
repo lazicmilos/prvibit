@@ -69,7 +69,8 @@ function Select({ label, value, onChange, children }: {
 /** Filteri iz URL-a (FR-007, SPEC 12.2); izmena filtera menja URL bez nove stavke u istoriji. */
 export function ModelExplorer({ models }: { models: ModelListItem[] }) {
   const router = useRouter();
-  const pathname = usePathname();
+  // Završna kosa crta: `skipTrailingSlashRedirect` je ne dodaje sam (next.config.ts).
+  const pathname = usePathname().replace(/\/?$/, "/");
   const query = useSearchParams().toString();
   const filters = useMemo(() => parseFilters(new URLSearchParams(query)), [query]);
   return (
@@ -108,7 +109,10 @@ function ModelBrowser({ models, filters, onChange, interactive }: {
   interactive: boolean;
 }) {
   const [selected, setSelected] = useState<string[]>([]);
-  const [limit, setLimit] = useState(PAGE_SIZE);
+  // „Prikaži još“ važi za filtere za koje je kliknuto; nov filter ili sortiranje kreće od
+  // PAGE_SIZE, inače bi proširena tabela vratila cenu hidratacije svih redova.
+  const [expanded, setExpanded] = useState<{ filters: Filters; limit: number } | null>(null);
+  const limit = expanded?.filters === filters ? expanded.limit : PAGE_SIZE;
 
   const orgs = withCurrent(useMemo(() => distinct(models, (m) => m.org), [models]), filters.org);
   const licenses = withCurrent(
@@ -226,7 +230,7 @@ function ModelBrowser({ models, filters, onChange, interactive }: {
           type="button"
           className="rounded border border-neutral-400 px-3 py-1.5 text-sm dark:border-neutral-600"
           disabled={!interactive}
-          onClick={() => setLimit((n) => n + PAGE_SIZE)}
+          onClick={() => setExpanded({ filters, limit: limit + PAGE_SIZE })}
         >
           Prikaži još {Math.min(PAGE_SIZE, shown.length - limit)} (prikazano {limit} od {shown.length})
         </button>

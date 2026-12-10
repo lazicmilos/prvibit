@@ -7,11 +7,17 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { parse } from "yaml";
+import { parse as parseYaml } from "yaml";
 
 import DEFAULTS from "./pipeline-defaults.json" with { type: "json" };
 
 export class ConfigError extends Error {}
+
+// Pipeline čita YAML preko PyYAML-a (YAML 1.1: `yes`/`no`/`on`/`off` su bool), pa i sajt.
+const parse = (text: string): unknown => parseYaml(text, { version: "1.1" });
+
+// Ključ koji nedostaje dobija podrazumevanu vrednost; eksplicitan `null` Pydantic odbija.
+const orDefault = <T>(value: unknown, def: T | undefined): unknown => (value === undefined ? def : value);
 
 export interface SourceConfig {
   name: string;
@@ -43,7 +49,7 @@ function object(value: unknown, where: string, keys: readonly string[]): Obj {
 function number(o: Obj, key: string, where: string, rule: {
   def?: number; int?: boolean; gt?: number; ge?: number; le?: number;
 }): number {
-  const value = o[key] ?? rule.def;
+  const value = orDefault(o[key], rule.def);
   const ok = typeof value === "number" && Number.isFinite(value)
     && (!rule.int || Number.isInteger(value))
     && (rule.gt === undefined || value > rule.gt) && (rule.ge === undefined || value >= rule.ge)
@@ -61,7 +67,7 @@ function text<T extends string>(o: Obj, key: string, where: string, oneOf?: read
 }
 
 function flag(o: Obj, key: string, where: string, def: boolean): boolean {
-  const value = o[key] ?? def;
+  const value = orDefault(o[key], def);
   if (typeof value !== "boolean") throw new ConfigError(`${where}.${key}: očekivano true/false`);
   return value;
 }
@@ -86,7 +92,7 @@ export function parseSources(yamlText: string): SourceConfig[] {
 export function parseFeedConfig(yamlText: string): FeedConfig {
   const file = object(parse(yamlText), "ranking.yaml", DEFAULTS.ranking_file_keys);
   const where = "ranking.yaml: feed";
-  const f = object(file.feed ?? {}, where, Object.keys(DEFAULTS.feed));
+  const f = object(file.feed === undefined ? {} : file.feed, where, Object.keys(DEFAULTS.feed));
   const d = DEFAULTS.feed;
   return {
     tau_hours: number(f, "tau_hours", where, { def: d.tau_hours, gt: 0 }),

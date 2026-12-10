@@ -10,7 +10,7 @@
 // modele ne briše, pa 1000 ostavlja ~2x rezerve za rast tokom v1.
 // Vrednosti su determinističke (seed), raspodele grubo prate OpenRouter odgovor
 // (~65 organizacija, ~3% besplatnih, ~40% sa otvorenim težinama).
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const [outDir, modelArg = "1000", dayArg = "60"] = process.argv.slice(2);
@@ -92,13 +92,23 @@ models.sort((a, b) => a.slug.localeCompare(b.slug));
 const dates = [];
 const eventsBySlug = new Map();
 let eventId = 1;
+// Briše se samo prazan dir ili izvoz koji je napravila ova skripta (oznaka MARKER), da pogrešan
+// argument (npr. `fixtures/data` ili `public/data`) ne obriše commitovane ili prave podatke.
+const MARKER = ".large-fixture";
+if (existsSync(outDir) && readdirSync(outDir).length > 0 && !existsSync(path.join(outDir, MARKER))) {
+  console.error(`${outDir} nije prazan i nije ga napravila ova skripta; izaberi drugi dir.`);
+  process.exit(2);
+}
 rmSync(outDir, { recursive: true, force: true });
+mkdirSync(outDir, { recursive: true });
+writeFileSync(path.join(outDir, MARKER), "");
 for (let d = 0; d < DAYS; d++) {
   const date = isoDay(END - d * DAY);
   dates.push(date);
   const events = Array.from({ length: 8 + Math.floor(rand() * 5) }, () => {
     const id = eventId++;
-    const linked = chance(0.2) ? Array.from({ length: 1 + Math.floor(rand() * 3) }, () => pick(models)) : [];
+    // Bez ponavljanja: izvoz navodi svaki model jednom po događaju (i događaj jednom po modelu).
+    const linked = [...new Set(chance(0.2) ? Array.from({ length: 1 + Math.floor(rand() * 3) }, () => pick(models)) : [])];
     const title = `Događaj ${id}: ${pick(FAMILIES)} ${pick(["donosi", "pojeftinio", "najavio", "objavio"])} novu verziju`;
     for (const m of linked) {
       const list = eventsBySlug.get(m.slug) ?? [];
@@ -117,7 +127,7 @@ for (let d = 0; d < DAYS; d++) {
         title: `Source headline for event ${id}`,
         published_at: chance(0.9) ? isoMoment(END - d * DAY - Math.floor(rand() * DAY)) : null,
       })),
-      models: [...new Map(linked.map((m) => [m.slug, { slug: m.slug, name: m.name }])).values()],
+      models: linked.map((m) => ({ slug: m.slug, name: m.name })),
     };
   });
   write(`feed/${date}.json`, events);

@@ -44,6 +44,10 @@ const { values: args } = parseArgs({
   },
 });
 const RUNS = Number(args.runs);
+if (!Number.isInteger(RUNS) || RUNS < 1) {
+  console.error(`--runs mora biti pozitivan ceo broj, ne ${args.runs}.`);
+  process.exit(2);
+}
 const ROOT = path.resolve(args.dir);
 if (!existsSync(path.join(ROOT, "modeli/index.html"))) {
   console.error(`Nema ${ROOT}/modeli/index.html: prvo npm run build.`);
@@ -56,6 +60,12 @@ const firstModels = [...readFileSync(path.join(ROOT, "modeli/index.html"), "utf8
   .matchAll(/href="\/modeli\/([a-z0-9.-]+)\/?"/g)].map((m) => m[1]);
 const firstDate = readFileSync(path.join(ROOT, "arhiva/index.html"), "utf8")
   .match(/href="\/arhiva\/(\d{4}-\d{2}-\d{2})\/"/)?.[1];
+// Stranica koja ne postoji daje 404 stranu, koja može dobiti dobru ocenu: bez ovoga bi izveštaj
+// izgledao ispravno, a merio pogrešnu stranicu.
+if (!args.page && (firstModels.length < 2 || !firstDate)) {
+  console.error("Izvoz treba bar 2 modela i 1 dan feeda (npm run fixture:large); ili zadaj --page.");
+  process.exit(2);
+}
 const ALL_PAGES = [
   "/modeli/",
   "/",
@@ -71,8 +81,15 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
   ".ico": "image/x-icon", ".woff2": "font/woff2", ".png": "image/png" };
 
 const server = createServer((req, res) => {
-  let file = path.join(ROOT, decodeURIComponent(new URL(req.url, "http://x").pathname));
-  if (!file.startsWith(ROOT)) return res.writeHead(403).end();
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  } catch {
+    return res.writeHead(400).end(); // npr. `%E0`: bez ovoga bi izuzetak srušio celo merenje
+  }
+  let file = path.join(ROOT, pathname);
+  // Sa separatorom: inače bi `/../out2/x` prošao proveru jer `.../out2` počinje sa `.../out`.
+  if (file !== ROOT && !file.startsWith(ROOT + path.sep)) return res.writeHead(403).end();
   if (existsSync(file) && statSync(file).isDirectory()) file = path.join(file, "index.html");
   if (!existsSync(file)) {
     res.writeHead(404, { "content-type": TYPES[".html"] });

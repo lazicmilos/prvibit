@@ -32,7 +32,8 @@ export function parseSlugs(raw: string | null): string[] {
 /** Poređenje 2–3 modela preko `?m=` (FR-009); lista modela dolazi iz build-a, kao na `/modeli`. */
 export function Compare({ models }: { models: ModelListItem[] }) {
   const router = useRouter();
-  const pathname = usePathname();
+  // Završna kosa crta: `skipTrailingSlashRedirect` je ne dodaje sam (next.config.ts).
+  const pathname = usePathname().replace(/\/?$/, "/");
   const slugs = parseSlugs(useSearchParams().get("m"));
   const pickerId = useId();
 

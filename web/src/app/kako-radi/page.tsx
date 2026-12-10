@@ -51,15 +51,18 @@ export default function HowItWorksPage() {
       <section aria-labelledby="izvori" className="space-y-3">
         <h2 id="izvori">Izvori</h2>
         <ul className="space-y-1">
-          {sources.map((s) => (
-            <li key={s.name}>
-              <a href={sourceHome(s.name, s.url)} rel="noopener">{sourceLabel(s.name)}</a>
-              <span className="muted"> · {ROLES[s.role]}</span>
-              {s.role !== "tracker" && s.role !== "signal" && (
-                <span className="muted"> · težina {formatNumber(s.weight)}</span>
-              )}
-            </li>
-          ))}
+          {sources.map((s) => {
+            const home = sourceHome(s.name, s.url);
+            return (
+              <li key={s.name}>
+                {home ? <a href={home} rel="noopener">{sourceLabel(s.name)}</a> : sourceLabel(s.name)}
+                <span className="muted"> · {ROLES[s.role]}</span>
+                {s.role !== "tracker" && s.role !== "signal" && (
+                  <span className="muted"> · težina {formatNumber(s.weight)}</span>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </section>
 

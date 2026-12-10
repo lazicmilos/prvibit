@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { formatContext, formatDay, formatMoment, formatPrice } from "./format.ts";
+import { formatContext, formatDay, formatMoment, formatPrice, sourceHome } from "./format.ts";
 
 test("datum po NFR-U-001", () => {
   assert.equal(formatDay("2026-11-10"), "10. 11. 2026.");
@@ -28,4 +28,12 @@ test("cena i context window", () => {
   assert.equal(formatContext(999_999), "1M");
   assert.equal(formatContext(999_499), "999K");
   assert.equal(formatContext(null), "—");
+});
+
+test("početna stranica izvora", () => {
+  assert.equal(sourceHome("techcrunch", "https://techcrunch.com/feed/"),
+               "https://techcrunch.com/category/artificial-intelligence/");
+  assert.equal(sourceHome("novi", "https://novi.example/rss.xml"), "https://novi.example");
+  assert.equal(sourceHome("novi", "feeds/novi.xml"), null);
+  assert.equal(sourceHome("novi", "ftp://novi.example/rss"), null);
 });
