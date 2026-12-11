@@ -23,10 +23,15 @@
       "observed_at": "2026-12-05T13:53:21.746505Z",
       "price_in": 0.95,
       "price_out": 4.0
+    },
+    {
+      "observed_at": "2026-12-11T21:32:18.132153Z",
+      "price_in": 0.65,
+      "price_out": 3.41
     }
   ],
-  "price_in": 0.95,
-  "price_out": 4.0,
+  "price_in": 0.65,
+  "price_out": 3.41,
   "released_at": "2026-04-20",
   "slug": "kimi-k2.6",
   "source_url": "https://openrouter.ai/moonshotai/kimi-k2.6",
