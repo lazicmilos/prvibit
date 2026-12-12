@@ -88,10 +88,15 @@
       "observed_at": "2026-12-08T16:02:00.905302Z",
       "price_in": 0.085,
       "price_out": 0.125
+    },
+    {
+      "observed_at": "2026-12-12T20:14:45.227604Z",
+      "price_in": 0.083,
+      "price_out": 0.122
     }
   ],
-  "price_in": 0.085,
-  "price_out": 0.125,
+  "price_in": 0.083,
+  "price_out": 0.122,
   "released_at": "2026-03-10",
   "slug": "qwen3.5-9b",
   "source_url": "https://openrouter.ai/qwen/qwen3.5-9b",
