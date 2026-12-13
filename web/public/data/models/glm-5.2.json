@@ -35,10 +35,15 @@
       "observed_at": "2026-12-01T23:16:52.616713Z",
       "price_in": 0.007,
       "price_out": 5.8
+    },
+    {
+      "observed_at": "2026-12-13T19:35:40.347272Z",
+      "price_in": 0.62,
+      "price_out": 2.42
     }
   ],
-  "price_in": 0.007,
-  "price_out": 5.8,
+  "price_in": 0.62,
+  "price_out": 2.42,
   "released_at": "2026-06-16",
   "slug": "glm-5.2",
   "source_url": "https://openrouter.ai/z-ai/glm-5.2",
