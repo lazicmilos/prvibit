@@ -38,10 +38,15 @@
       "observed_at": "2026-12-09T18:32:43.803040Z",
       "price_in": 0.06,
       "price_out": 0.24
+    },
+    {
+      "observed_at": "2026-12-14T21:45:40.983825Z",
+      "price_in": 0.075,
+      "price_out": 0.3
     }
   ],
-  "price_in": 0.06,
-  "price_out": 0.24,
+  "price_in": 0.075,
+  "price_out": 0.3,
   "released_at": "2026-11-21",
   "slug": "inkling-2-mini",
   "source_url": "https://openrouter.ai/thinkingmachines/inkling-2-mini",
