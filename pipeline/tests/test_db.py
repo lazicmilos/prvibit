@@ -1,8 +1,10 @@
+import psycopg
 import pytest
+from conftest import database_url, own_schema, writable_outside
 from test_identity import SLUG_CASES
 
 from aitracker.config import PIPELINE_ROOT
-from aitracker.db import Conn, migrate
+from aitracker.db import Conn, connect, migrate
 from aitracker.identity import normalize, slugify
 
 ALL_MIGRATIONS = [path.stem for path in sorted((PIPELINE_ROOT / "migrations").glob("*.sql"))]
@@ -92,17 +94,83 @@ def test_migracija_004_ne_dira_ispravan_slug_i_razresava_sudare(conn: Conn) -> N
 def test_migrate_ne_vidi_schema_migrations_iz_seme_dalje_u_search_path(conn: Conn) -> None:
     # Šema fixture-a je migrirana; nova šema ispred nje u search_path mora dobiti svoje tabele.
     # Pre ispravke je to_regclass nalazio tuđu schema_migrations, pa su upisi išli u tu šemu.
-    outer = conn.execute("SELECT current_schema()").fetchone()
-    assert outer is not None
-    inner = f"{outer[0]}_unutra"
-    conn.execute(f"CREATE SCHEMA {inner}")  # noqa: S608 — ime je izvedeno iz generisanog
+    outer = _current(conn)
+    path = conn.execute("SHOW search_path").fetchone()
+    assert path is not None
+    inner = f"{outer}_unutra"
+    own_schema(conn, inner)
     try:
-        conn.execute(f"SET search_path TO {inner}, {outer[0]}, public")  # noqa: S608
+        conn.execute(f"SET search_path TO {inner}, {path[0]}")  # noqa: S608
         assert migrate(conn) == ALL_MIGRATIONS
         rows = conn.execute(
             "SELECT tablename FROM pg_tables WHERE schemaname = %s", (inner,)
         ).fetchall()
         assert {row[0] for row in rows} == TABLES
     finally:
-        conn.execute(f"SET search_path TO {outer[0]}, public")  # noqa: S608
+        conn.execute(f"SET search_path TO {path[0]}")  # noqa: S608
         conn.execute(f"DROP SCHEMA {inner} CASCADE")  # noqa: S608
+
+
+@pytest.mark.db
+def test_conn_radi_samo_u_privremenoj_semi(conn: Conn) -> None:
+    schema = _current(conn)
+    assert schema.startswith("test_")
+    # Nijedna tabela aplikacije se ne razrešava van privremene šeme.
+    for table in TABLES:
+        row = conn.execute(
+            "SELECT relnamespace::regnamespace::text FROM pg_class WHERE oid = %s::regclass",
+            (table,),
+        ).fetchone()
+        assert row == (schema,), table
+
+
+@pytest.mark.db
+def test_conn_ne_moze_da_pise_u_public(conn: Conn) -> None:
+    # Ništa se ne upisuje: Postgres odbija upit pre izvršenja.
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        conn.execute("CREATE TABLE public.aitracker_guard_probe (x int)")
+
+
+@pytest.mark.db
+def test_conn_ne_moze_da_pise_u_tudju_tabelu(conn: Conn) -> None:
+    # Tabela van test šeme koju ne poseduje uloga testa, kao produkciona tabela u `public`.
+    schema = f"{_current(conn)}_tudja"
+    with connect(database_url()) as admin:
+        admin.execute(f"CREATE SCHEMA {schema}")  # noqa: S608 — ime izvedeno iz generisanog
+        try:
+            admin.execute(f"CREATE TABLE {schema}.events (x int)")  # noqa: S608
+            admin.execute(f"GRANT USAGE ON SCHEMA {schema} TO {_role(conn)}")  # noqa: S608
+            for statement in ("INSERT INTO {}.events VALUES (1)", "TRUNCATE {}.events",
+                              "ALTER TABLE {}.events ADD COLUMN y int"):
+                with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                    conn.execute(statement.format(schema))
+        finally:
+            admin.execute(f"DROP SCHEMA {schema} CASCADE")  # noqa: S608
+
+
+@pytest.mark.db
+def test_writable_outside_prijavljuje_pravo_dato_public_u(conn: Conn) -> None:
+    # Ovo `test_role` proverava pre testova: pravo dato svima zaobilazi zaštitu.
+    schema = f"{_current(conn)}_otvorena"
+    with connect(database_url()) as admin:
+        admin.execute(f"CREATE SCHEMA {schema}")  # noqa: S608
+        try:
+            admin.execute(f"CREATE TABLE {schema}.t (x int)")  # noqa: S608
+            assert writable_outside(admin, _role(conn)) == []
+            admin.execute(f"GRANT INSERT ON {schema}.t TO PUBLIC")  # noqa: S608
+            admin.execute(f"GRANT CREATE ON SCHEMA {schema} TO PUBLIC")  # noqa: S608
+            assert writable_outside(admin, _role(conn)) == [f"{schema}.t", f"šema {schema}"]
+        finally:
+            admin.execute(f"DROP SCHEMA {schema} CASCADE")  # noqa: S608
+
+
+def _role(conn: Conn) -> str:
+    row = conn.execute("SELECT current_user").fetchone()
+    assert row is not None
+    return str(row[0])
+
+
+def _current(conn: Conn) -> str:
+    row = conn.execute("SELECT current_schema()").fetchone()
+    assert row is not None
+    return str(row[0])
