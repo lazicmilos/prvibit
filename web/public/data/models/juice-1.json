@@ -1,0 +1,29 @@
+{
+  "context_window": 32000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Juice 1",
+  "open_weights": null,
+  "org": "MagicPath",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-12-16T00:48:43.601389Z",
+      "price_in": 4.0,
+      "price_out": 22.0
+    }
+  ],
+  "price_in": 4.0,
+  "price_out": 22.0,
+  "released_at": "2026-12-15",
+  "slug": "juice-1",
+  "source_url": "https://openrouter.ai/juice/juice-1",
+  "summary_sr": null,
+  "verified": false
+}

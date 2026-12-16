@@ -29,10 +29,15 @@
       "observed_at": "2026-12-06T14:00:28.258619Z",
       "price_in": 0.32,
       "price_out": 0.89
+    },
+    {
+      "observed_at": "2026-12-16T00:48:43.601389Z",
+      "price_in": 0.2574,
+      "price_out": 1.0287
     }
   ],
-  "price_in": 0.32,
-  "price_out": 0.89,
+  "price_in": 0.2574,
+  "price_out": 1.0287,
   "released_at": "2024-12-26",
   "slug": "deepseek-chat",
   "source_url": "https://openrouter.ai/deepseek/deepseek-chat",

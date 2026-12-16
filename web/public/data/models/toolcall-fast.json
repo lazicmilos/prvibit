@@ -1,0 +1,29 @@
+{
+  "context_window": 100000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Toolcall Fast",
+  "open_weights": null,
+  "org": "ScaleDown",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-12-16T00:48:43.601389Z",
+      "price_in": 0.0,
+      "price_out": 0.0
+    }
+  ],
+  "price_in": 0.0,
+  "price_out": 0.0,
+  "released_at": "2026-12-15",
+  "slug": "toolcall-fast",
+  "source_url": "https://openrouter.ai/scaledown/toolcall-fast",
+  "summary_sr": null,
+  "verified": false
+}

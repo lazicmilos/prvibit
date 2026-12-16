@@ -17,10 +17,15 @@
       "observed_at": "2026-11-25T15:03:46.385028Z",
       "price_in": 0.01,
       "price_out": 0.04
+    },
+    {
+      "observed_at": "2026-12-16T00:48:43.601389Z",
+      "price_in": 0.03,
+      "price_out": 0.12
     }
   ],
-  "price_in": 0.01,
-  "price_out": 0.04,
+  "price_in": 0.03,
+  "price_out": 0.12,
   "released_at": "2026-11-24",
   "slug": "solar-mini-4-5",
   "source_url": "https://openrouter.ai/upstage/solar-mini-4-5",
