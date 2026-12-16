@@ -17,10 +17,15 @@
       "observed_at": "2026-12-09T18:32:43.803040Z",
       "price_in": 0.0,
       "price_out": 0.0
+    },
+    {
+      "observed_at": "2026-12-16T15:41:08.015883Z",
+      "price_in": 0.07,
+      "price_out": 0.35
     }
   ],
-  "price_in": 0.0,
-  "price_out": 0.0,
+  "price_in": 0.07,
+  "price_out": 0.35,
   "released_at": "2026-12-08",
   "slug": "muse-ember-1.1",
   "source_url": "https://openrouter.ai/meta/muse-ember-1.1",
