@@ -48,10 +48,15 @@
       "observed_at": "2026-12-16T00:48:43.601389Z",
       "price_in": 0.3,
       "price_out": 1.0
+    },
+    {
+      "observed_at": "2026-12-17T11:18:30.063371Z",
+      "price_in": 0.125,
+      "price_out": 0.4
     }
   ],
-  "price_in": 0.3,
-  "price_out": 1.0,
+  "price_in": 0.125,
+  "price_out": 0.4,
   "released_at": "2026-10-16",
   "slug": "beam-1.0-501b-a23b",
   "source_url": "https://openrouter.ai/reflection/beam-1.0-501b-a23b",

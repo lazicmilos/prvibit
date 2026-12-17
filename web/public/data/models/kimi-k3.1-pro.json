@@ -58,9 +58,14 @@
       "observed_at": "2026-12-14T21:45:40.983825Z",
       "price_in": 0.21,
       "price_out": 8.1
+    },
+    {
+      "observed_at": "2026-12-17T11:18:30.063371Z",
+      "price_in": 0.207,
+      "price_out": 8.1
     }
   ],
-  "price_in": 0.21,
+  "price_in": 0.207,
   "price_out": 8.1,
   "released_at": "2026-10-23",
   "slug": "kimi-k3.1-pro",

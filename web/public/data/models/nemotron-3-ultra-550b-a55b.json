@@ -48,10 +48,15 @@
       "observed_at": "2026-12-16T00:48:43.601389Z",
       "price_in": 0.5,
       "price_out": 2.2
+    },
+    {
+      "observed_at": "2026-12-17T11:18:30.063371Z",
+      "price_in": 0.3,
+      "price_out": 1.2
     }
   ],
-  "price_in": 0.5,
-  "price_out": 2.2,
+  "price_in": 0.3,
+  "price_out": 1.2,
   "released_at": "2026-06-04",
   "slug": "nemotron-3-ultra-550b-a55b",
   "source_url": "https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b",
