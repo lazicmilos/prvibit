@@ -1,0 +1,29 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Mistral 5 Nano",
+  "open_weights": null,
+  "org": "Mistral",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-12-18T10:51:32.915618Z",
+      "price_in": 0.042,
+      "price_out": 0.12
+    }
+  ],
+  "price_in": 0.042,
+  "price_out": 0.12,
+  "released_at": "2026-12-17",
+  "slug": "mistral-5-nano",
+  "source_url": "https://openrouter.ai/mistralai/mistral-5-nano",
+  "summary_sr": null,
+  "verified": false
+}
