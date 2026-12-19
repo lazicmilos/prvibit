@@ -1,0 +1,30 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Nex-IC",
+  "open_weights": true,
+  "org": "Nex AGI",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-12-19T10:22:46.244174Z",
+      "price_in": 0.6,
+      "price_out": 2.4
+    }
+  ],
+  "price_in": 0.6,
+  "price_out": 2.4,
+  "released_at": "2026-12-17",
+  "slug": "nex-ic",
+  "source_url": "https://openrouter.ai/nex-agi/nex-ic",
+  "summary_sr": null,
+  "verified": false
+}

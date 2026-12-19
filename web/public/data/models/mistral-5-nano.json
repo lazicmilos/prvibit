@@ -3,13 +3,14 @@
   "events": [],
   "field_sources": {
     "context_window": "openrouter",
+    "open_weights": "openrouter",
     "price_in": "openrouter",
     "price_out": "openrouter",
     "released_at": "openrouter"
   },
   "license": null,
   "name": "Mistral 5 Nano",
-  "open_weights": null,
+  "open_weights": true,
   "org": "Mistral",
   "params_b": null,
   "price_history": [

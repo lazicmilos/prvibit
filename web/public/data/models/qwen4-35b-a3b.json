@@ -33,10 +33,15 @@
       "observed_at": "2026-12-18T10:51:32.915618Z",
       "price_in": 0.06,
       "price_out": 0.36
+    },
+    {
+      "observed_at": "2026-12-19T10:22:46.244174Z",
+      "price_in": 0.02,
+      "price_out": 0.15
     }
   ],
-  "price_in": 0.06,
-  "price_out": 0.36,
+  "price_in": 0.02,
+  "price_out": 0.15,
   "released_at": "2026-12-04",
   "slug": "qwen4-35b-a3b",
   "source_url": "https://openrouter.ai/qwen/qwen4-35b-a3b",

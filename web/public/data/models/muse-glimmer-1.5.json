@@ -1,0 +1,30 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Muse Glimmer 1.5",
+  "open_weights": true,
+  "org": "Meta",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-12-19T10:22:46.244174Z",
+      "price_in": 0.3,
+      "price_out": 1.2
+    }
+  ],
+  "price_in": 0.3,
+  "price_out": 1.2,
+  "released_at": "2026-12-18",
+  "slug": "muse-glimmer-1.5",
+  "source_url": "https://openrouter.ai/meta/muse-glimmer-1.5",
+  "summary_sr": null,
+  "verified": false
+}

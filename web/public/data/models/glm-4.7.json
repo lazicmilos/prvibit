@@ -50,10 +50,15 @@
       "observed_at": "2026-12-18T10:51:32.915618Z",
       "price_in": 0.6,
       "price_out": 2.2
+    },
+    {
+      "observed_at": "2026-12-19T10:22:46.244174Z",
+      "price_in": 0.4,
+      "price_out": 1.75
     }
   ],
-  "price_in": 0.6,
-  "price_out": 2.2,
+  "price_in": 0.4,
+  "price_out": 1.75,
   "released_at": "2025-12-22",
   "slug": "glm-4.7",
   "source_url": "https://openrouter.ai/z-ai/glm-4.7",
