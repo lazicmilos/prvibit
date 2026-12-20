@@ -23,10 +23,15 @@
       "observed_at": "2026-12-18T10:51:32.915618Z",
       "price_in": 0.78,
       "price_out": 2.34
+    },
+    {
+      "observed_at": "2026-12-20T10:28:43.756257Z",
+      "price_in": 1.0,
+      "price_out": 3.0
     }
   ],
-  "price_in": 0.78,
-  "price_out": 2.34,
+  "price_in": 1.0,
+  "price_out": 3.0,
   "released_at": "2026-12-01",
   "slug": "ergo-1.0",
   "source_url": "https://openrouter.ai/amazon/ergo-1.0",

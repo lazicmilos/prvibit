@@ -591,8 +591,8 @@
     "open_weights": true,
     "org": "amazon",
     "params_b": null,
-    "price_in": 0.78,
-    "price_out": 2.34,
+    "price_in": 1.0,
+    "price_out": 3.0,
     "released_at": "2026-12-01",
     "slug": "ergo-1.0",
     "verified": false
@@ -2255,8 +2255,8 @@
     "open_weights": true,
     "org": "MoonshotAI",
     "params_b": null,
-    "price_in": 0.5,
-    "price_out": 2.5,
+    "price_in": 0.6,
+    "price_out": 3.0,
     "released_at": "2026-01-27",
     "slug": "kimi-k2.5",
     "verified": false
