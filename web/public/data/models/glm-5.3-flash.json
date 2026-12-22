@@ -103,10 +103,15 @@
       "observed_at": "2026-12-18T10:51:32.915618Z",
       "price_in": 0.042,
       "price_out": 0.184
+    },
+    {
+      "observed_at": "2026-12-22T12:12:24.170670Z",
+      "price_in": 0.11,
+      "price_out": 0.6
     }
   ],
-  "price_in": 0.042,
-  "price_out": 0.184,
+  "price_in": 0.11,
+  "price_out": 0.6,
   "released_at": "2026-08-26",
   "slug": "glm-5.3-flash",
   "source_url": "https://openrouter.ai/z-ai/glm-5.3-flash",

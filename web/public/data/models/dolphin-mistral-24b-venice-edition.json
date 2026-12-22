@@ -18,10 +18,15 @@
       "observed_at": "2026-11-10T16:35:03.447053Z",
       "price_in": 0.2,
       "price_out": 0.9
+    },
+    {
+      "observed_at": "2026-12-22T12:12:24.170670Z",
+      "price_in": 0.1,
+      "price_out": 0.45
     }
   ],
-  "price_in": 0.2,
-  "price_out": 0.9,
+  "price_in": 0.1,
+  "price_out": 0.45,
   "released_at": "2025-07-09",
   "slug": "dolphin-mistral-24b-venice-edition",
   "source_url": "https://openrouter.ai/cognitivecomputations/dolphin-mistral-24b-venice-edition",

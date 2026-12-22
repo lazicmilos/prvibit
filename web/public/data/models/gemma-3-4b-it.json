@@ -48,10 +48,15 @@
       "observed_at": "2026-12-09T18:32:43.803040Z",
       "price_in": 0.05,
       "price_out": 0.1
+    },
+    {
+      "observed_at": "2026-12-22T12:12:24.170670Z",
+      "price_in": 0.04,
+      "price_out": 0.05
     }
   ],
-  "price_in": 0.05,
-  "price_out": 0.1,
+  "price_in": 0.04,
+  "price_out": 0.05,
   "released_at": "2025-03-13",
   "slug": "gemma-3-4b-it",
   "source_url": "https://openrouter.ai/google/gemma-3-4b-it",

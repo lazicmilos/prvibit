@@ -1,0 +1,29 @@
+{
+  "context_window": 1050000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "GPT-6.2 Cyber",
+  "open_weights": null,
+  "org": "OpenAI",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-12-22T12:12:24.170670Z",
+      "price_in": 40.0,
+      "price_out": 200.0
+    }
+  ],
+  "price_in": 40.0,
+  "price_out": 200.0,
+  "released_at": "2026-12-21",
+  "slug": "gpt-6.2-cyber",
+  "source_url": "https://openrouter.ai/openai/gpt-6.2-cyber",
+  "summary_sr": null,
+  "verified": false
+}

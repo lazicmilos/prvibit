@@ -552,8 +552,8 @@
     "open_weights": true,
     "org": "Venice",
     "params_b": null,
-    "price_in": 0.2,
-    "price_out": 0.9,
+    "price_in": 0.1,
+    "price_out": 0.45,
     "released_at": "2025-07-09",
     "slug": "dolphin-mistral-24b-venice-edition",
     "verified": false
@@ -1085,8 +1085,8 @@
     "open_weights": true,
     "org": "Google",
     "params_b": null,
-    "price_in": 0.05,
-    "price_out": 0.1,
+    "price_in": 0.04,
+    "price_out": 0.05,
     "released_at": "2025-03-13",
     "slug": "gemma-3-4b-it",
     "verified": false
@@ -1306,8 +1306,8 @@
     "open_weights": true,
     "org": "Z.ai",
     "params_b": null,
-    "price_in": 0.042,
-    "price_out": 0.184,
+    "price_in": 0.11,
+    "price_out": 0.6,
     "released_at": "2026-08-26",
     "slug": "glm-5.3-flash",
     "verified": false
@@ -1791,6 +1791,19 @@
     "price_out": 5.0,
     "released_at": "2026-10-26",
     "slug": "gpt-6.1-terra-pro",
+    "verified": false
+  },
+  {
+    "context_window": 1050000,
+    "license": null,
+    "name": "GPT-6.2 Cyber",
+    "open_weights": null,
+    "org": "OpenAI",
+    "params_b": null,
+    "price_in": 40.0,
+    "price_out": 200.0,
+    "released_at": "2026-12-21",
+    "slug": "gpt-6.2-cyber",
     "verified": false
   },
   {
@@ -3971,8 +3984,8 @@
     "open_weights": true,
     "org": "Qwen",
     "params_b": null,
-    "price_in": 0.075,
-    "price_out": 0.11,
+    "price_in": 0.085,
+    "price_out": 0.125,
     "released_at": "2026-03-10",
     "slug": "qwen3.5-9b",
     "verified": false
@@ -4560,6 +4573,19 @@
     "price_out": 2.7,
     "released_at": "2026-10-08",
     "slug": "step-5-preview",
+    "verified": false
+  },
+  {
+    "context_window": 4194304,
+    "license": null,
+    "name": "SubQ Savant 1.5",
+    "open_weights": null,
+    "org": "Subquadratic",
+    "params_b": null,
+    "price_in": 0.05,
+    "price_out": 0.25,
+    "released_at": "2026-12-21",
+    "slug": "subq-savant-1.5",
     "verified": false
   },
   {
