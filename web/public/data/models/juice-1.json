@@ -22,10 +22,15 @@
       "observed_at": "2026-12-17T11:18:30.063371Z",
       "price_in": 3.2,
       "price_out": 17.6
+    },
+    {
+      "observed_at": "2026-12-24T11:59:12.955033Z",
+      "price_in": 4.0,
+      "price_out": 22.0
     }
   ],
-  "price_in": 3.2,
-  "price_out": 17.6,
+  "price_in": 4.0,
+  "price_out": 22.0,
   "released_at": "2026-12-15",
   "slug": "juice-1",
   "source_url": "https://openrouter.ai/juice/juice-1",

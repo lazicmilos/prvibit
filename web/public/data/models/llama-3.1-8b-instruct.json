@@ -25,10 +25,15 @@
       "observed_at": "2026-11-24T15:22:34.479460Z",
       "price_in": 0.05,
       "price_out": 0.08
+    },
+    {
+      "observed_at": "2026-12-24T11:59:12.955033Z",
+      "price_in": 0.02,
+      "price_out": 0.04
     }
   ],
-  "price_in": 0.05,
-  "price_out": 0.08,
+  "price_in": 0.02,
+  "price_out": 0.04,
   "released_at": "2024-07-23",
   "slug": "llama-3.1-8b-instruct",
   "source_url": "https://openrouter.ai/meta-llama/llama-3.1-8b-instruct",
