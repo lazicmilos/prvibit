@@ -18,10 +18,15 @@
       "observed_at": "2026-11-10T16:35:03.447053Z",
       "price_in": 0.45,
       "price_out": 1.2
+    },
+    {
+      "observed_at": "2026-12-25T11:50:42.218853Z",
+      "price_in": 0.36,
+      "price_out": 0.96
     }
   ],
-  "price_in": 0.45,
-  "price_out": 1.2,
+  "price_in": 0.36,
+  "price_out": 0.96,
   "released_at": "2026-07-30",
   "slug": "inkling-small",
   "source_url": "https://openrouter.ai/thinkingmachines/inkling-small",

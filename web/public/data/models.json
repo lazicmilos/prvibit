@@ -501,7 +501,7 @@
     "org": "DeepSeek",
     "params_b": 1598.84,
     "price_in": 0.89,
-    "price_out": 1.5016,
+    "price_out": 1.5069,
     "released_at": "2026-04-24",
     "slug": "deepseek-v4-pro",
     "verified": false
@@ -1111,8 +1111,8 @@
     "open_weights": true,
     "org": "Google",
     "params_b": null,
-    "price_in": 0.2,
-    "price_out": 0.4,
+    "price_in": 0.069,
+    "price_out": 0.115,
     "released_at": "2026-04-02",
     "slug": "gemma-4-31b-it",
     "verified": false
@@ -1293,8 +1293,8 @@
     "open_weights": true,
     "org": "Z.ai",
     "params_b": 753.33,
-    "price_in": 0.0774,
-    "price_out": 1.554,
+    "price_in": 0.45,
+    "price_out": 2.0,
     "released_at": "2026-08-18",
     "slug": "glm-5.3",
     "verified": false
@@ -2177,8 +2177,8 @@
     "open_weights": true,
     "org": "Thinking Machines",
     "params_b": null,
-    "price_in": 0.45,
-    "price_out": 1.2,
+    "price_in": 0.36,
+    "price_out": 0.96,
     "released_at": "2026-07-30",
     "slug": "inkling-small",
     "verified": false

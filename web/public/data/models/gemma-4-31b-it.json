@@ -28,10 +28,15 @@
       "observed_at": "2026-12-10T20:22:44.260798Z",
       "price_in": 0.2,
       "price_out": 0.4
+    },
+    {
+      "observed_at": "2026-12-25T11:50:42.218853Z",
+      "price_in": 0.069,
+      "price_out": 0.115
     }
   ],
-  "price_in": 0.2,
-  "price_out": 0.4,
+  "price_in": 0.069,
+  "price_out": 0.115,
   "released_at": "2026-04-02",
   "slug": "gemma-4-31b-it",
   "source_url": "https://openrouter.ai/google/gemma-4-31b-it",
