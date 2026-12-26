@@ -1,0 +1,29 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Kimi K3.2 Flash",
+  "open_weights": null,
+  "org": "MoonshotAI",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-12-26T11:19:59.549675Z",
+      "price_in": 0.3,
+      "price_out": 1.2
+    }
+  ],
+  "price_in": 0.3,
+  "price_out": 1.2,
+  "released_at": "2026-12-25",
+  "slug": "kimi-k3.2-flash",
+  "source_url": "https://openrouter.ai/moonshotai/kimi-k3.2-flash",
+  "summary_sr": null,
+  "verified": false
+}

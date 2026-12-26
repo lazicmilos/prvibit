@@ -1098,8 +1098,8 @@
     "open_weights": true,
     "org": "Google",
     "params_b": null,
-    "price_in": 0.075,
-    "price_out": 0.225,
+    "price_in": 0.05625,
+    "price_out": 0.16875,
     "released_at": "2026-04-03",
     "slug": "gemma-4-26b-a4b-it",
     "verified": false
@@ -1112,7 +1112,7 @@
     "org": "Google",
     "params_b": null,
     "price_in": 0.069,
-    "price_out": 0.115,
+    "price_out": 0.116,
     "released_at": "2026-04-02",
     "slug": "gemma-4-31b-it",
     "verified": false
@@ -2324,6 +2324,19 @@
     "price_out": 8.0,
     "released_at": "2026-10-23",
     "slug": "kimi-k3.1-pro",
+    "verified": false
+  },
+  {
+    "context_window": 1048576,
+    "license": null,
+    "name": "Kimi K3.2 Flash",
+    "open_weights": null,
+    "org": "MoonshotAI",
+    "params_b": null,
+    "price_in": 0.3,
+    "price_out": 1.2,
+    "released_at": "2026-12-25",
+    "slug": "kimi-k3.2-flash",
     "verified": false
   },
   {
@@ -3971,8 +3984,8 @@
     "open_weights": true,
     "org": "Qwen",
     "params_b": null,
-    "price_in": 0.45,
-    "price_out": 3.0,
+    "price_in": 0.5,
+    "price_out": 3.6,
     "released_at": "2026-02-16",
     "slug": "qwen3.5-397b-a17b",
     "verified": false
