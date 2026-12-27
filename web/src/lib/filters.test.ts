@@ -63,6 +63,10 @@ test("kontekst 0 je ispravna vrednost filtera, ne „bez vrednosti“", () => {
 test("URL: neispravne vrednosti se ignorišu", () => {
   const f = parseFilters(new URLSearchParams("otvoreni=mozda&cena_od=-1&kontekst=x&sort=hack"));
   assert.deepEqual(f, DEFAULT_FILTERS);
+  // Ključevi prototipa nisu načini sortiranja.
+  for (const sort of ["toString", "constructor", "__proto__"]) {
+    assert.equal(parseFilters(new URLSearchParams({ sort })).sort, DEFAULT_FILTERS.sort);
+  }
 });
 
 test("sortiranje nije filter", () => {

@@ -118,6 +118,41 @@ AITRACKER_DATA_DIR=fixtures/data npm run dev
 
 Provere: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
+### Lighthouse (NFR-P-001, NFR-A-001)
+
+Meri se nad izvozom realne veličine: `scripts/large-fixture.mjs` pravi 1000 modela i 60 dana
+feeda u formatu SPEC 12.1. OpenRouter je 2. 12. 2026. imao 433 modela, a Hugging Face upit daje
+najviše 100, pa je današnji gornji broj oko 530. 1000 ostavlja oko 2x rezerve za rast. Generisani
+podaci se ne commituju.
+
+```bash
+cd web
+npm run fixture:large -- /tmp/veliki-izvoz
+AITRACKER_DATA_DIR=/tmp/veliki-izvoz npm run build
+npm run lighthouse            # treba Chrome; CHROME_PATH ako nije /opt/pw-browsers/chromium
+```
+
+Lighthouse 13.6.0 (`npx`), mobilni profil, CPU 4x. Lighthouse nema preset „Fast 4G“; njegov
+podrazumevani mobilni profil je „Slow 4G“ (150 ms RTT, 1,6 Mb/s). Zato skripta meri dva profila.
+„Fast 4G“ koristi vrednosti istoimenog DevTools preseta (60 ms RTT, 9 Mb/s dole, 1,5 Mb/s gore)
+i po njemu se ocenjuje kapija. „Slow 4G“ je stroža referenca. „Učitavanje“ iz NFR-P-001 je LCP.
+Pristupačnost se meri i u tamnoj temi (Chrome `--blink-settings=preferredColorScheme=0`), jer je
+Lighthouse sam ne emulira. Lokalni server pakuje odgovore gzip-om, kao statički hosting.
+
+Rezultat 2. 12. 2026. (1000 modela, medijana 3 merenja):
+
+| Stranica | Perf. Fast 4G | LCP Fast 4G | Perf. Slow 4G | LCP Slow 4G | TBT | CLS | Pristupačnost (svetla / tamna) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `/modeli/` | 97 | 0,38 s | 96 | 0,90 s | 193 ms | 0 | 100 / 100 |
+| `/` | 99 | 0,30 s | 99 | 0,75 s | 148 ms | 0 | 100 / 100 |
+| `/modeli/<slug>/` | 99 | 0,30 s | 99 | 0,75 s | 149 ms | 0 | 100 / 100 |
+| `/uporedi/?m=<slug>,<slug2>` | 97 | 0,36 s | 98 | 0,90 s | 204 ms | 0 | 100 / 100 |
+| `/arhiva/<datum>/` | 98 | 0,30 s | 99 | 0,75 s | 160 ms | 0 | 100 / 100 |
+| `/kako-radi/` | 99 | 0,30 s | 98 | 0,75 s | 134 ms | 0 | 100 / 100 |
+
+Bez ograničenja na 100 redova `/modeli/` je imao Performance 78 i TBT 977 ms, zbog hidratacije
+1000 redova. Zato tabela prikazuje prvih 100 rezultata filtera i dugme „Prikaži još“.
+
 ## Testovi i provere
 
 ```bash

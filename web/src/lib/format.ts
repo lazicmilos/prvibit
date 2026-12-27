@@ -109,9 +109,19 @@ const SOURCE_HOMES: Record<string, string> = {
   hackernews: "https://news.ycombinator.com/",
 };
 
-/** Stranica izvora za čitaoca; za izvor bez upisane stranice, koren njegovog URL-a. */
-export function sourceHome(name: string, configUrl: string): string {
-  return SOURCE_HOMES[name] ?? new URL(configUrl).origin;
+/**
+ * Stranica izvora za čitaoca; za izvor bez upisane stranice, koren njegovog URL-a. `null` kad
+ * URL iz konfiguracije nije apsolutna http(s) adresa (prikazuje se samo ime, bez linka).
+ */
+export function sourceHome(name: string, configUrl: string): string | null {
+  const home = SOURCE_HOMES[name];
+  if (home) return home;
+  try {
+    const url = new URL(configUrl);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.origin : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Ime izvora za prikaz; nov izvor bez oznake se prikazuje imenom iz konfiguracije. */
