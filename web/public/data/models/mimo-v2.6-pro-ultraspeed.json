@@ -1,0 +1,29 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "MiMo-V2.6-Pro-UltraSpeed",
+  "open_weights": null,
+  "org": "Xiaomi",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 4.35,
+      "price_out": 8.7
+    }
+  ],
+  "price_in": 4.35,
+  "price_out": 8.7,
+  "released_at": "2026-09-21",
+  "slug": "mimo-v2.6-pro-ultraspeed",
+  "source_url": "https://openrouter.ai/xiaomi/mimo-v2.6-pro-ultraspeed",
+  "summary_sr": null,
+  "verified": false
+}

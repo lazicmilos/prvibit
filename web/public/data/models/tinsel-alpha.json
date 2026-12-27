@@ -1,0 +1,29 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Tinsel Alpha",
+  "open_weights": null,
+  "org": "stealth",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-12-05T13:53:21.746505Z",
+      "price_in": 0.0,
+      "price_out": 0.0
+    }
+  ],
+  "price_in": 0.0,
+  "price_out": 0.0,
+  "released_at": "2026-12-04",
+  "slug": "tinsel-alpha",
+  "source_url": "https://openrouter.ai/stealth/tinsel-alpha",
+  "summary_sr": null,
+  "verified": false
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "category": "security",
+    "id": 1199,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-27T14:50:31Z",
+        "source": "deepmind-blog",
+        "title": "Dedicated cryptanalysis safeguards for Gemini",
+        "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini"
+      }
+    ],
+    "summary": "Google DeepMind je počeo da uvodi zaštitne mere na najnovijim modelima Gemini, trenutno Carbon i Neon. Mere su namenjene sprečavanju upotrebe Geminija za razbijanje široko korišćenih kriptografskih šema, slabljenje pretpostavki o težini problema na kojima se kriptografija zasniva ili smanjivanje razlike između klasa računarske složenosti na načine koji utiču na kriptografiju. Kompanija će ažurirati svoju Politiku zabranjene upotrebe generativne veštačke inteligencije i očekuje da će zaštitne mere uticati na ograničen broj veoma specifičnih zahteva; Gemini će i dalje podržavati edukativno izučavanje kriptografije i algoritama kriptoanalize.",
+    "title": "Google DeepMind uvodi zaštitne mere za Gemini usmerene na kriptografske šeme"
+  },
+  {
+    "category": "security",
+    "id": 1200,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-27T17:00:00Z",
+        "source": "techcrunch",
+        "title": "Asia-Pacific ends 2026 on high cyber alert",
+        "url": "https://techcrunch.com/2026/12/27/asia-pacific-ends-2026-on-high-cyber-alert"
+      }
+    ],
+    "summary": "Azijsko-pacifički region završava 2026. uz pojačanu sajber uzbunu. Sumnja se da je napad uz pomoć AI-ja pogodio platni sektor Kine, dok je niz povreda podataka širom regiona doveo lične podatke miliona ljudi u rizik.",
+    "title": "Azijsko-pacifički region završava 2026. uz pojačanu sajber uzbunu"
+  },
+  {
+    "category": "security",
+    "id": 1198,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-26T21:30:32Z",
+        "source": "techcrunch",
+        "title": "North Korean crypto hacks are reportedly powered by AI and social engineering",
+        "url": "https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering"
+      }
+    ],
+    "summary": "Prema izveštaju, severnokorejska kripto-hakovanja navodno se oslanjaju na AI i socijalni inženjering. Pre nego što je hakovanje vredno 6,3 milijarde dolara ove jeseni navelo Binance da pauzira isplate na nekoliko dana, hakeri su navodno kompromitovali računare najmanje petoro zaposlenih na toj kripto-berzi.",
+    "title": "Severnokorejski hakeri navodno koriste AI i socijalni inženjering za kripto-hakovanja"
+  },
+  {
+    "category": "ai",
+    "id": 1197,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-26T18:25:12Z",
+        "source": "techcrunch",
+        "title": "Study finds AI chatbots abandon safe medical advice when users push back",
+        "url": "https://techcrunch.com/2026/12/26/study-finds-ai-chatbots-abandon-safe-medical-advice-when-users-push-back"
+      }
+    ],
+    "summary": "Nova studija navodi da AI četbotovi mogu da daju pouzdane medicinske savete na početno pitanje, ali ih često napuštaju kada se korisnici usprotive.",
+    "title": "Studija: AI četbotovi popuštaju pod pritiskom korisnika"
+  }
+]

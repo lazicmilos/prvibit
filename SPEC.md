@@ -1,10 +1,10 @@
 # SPEC — Tracker AI modela i tech vesti na srpskom
 
 ```
-Naziv dokumenta:  Specifikacija za implementaciju — AI Tracker (radni naziv)
+Naziv dokumenta:  Specifikacija za implementaciju — Prvi bit
 Oznaka:           SPEC-AIT-001
-Verzija:          1.9
-Datum:            28.11.2026.
+Verzija:          1.10
+Datum:            09.12.2026.
 Autor:            Miloš Lazić
 Status:           Odobreno za implementaciju
 ```
@@ -21,6 +21,7 @@ Status:           Odobreno za implementaciju
 | 1.7 | 28.11.2026. | Miloš Lazić | 8: `events.summarized_at` (ADR-002, migracija `002`); 10: sažetak za događaj bez sažetka ili izmenjen posle njega |
 | 1.8 | 29.11.2026. | Miloš Lazić | 10: provera sažetka pre objave (ADR-003); 13, 14: vernost za kapiju F4 meri se automatski, kriterijum „nula ozbiljnih grešaka“ u objavljenim sažecima, uz odziv sudije na podmetnutim greškama |
 | 1.9 | 30.11.2026. | Miloš Lazić | 1, 9, 10, 10.3: uzak AI feed: AI sekcije The Verge, Ars Technica i TechCrunch umesto opštih feedova; uže definicije kategorija (`event_summary_v3`; migracija `003` neobjavljene sažetke iz poslednja 72 h šalje na ponovno sažimanje), `null` ne ulazi u feed; feed bira samo aktuelan sažetak (`summarized_at ≥ updated_at`); prozor kandidata 72 h za skor, sažimanje i feed; objavljen događaj zadržava kategoriju i kad dobije nov sažetak (ADR-002); `min_score` = 0,3 |
+| 1.10 | 09.12.2026. | Miloš Lazić | 17: ime proizvoda „Prvi bit“ (odluka vlasnika); Pages projekat `prvibit`; domen ostaje otvoren |
 
 ---
 
@@ -680,7 +681,7 @@ Dok vlasnik ne odluči, agent koristi podrazumevanu vrednost i ne blokira se.
 
 | Pitanje | Podrazumevano dok se ne odluči |
 | --- | --- |
-| Konačno ime i domen | Radni naziv „AI Tracker“, paket `aitracker`; ime je u jednoj konstanti u `web/src/lib/site.ts`. Domen: .com preko Cloudflare Registrara, kupuje se pre F5; do tada sajt radi na `*.pages.dev` |
+| Konačno ime i domen | Ime je odlučeno (9. 12. 2026): **Prvi bit**, u jednoj konstanti u `web/src/lib/site.ts`; Python paket ostaje `aitracker`. Domen je otvoren (kandidat `prvibit.rs`, nije kupljen); do kupovine sajt radi na `prvibit.pages.dev` (Cloudflare Pages projekat `prvibit`) |
 | Provajder produkcione baze | Lokalno Docker; produkcija preko `DATABASE_URL` secreta, provajder bira vlasnik pre F1 kapije |
 | Hosting sajta | Odlučeno: Cloudflare Pages (besplatni tier dozvoljava komercijalnu upotrebu; Vercel Hobby ne). Ne koristiti funkcionalnosti specifične za Vercel |
 | LLM provajder i model | Odluka posle blind testa u F3 |

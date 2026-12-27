@@ -1,0 +1,29 @@
+{
+  "context_window": 128000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Pixtral Large 2502",
+  "open_weights": null,
+  "org": "Mistral",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-20T13:39:59.753422Z",
+      "price_in": 2.0,
+      "price_out": 6.0
+    }
+  ],
+  "price_in": 2.0,
+  "price_out": 6.0,
+  "released_at": "2026-11-20",
+  "slug": "pixtral-large-2502",
+  "source_url": "https://openrouter.ai/mistralai/pixtral-large-2502",
+  "summary_sr": null,
+  "verified": false
+}

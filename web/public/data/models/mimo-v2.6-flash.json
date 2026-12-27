@@ -1,0 +1,30 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "MiMo-V2.6-Flash",
+  "open_weights": true,
+  "org": "Xiaomi",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.14,
+      "price_out": 0.28
+    }
+  ],
+  "price_in": 0.14,
+  "price_out": 0.28,
+  "released_at": "2026-09-21",
+  "slug": "mimo-v2.6-flash",
+  "source_url": "https://openrouter.ai/xiaomi/mimo-v2.6-flash",
+  "summary_sr": null,
+  "verified": false
+}

@@ -1,0 +1,21 @@
+{
+  "context_window": 2000000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Auto Router (Beta)",
+  "open_weights": null,
+  "org": "openrouter",
+  "params_b": null,
+  "price_history": [],
+  "price_in": null,
+  "price_out": null,
+  "released_at": "2026-07-17",
+  "slug": "auto-beta",
+  "source_url": "https://openrouter.ai/openrouter/auto-beta",
+  "summary_sr": null,
+  "verified": false
+}

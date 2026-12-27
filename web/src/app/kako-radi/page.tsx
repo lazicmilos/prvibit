@@ -23,7 +23,7 @@ export default function HowItWorksPage() {
       <h1>Kako radi</h1>
       <p>
         Podaci se osvežavaju jednom dnevno u 05:00 UTC (6 ujutru po našem vremenu, leti 7):
-        program preuzme podatke iz izvora, obradi ih i izveze ih za ovaj sajt. Između dva
+        program preuzme podatke iz izvora i obradi ih, pa se sajt ponovo napravi i objavi. Između dva
         pokretanja podaci se ne menjaju.
       </p>
 

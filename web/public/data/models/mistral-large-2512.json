@@ -1,0 +1,30 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Mistral Large 3 2512",
+  "open_weights": true,
+  "org": "Mistral",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.5,
+      "price_out": 1.5
+    }
+  ],
+  "price_in": 0.5,
+  "price_out": 1.5,
+  "released_at": "2025-12-01",
+  "slug": "mistral-large-2512",
+  "source_url": "https://openrouter.ai/mistralai/mistral-large-2512",
+  "summary_sr": null,
+  "verified": false
+}

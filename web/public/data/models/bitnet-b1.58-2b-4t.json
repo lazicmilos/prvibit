@@ -1,0 +1,22 @@
+{
+  "context_window": null,
+  "events": [],
+  "field_sources": {
+    "license": "huggingface",
+    "open_weights": "huggingface",
+    "params_b": "huggingface"
+  },
+  "license": "mit",
+  "name": "bitnet-b1.58-2B-4T",
+  "open_weights": true,
+  "org": "microsoft",
+  "params_b": 0.85,
+  "price_history": [],
+  "price_in": null,
+  "price_out": null,
+  "released_at": null,
+  "slug": "bitnet-b1.58-2b-4t",
+  "source_url": "https://huggingface.co/microsoft/bitnet-b1.58-2B-4T",
+  "summary_sr": null,
+  "verified": false
+}

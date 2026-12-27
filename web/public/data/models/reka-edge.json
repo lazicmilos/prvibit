@@ -1,0 +1,30 @@
+{
+  "context_window": 16384,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Reka Edge",
+  "open_weights": true,
+  "org": "rekaai",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.1,
+      "price_out": 0.1
+    }
+  ],
+  "price_in": 0.1,
+  "price_out": 0.1,
+  "released_at": "2026-03-20",
+  "slug": "reka-edge",
+  "source_url": "https://openrouter.ai/rekaai/reka-edge",
+  "summary_sr": null,
+  "verified": false
+}

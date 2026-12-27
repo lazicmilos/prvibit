@@ -1,0 +1,35 @@
+{
+  "context_window": 524288,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Inkling Small",
+  "open_weights": true,
+  "org": "Thinking Machines",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.45,
+      "price_out": 1.2
+    },
+    {
+      "observed_at": "2026-12-25T11:50:42.218853Z",
+      "price_in": 0.36,
+      "price_out": 0.96
+    }
+  ],
+  "price_in": 0.36,
+  "price_out": 0.96,
+  "released_at": "2026-07-30",
+  "slug": "inkling-small",
+  "source_url": "https://openrouter.ai/thinkingmachines/inkling-small",
+  "summary_sr": null,
+  "verified": false
+}

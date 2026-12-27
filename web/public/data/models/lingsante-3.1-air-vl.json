@@ -1,0 +1,35 @@
+{
+  "context_window": 131072,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "LingSante 3.1 Air VL",
+  "open_weights": true,
+  "org": "inclusionAI",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-27T14:27:54.988119Z",
+      "price_in": 0.06,
+      "price_out": 0.18
+    },
+    {
+      "observed_at": "2026-12-07T16:27:18.820151Z",
+      "price_in": 0.12,
+      "price_out": 0.36
+    }
+  ],
+  "price_in": 0.12,
+  "price_out": 0.36,
+  "released_at": "2026-11-26",
+  "slug": "lingsante-3.1-air-vl",
+  "source_url": "https://openrouter.ai/inclusionai/lingsante-3.1-air-vl",
+  "summary_sr": null,
+  "verified": false
+}

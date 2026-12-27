@@ -1,0 +1,30 @@
+{
+  "context_window": 1310720,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Llama 4 Scout",
+  "open_weights": true,
+  "org": "Meta",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.1,
+      "price_out": 0.3
+    }
+  ],
+  "price_in": 0.1,
+  "price_out": 0.3,
+  "released_at": "2025-04-05",
+  "slug": "llama-4-scout",
+  "source_url": "https://openrouter.ai/meta-llama/llama-4-scout",
+  "summary_sr": null,
+  "verified": false
+}

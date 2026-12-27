@@ -1,0 +1,29 @@
+{
+  "context_window": 1000000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Grok 4.3",
+  "open_weights": null,
+  "org": "SpaceXAI",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 1.25,
+      "price_out": 2.5
+    }
+  ],
+  "price_in": 1.25,
+  "price_out": 2.5,
+  "released_at": "2026-04-30",
+  "slug": "grok-4.3",
+  "source_url": "https://openrouter.ai/x-ai/grok-4.3",
+  "summary_sr": null,
+  "verified": false
+}

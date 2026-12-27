@@ -1,0 +1,72 @@
+{
+  "context_window": 131072,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "license": "huggingface",
+    "open_weights": "openrouter",
+    "params_b": "huggingface",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": "apache-2.0",
+  "name": "gpt-oss-20b",
+  "open_weights": true,
+  "org": "OpenAI",
+  "params_b": 20.915,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.03,
+      "price_out": 0.13
+    },
+    {
+      "observed_at": "2026-11-16T13:11:53.961483Z",
+      "price_in": 0.075,
+      "price_out": 0.3
+    },
+    {
+      "observed_at": "2026-11-17T13:55:41.093344Z",
+      "price_in": 0.018,
+      "price_out": 0.09
+    },
+    {
+      "observed_at": "2026-11-21T13:06:03.760442Z",
+      "price_in": 0.017,
+      "price_out": 0.085
+    },
+    {
+      "observed_at": "2026-11-22T12:54:23.370850Z",
+      "price_in": 0.075,
+      "price_out": 0.3
+    },
+    {
+      "observed_at": "2026-11-23T15:27:22.837081Z",
+      "price_in": 0.03,
+      "price_out": 0.13
+    },
+    {
+      "observed_at": "2026-11-29T13:50:51.223356Z",
+      "price_in": 0.075,
+      "price_out": 0.3
+    },
+    {
+      "observed_at": "2026-12-01T23:16:52.616713Z",
+      "price_in": 0.17,
+      "price_out": 0.36
+    },
+    {
+      "observed_at": "2026-12-06T14:00:28.258619Z",
+      "price_in": 0.03,
+      "price_out": 0.13
+    }
+  ],
+  "price_in": 0.03,
+  "price_out": 0.13,
+  "released_at": "2025-08-05",
+  "slug": "gpt-oss-20b",
+  "source_url": "https://openrouter.ai/openai/gpt-oss-20b",
+  "summary_sr": null,
+  "verified": false
+}

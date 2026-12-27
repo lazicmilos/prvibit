@@ -1,1 +1,1 @@
-"""AI Tracker: dnevni pipeline za tracker AI modela i tech vesti na srpskom."""
+"""Prvi bit (paket `aitracker`): dnevni pipeline za tracker AI modela i tech vesti na srpskom."""

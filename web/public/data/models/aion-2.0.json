@@ -1,0 +1,29 @@
+{
+  "context_window": 131072,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Aion-2.0",
+  "open_weights": null,
+  "org": "AionLabs",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.8,
+      "price_out": 1.6
+    }
+  ],
+  "price_in": 0.8,
+  "price_out": 1.6,
+  "released_at": "2026-02-23",
+  "slug": "aion-2.0",
+  "source_url": "https://openrouter.ai/aion-labs/aion-2.0",
+  "summary_sr": null,
+  "verified": false
+}

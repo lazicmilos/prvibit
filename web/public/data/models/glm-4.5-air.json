@@ -1,0 +1,45 @@
+{
+  "context_window": 131072,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "GLM 4.5 Air",
+  "open_weights": true,
+  "org": "Z.ai",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.2,
+      "price_out": 1.1
+    },
+    {
+      "observed_at": "2026-11-16T13:11:53.961483Z",
+      "price_in": 0.13,
+      "price_out": 0.85
+    },
+    {
+      "observed_at": "2026-11-25T15:03:46.385028Z",
+      "price_in": 0.14,
+      "price_out": 0.86
+    },
+    {
+      "observed_at": "2026-11-26T14:33:36.387658Z",
+      "price_in": 0.2,
+      "price_out": 1.1
+    }
+  ],
+  "price_in": 0.2,
+  "price_out": 1.1,
+  "released_at": "2025-07-25",
+  "slug": "glm-4.5-air",
+  "source_url": "https://openrouter.ai/z-ai/glm-4.5-air",
+  "summary_sr": null,
+  "verified": false
+}

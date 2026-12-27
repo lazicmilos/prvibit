@@ -1,0 +1,22 @@
+{
+  "context_window": null,
+  "events": [],
+  "field_sources": {
+    "license": "huggingface",
+    "open_weights": "huggingface",
+    "params_b": "huggingface"
+  },
+  "license": "apache-2.0",
+  "name": "Nanbeige4.1-3B",
+  "open_weights": true,
+  "org": "Nanbeige",
+  "params_b": 3.934,
+  "price_history": [],
+  "price_in": null,
+  "price_out": null,
+  "released_at": null,
+  "slug": "nanbeige4.1-3b",
+  "source_url": "https://huggingface.co/Nanbeige/Nanbeige4.1-3B",
+  "summary_sr": null,
+  "verified": false
+}

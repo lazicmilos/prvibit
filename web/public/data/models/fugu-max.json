@@ -1,0 +1,29 @@
+{
+  "context_window": 1000000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Fugu Max",
+  "open_weights": null,
+  "org": "Sakana",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 2.0,
+      "price_out": 6.0
+    }
+  ],
+  "price_in": 2.0,
+  "price_out": 6.0,
+  "released_at": "2026-09-11",
+  "slug": "fugu-max",
+  "source_url": "https://openrouter.ai/sakana/fugu-max",
+  "summary_sr": null,
+  "verified": false
+}

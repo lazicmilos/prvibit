@@ -92,13 +92,13 @@ sažeci i provera (#19–#22, #24), `rank.py` i uzak feed (#23).
 2. Next.js sajt, rute iz 12.2, u dva PR-a: temelj i tracker (`/modeli`, `/modeli/[slug]`,
    `/uporedi`), pa vesti (`/`, `/arhiva`, `/kako-radi`). Next 16, statički izvoz, CI build nad
    `web/fixtures/data`.
-3. Daily workflow posle izvoza commituje `web/public/data/` i pokreće deploy.
-4. Lighthouse (`claude/f5-lighthouse`, draft PR): NFR-P-001 i NFR-A-001 prolaze lokalno, na
-   1000 modela. `/modeli/` Fast 4G: Performance 97, LCP 0,38 s; ostale stranice 97–99.
-   Pristupačnost 100 na svih 6 stranica, u svetloj i tamnoj temi. Ispravka: tabela prikazuje
-   100 redova uz „Prikaži još“ (bez nje Performance 78). Lighthouse nema preset „Fast 4G“, pa
-   je primenjen DevTools preset; obrazloženje je u README. Merenje na javnom linku sledi posle
-   deploya. **Vlasnik bira hosting i domen.**
+3. ~~Daily workflow posle izvoza commituje `web/public/data/` i pokreće deploy~~ spojeno (#34),
+   radi od 9. 12.
+4. Lighthouse (#33): NFR-P-001 i NFR-A-001 prolaze lokalno na 1000 modela (rezultati u README).
+   Ispravka: `/modeli/` prikazuje 100 redova uz „Prikaži još“ (bez nje Performance 78). Lighthouse
+   nema preset „Fast 4G“, pa je primenjen DevTools preset. Ostaje merenje na javnom linku posle
+   deploya. Hosting je odlučen (Cloudflare Pages, SPEC 17); **domen kupuje vlasnik**, do tada
+   `*.pages.dev`.
 
 ### F6
 

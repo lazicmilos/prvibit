@@ -1,0 +1,21 @@
+{
+  "context_window": null,
+  "events": [],
+  "field_sources": {
+    "license": "huggingface",
+    "open_weights": "huggingface"
+  },
+  "license": "apache-2.0",
+  "name": "openchat_3.5",
+  "open_weights": true,
+  "org": "openchat",
+  "params_b": null,
+  "price_history": [],
+  "price_in": null,
+  "price_out": null,
+  "released_at": null,
+  "slug": "openchat-3.5",
+  "source_url": "https://huggingface.co/openchat/openchat_3.5",
+  "summary_sr": null,
+  "verified": false
+}

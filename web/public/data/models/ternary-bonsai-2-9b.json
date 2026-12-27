@@ -1,0 +1,30 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Ternary Bonsai 2 9B",
+  "open_weights": true,
+  "org": "PrismML",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.08,
+      "price_out": 0.13
+    }
+  ],
+  "price_in": 0.08,
+  "price_out": 0.13,
+  "released_at": "2026-10-16",
+  "slug": "ternary-bonsai-2-9b",
+  "source_url": "https://openrouter.ai/prism-ml/ternary-bonsai-2-9b",
+  "summary_sr": null,
+  "verified": false
+}

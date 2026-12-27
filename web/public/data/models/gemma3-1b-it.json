@@ -1,0 +1,21 @@
+{
+  "context_window": null,
+  "events": [],
+  "field_sources": {
+    "license": "huggingface",
+    "open_weights": "huggingface"
+  },
+  "license": "gemma",
+  "name": "Gemma3-1B-IT",
+  "open_weights": true,
+  "org": "litert-community",
+  "params_b": null,
+  "price_history": [],
+  "price_in": null,
+  "price_out": null,
+  "released_at": null,
+  "slug": "gemma3-1b-it",
+  "source_url": "https://huggingface.co/litert-community/Gemma3-1B-IT",
+  "summary_sr": null,
+  "verified": false
+}

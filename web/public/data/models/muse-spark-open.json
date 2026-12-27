@@ -1,0 +1,30 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Muse Spark Open",
+  "open_weights": true,
+  "org": "Meta",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 1.25,
+      "price_out": 4.25
+    }
+  ],
+  "price_in": 1.25,
+  "price_out": 4.25,
+  "released_at": "2026-10-15",
+  "slug": "muse-spark-open",
+  "source_url": "https://openrouter.ai/meta/muse-spark-open",
+  "summary_sr": null,
+  "verified": false
+}

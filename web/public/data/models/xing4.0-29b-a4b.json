@@ -1,0 +1,32 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "license": "huggingface",
+    "open_weights": "openrouter",
+    "params_b": "huggingface",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": "apache-2.0",
+  "name": "Xing4.0 29B A4B",
+  "open_weights": true,
+  "org": "XingChen",
+  "params_b": 31.215,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.0,
+      "price_out": 0.0
+    }
+  ],
+  "price_in": 0.0,
+  "price_out": 0.0,
+  "released_at": "2026-10-16",
+  "slug": "xing4.0-29b-a4b",
+  "source_url": "https://openrouter.ai/xingchen-agi/xing4.0-29b-a4b",
+  "summary_sr": null,
+  "verified": false
+}

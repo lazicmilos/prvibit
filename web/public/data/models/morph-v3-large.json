@@ -1,0 +1,29 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Morph V3 Large",
+  "open_weights": null,
+  "org": "Morph",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.9,
+      "price_out": 1.9
+    }
+  ],
+  "price_in": 0.9,
+  "price_out": 1.9,
+  "released_at": "2025-07-07",
+  "slug": "morph-v3-large",
+  "source_url": "https://openrouter.ai/morph/morph-v3-large",
+  "summary_sr": null,
+  "verified": false
+}

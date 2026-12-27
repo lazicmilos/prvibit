@@ -1,0 +1,50 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Kimi K2.7 Code",
+  "open_weights": true,
+  "org": "MoonshotAI",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.6,
+      "price_out": 3.5
+    },
+    {
+      "observed_at": "2026-11-17T13:55:41.093344Z",
+      "price_in": 0.7,
+      "price_out": 3.75
+    },
+    {
+      "observed_at": "2026-11-19T13:58:40.581142Z",
+      "price_in": 0.65,
+      "price_out": 3.5
+    },
+    {
+      "observed_at": "2026-11-20T13:39:59.753422Z",
+      "price_in": 0.6,
+      "price_out": 3.0
+    },
+    {
+      "observed_at": "2026-11-30T16:18:08.851607Z",
+      "price_in": 0.63,
+      "price_out": 3.5
+    }
+  ],
+  "price_in": 0.63,
+  "price_out": 3.5,
+  "released_at": "2026-06-12",
+  "slug": "kimi-k2.7-code",
+  "source_url": "https://openrouter.ai/moonshotai/kimi-k2.7-code",
+  "summary_sr": null,
+  "verified": false
+}

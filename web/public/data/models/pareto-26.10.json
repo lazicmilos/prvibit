@@ -1,0 +1,29 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Pareto 26.10",
+  "open_weights": null,
+  "org": "unbiased",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.8,
+      "price_out": 3.2
+    }
+  ],
+  "price_in": 0.8,
+  "price_out": 3.2,
+  "released_at": "2026-10-15",
+  "slug": "pareto-26.10",
+  "source_url": "https://openrouter.ai/unbiased/pareto-26.10",
+  "summary_sr": null,
+  "verified": false
+}

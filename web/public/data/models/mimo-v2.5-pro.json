@@ -1,0 +1,40 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "MiMo-V2.5-Pro",
+  "open_weights": true,
+  "org": "Xiaomi",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.48,
+      "price_out": 1.8
+    },
+    {
+      "observed_at": "2026-11-13T12:41:25.628336Z",
+      "price_in": 0.435,
+      "price_out": 0.87
+    },
+    {
+      "observed_at": "2026-11-18T13:31:10.988081Z",
+      "price_in": 0.48,
+      "price_out": 1.8
+    }
+  ],
+  "price_in": 0.48,
+  "price_out": 1.8,
+  "released_at": "2026-04-22",
+  "slug": "mimo-v2.5-pro",
+  "source_url": "https://openrouter.ai/xiaomi/mimo-v2.5-pro",
+  "summary_sr": null,
+  "verified": false
+}

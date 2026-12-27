@@ -1,0 +1,32 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "license": "huggingface",
+    "open_weights": "openrouter",
+    "params_b": "huggingface",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": "other",
+  "name": "LFM3-1.7B",
+  "open_weights": true,
+  "org": "LiquidAI",
+  "params_b": 1.729,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.08,
+      "price_out": 0.2
+    }
+  ],
+  "price_in": 0.08,
+  "price_out": 0.2,
+  "released_at": "2026-11-06",
+  "slug": "lfm-3-1.7b",
+  "source_url": "https://openrouter.ai/liquid/lfm-3-1.7b",
+  "summary_sr": null,
+  "verified": false
+}

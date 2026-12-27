@@ -1,0 +1,30 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Qwen3.8 Flash Next",
+  "open_weights": true,
+  "org": "Qwen",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-12-16T00:48:43.601389Z",
+      "price_in": 0.15,
+      "price_out": 0.5
+    }
+  ],
+  "price_in": 0.15,
+  "price_out": 0.5,
+  "released_at": "2026-12-15",
+  "slug": "qwen3.8-flash-next",
+  "source_url": "https://openrouter.ai/qwen/qwen3.8-flash-next",
+  "summary_sr": null,
+  "verified": false
+}

@@ -1,0 +1,29 @@
+{
+  "context_window": 65536,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Nano Banana 2.1",
+  "open_weights": null,
+  "org": "Google",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 1.5,
+      "price_out": 7.5
+    }
+  ],
+  "price_in": 1.5,
+  "price_out": 7.5,
+  "released_at": "2026-10-06",
+  "slug": "gemini-nano-banana-2.1",
+  "source_url": "https://openrouter.ai/google/gemini-nano-banana-2.1",
+  "summary_sr": null,
+  "verified": false
+}

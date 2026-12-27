@@ -1,0 +1,29 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Gemini 2.5 Flash Lite",
+  "open_weights": null,
+  "org": "Google",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.1,
+      "price_out": 0.4
+    }
+  ],
+  "price_in": 0.1,
+  "price_out": 0.4,
+  "released_at": "2025-07-22",
+  "slug": "gemini-2.5-flash-lite",
+  "source_url": "https://openrouter.ai/google/gemini-2.5-flash-lite",
+  "summary_sr": null,
+  "verified": false
+}

@@ -1,0 +1,29 @@
+{
+  "context_window": 200000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Free Models Router",
+  "open_weights": null,
+  "org": "openrouter",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.0,
+      "price_out": 0.0
+    }
+  ],
+  "price_in": 0.0,
+  "price_out": 0.0,
+  "released_at": "2026-02-01",
+  "slug": "free",
+  "source_url": "https://openrouter.ai/openrouter/free",
+  "summary_sr": null,
+  "verified": false
+}

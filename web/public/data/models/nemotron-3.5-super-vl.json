@@ -1,0 +1,50 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Nemotron 3.5 Super VL",
+  "open_weights": true,
+  "org": "NVIDIA",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.15,
+      "price_out": 0.47
+    },
+    {
+      "observed_at": "2026-11-15T12:20:09.995227Z",
+      "price_in": 0.15,
+      "price_out": 0.5
+    },
+    {
+      "observed_at": "2026-11-21T13:06:03.760442Z",
+      "price_in": 0.15,
+      "price_out": 0.47
+    },
+    {
+      "observed_at": "2026-11-28T13:43:52.913789Z",
+      "price_in": 0.15,
+      "price_out": 0.45
+    },
+    {
+      "observed_at": "2026-12-01T23:16:52.616713Z",
+      "price_in": 0.15,
+      "price_out": 0.47
+    }
+  ],
+  "price_in": 0.15,
+  "price_out": 0.47,
+  "released_at": "2026-10-15",
+  "slug": "nemotron-3.5-super-vl",
+  "source_url": "https://openrouter.ai/nvidia/nemotron-3.5-super-vl",
+  "summary_sr": null,
+  "verified": false
+}

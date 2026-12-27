@@ -1,0 +1,30 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Motif 3",
+  "open_weights": true,
+  "org": "Motif Technologies",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-11T12:15:18.326842Z",
+      "price_in": 0.3,
+      "price_out": 1.2
+    }
+  ],
+  "price_in": 0.3,
+  "price_out": 1.2,
+  "released_at": "2026-11-02",
+  "slug": "motif-3",
+  "source_url": "https://openrouter.ai/motif-technologies/motif-3",
+  "summary_sr": null,
+  "verified": false
+}

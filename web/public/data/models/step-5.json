@@ -1,0 +1,30 @@
+{
+  "context_window": 1048576,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Step 5",
+  "open_weights": true,
+  "org": "StepFun",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-30T16:18:08.851607Z",
+      "price_in": 1.0,
+      "price_out": 2.7
+    }
+  ],
+  "price_in": 1.0,
+  "price_out": 2.7,
+  "released_at": "2026-11-30",
+  "slug": "step-5",
+  "source_url": "https://openrouter.ai/stepfun/step-5",
+  "summary_sr": null,
+  "verified": false
+}

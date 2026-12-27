@@ -1,0 +1,30 @@
+{
+  "context_window": 512000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Dots3-Note Preview",
+  "open_weights": true,
+  "org": "Dots Studio",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.0,
+      "price_out": 0.0
+    }
+  ],
+  "price_in": 0.0,
+  "price_out": 0.0,
+  "released_at": "2026-08-14",
+  "slug": "dots-3-note-preview",
+  "source_url": "https://openrouter.ai/dots-studio/dots-3-note-preview",
+  "summary_sr": null,
+  "verified": false
+}

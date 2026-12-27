@@ -1,0 +1,29 @@
+{
+  "context_window": 200000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "o3 Pro",
+  "open_weights": null,
+  "org": "OpenAI",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 20.0,
+      "price_out": 80.0
+    }
+  ],
+  "price_in": 20.0,
+  "price_out": 80.0,
+  "released_at": "2025-06-10",
+  "slug": "o3-pro",
+  "source_url": "https://openrouter.ai/openai/o3-pro",
+  "summary_sr": null,
+  "verified": false
+}

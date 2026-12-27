@@ -1,0 +1,29 @@
+{
+  "context_window": 131072,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Nano Banana Pro (Gemini 3 Pro Image)",
+  "open_weights": null,
+  "org": "Google",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 2.0,
+      "price_out": 12.0
+    }
+  ],
+  "price_in": 2.0,
+  "price_out": 12.0,
+  "released_at": "2026-06-18",
+  "slug": "gemini-3-pro-image",
+  "source_url": "https://openrouter.ai/google/gemini-3-pro-image",
+  "summary_sr": null,
+  "verified": false
+}

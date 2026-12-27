@@ -1,0 +1,22 @@
+{
+  "context_window": null,
+  "events": [],
+  "field_sources": {
+    "license": "huggingface",
+    "open_weights": "huggingface",
+    "params_b": "huggingface"
+  },
+  "license": "mit",
+  "name": "Phi-3-mini-4k-instruct",
+  "open_weights": true,
+  "org": "microsoft",
+  "params_b": 3.821,
+  "price_history": [],
+  "price_in": null,
+  "price_out": null,
+  "released_at": null,
+  "slug": "phi-3-mini-4k-instruct",
+  "source_url": "https://huggingface.co/microsoft/Phi-3-mini-4k-instruct",
+  "summary_sr": null,
+  "verified": false
+}

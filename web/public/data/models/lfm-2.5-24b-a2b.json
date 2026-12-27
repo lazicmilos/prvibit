@@ -1,0 +1,30 @@
+{
+  "context_window": 128000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "LFM2.5-24B-A2B",
+  "open_weights": true,
+  "org": "LiquidAI",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.05,
+      "price_out": 0.7
+    }
+  ],
+  "price_in": 0.05,
+  "price_out": 0.7,
+  "released_at": "2026-10-13",
+  "slug": "lfm-2.5-24b-a2b",
+  "source_url": "https://openrouter.ai/liquid/lfm-2.5-24b-a2b",
+  "summary_sr": null,
+  "verified": false
+}

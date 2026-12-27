@@ -1,0 +1,29 @@
+{
+  "context_window": 256000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Relace Apply 3",
+  "open_weights": null,
+  "org": "Relace",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.85,
+      "price_out": 1.25
+    }
+  ],
+  "price_in": 0.85,
+  "price_out": 1.25,
+  "released_at": "2025-09-26",
+  "slug": "relace-apply-3",
+  "source_url": "https://openrouter.ai/relace/relace-apply-3",
+  "summary_sr": null,
+  "verified": false
+}

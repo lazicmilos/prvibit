@@ -1,0 +1,29 @@
+{
+  "context_window": 1000000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Qwen3.5 Plus 2026-02-15",
+  "open_weights": null,
+  "org": "Qwen",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.26,
+      "price_out": 1.56
+    }
+  ],
+  "price_in": 0.26,
+  "price_out": 1.56,
+  "released_at": "2026-02-16",
+  "slug": "qwen3.5-plus-02-15",
+  "source_url": "https://openrouter.ai/qwen/qwen3.5-plus-02-15",
+  "summary_sr": null,
+  "verified": false
+}

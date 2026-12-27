@@ -1,0 +1,30 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Nemotron 3 Nano 30B A3B",
+  "open_weights": true,
+  "org": "NVIDIA",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.06,
+      "price_out": 0.24
+    }
+  ],
+  "price_in": 0.06,
+  "price_out": 0.24,
+  "released_at": "2025-12-14",
+  "slug": "nemotron-3-nano-30b-a3b",
+  "source_url": "https://openrouter.ai/nvidia/nemotron-3-nano-30b-a3b",
+  "summary_sr": null,
+  "verified": false
+}

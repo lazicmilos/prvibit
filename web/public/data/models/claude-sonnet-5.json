@@ -1,0 +1,29 @@
+{
+  "context_window": 1000000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Claude Sonnet 5",
+  "open_weights": null,
+  "org": "Anthropic",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 2.0,
+      "price_out": 10.0
+    }
+  ],
+  "price_in": 2.0,
+  "price_out": 10.0,
+  "released_at": "2026-06-30",
+  "slug": "claude-sonnet-5",
+  "source_url": "https://openrouter.ai/anthropic/claude-sonnet-5",
+  "summary_sr": null,
+  "verified": false
+}

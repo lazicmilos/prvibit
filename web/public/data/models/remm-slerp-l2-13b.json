@@ -1,0 +1,35 @@
+{
+  "context_window": 6144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "open_weights": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "ReMM SLERP 13B",
+  "open_weights": true,
+  "org": "undi95",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.35,
+      "price_out": 0.65
+    },
+    {
+      "observed_at": "2026-11-11T12:15:18.326842Z",
+      "price_in": 0.3,
+      "price_out": 0.5
+    }
+  ],
+  "price_in": 0.3,
+  "price_out": 0.5,
+  "released_at": "2023-07-22",
+  "slug": "remm-slerp-l2-13b",
+  "source_url": "https://openrouter.ai/undi95/remm-slerp-l2-13b",
+  "summary_sr": null,
+  "verified": false
+}

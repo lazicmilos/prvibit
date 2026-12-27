@@ -1,0 +1,29 @@
+{
+  "context_window": 128000,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": null,
+  "name": "Nova Micro 1.0",
+  "open_weights": null,
+  "org": "Amazon",
+  "params_b": null,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.035,
+      "price_out": 0.14
+    }
+  ],
+  "price_in": 0.035,
+  "price_out": 0.14,
+  "released_at": "2024-12-05",
+  "slug": "nova-micro-v1",
+  "source_url": "https://openrouter.ai/amazon/nova-micro-v1",
+  "summary_sr": null,
+  "verified": false
+}

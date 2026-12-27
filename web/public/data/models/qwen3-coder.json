@@ -1,0 +1,32 @@
+{
+  "context_window": 262144,
+  "events": [],
+  "field_sources": {
+    "context_window": "openrouter",
+    "license": "huggingface",
+    "open_weights": "openrouter",
+    "params_b": "huggingface",
+    "price_in": "openrouter",
+    "price_out": "openrouter",
+    "released_at": "openrouter"
+  },
+  "license": "apache-2.0",
+  "name": "Qwen3 Coder 480B A35B",
+  "open_weights": true,
+  "org": "Qwen",
+  "params_b": 480.155,
+  "price_history": [
+    {
+      "observed_at": "2026-11-10T16:35:03.447053Z",
+      "price_in": 0.3,
+      "price_out": 1.0
+    }
+  ],
+  "price_in": 0.3,
+  "price_out": 1.0,
+  "released_at": "2025-07-23",
+  "slug": "qwen3-coder",
+  "source_url": "https://openrouter.ai/qwen/qwen3-coder",
+  "summary_sr": null,
+  "verified": false
+}
