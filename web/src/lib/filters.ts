@@ -47,7 +47,7 @@ export function parseFilters(params: URLSearchParams): Filters {
     priceMin: nonNegative(params.get(PARAM.priceMin)),
     priceMax: nonNegative(params.get(PARAM.priceMax)),
     contextMin: nonNegative(params.get(PARAM.contextMin)),
-    sort: sort !== null && sort in SORTS ? (sort as Sort) : DEFAULT_FILTERS.sort,
+    sort: sort !== null && Object.hasOwn(SORTS, sort) ? (sort as Sort) : DEFAULT_FILTERS.sort,
   };
 }
 

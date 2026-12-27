@@ -12,9 +12,8 @@ je bio zelen jer `partial` izlazi sa 0. Ključ je zamenjen; zbog ovoga je dodat 
 Redom:
 
 1. ~~Nov OpenRouter ključ~~ urađeno 27. 12.
-2. **Kapija F5:** sajt je javan na `prvibit.pages.dev`. Ostaje Lighthouse, PR #33: ima konflikte sa
-   `main` (grana je odvojena pre squash spajanja #30–#34), a nosi ispravku bez koje je `/modeli/` na
-   1000 modela imao Performance 78 (kapija traži 90). Posle spajanja ponoviti merenje na javnom linku.
+2. **Kapija F5:** Lighthouse je spojen (#33) i prolazi lokalno na svih 6 strana. Ostaje: deploy
+   novog koda (sledeći „Dnevni pipeline“), merenje na `prvibit.pages.dev`, pa potvrda vlasnika.
 3. **PR #37** (DB testovi ne vide `public`): zelen, bez konflikata, čeka odluku vlasnika.
 4. **F6 ne može da počne pre kapije F5.** Uz to, zakazano pokretanje kasni 5–24 h (cron je 05:00 UTC),
    pa 2. 12. i 15. 12. po UTC nemaju nijedno pokretanje. Uz takvo kašnjenje „30 od 30 dana“ nije
@@ -28,7 +27,7 @@ Redom:
 | F2 Tracker modela | prošla |
 | F3 LLM obrada i srpski | **prošla** (vlasnik potvrdio 28. 11.) |
 | F4 Vesti | **prošla delimično** (vlasnik potvrdio 1. 12); klasterisanje otvoreno do F6 |
-| F5 Frontend i deploy | u toku: sajt i dnevni deploy rade (#28–#36, #38); ostaje Lighthouse (#33) |
+| F5 Frontend i deploy | u toku: sajt, dnevni deploy i Lighthouse su spojeni (#28–#36, #38); ostaje merenje na javnom linku |
 | F6 30 dana u produkciji | nije počela |
 
 ## Istorija: F3 i F4 (zapisano 1. 12.)
@@ -110,7 +109,10 @@ sažeci i provera (#19–#22, #24), `rank.py` i uzak feed (#23).
    `web/fixtures/data`.
 3. ~~Daily workflow posle izvoza commituje `web/public/data/` i pokreće deploy~~ spojeno (#34),
    radi od 9. 12.
-4. Lighthouse. Hosting je odlučen (Cloudflare Pages, SPEC 17); **domen kupuje vlasnik**, do tada
+4. Lighthouse (#33): NFR-P-001 i NFR-A-001 prolaze lokalno na 1000 modela (rezultati u README).
+   Ispravka: `/modeli/` prikazuje 100 redova uz „Prikaži još“ (bez nje Performance 78). Lighthouse
+   nema preset „Fast 4G“, pa je primenjen DevTools preset. Ostaje merenje na javnom linku posle
+   deploya. Hosting je odlučen (Cloudflare Pages, SPEC 17); **domen kupuje vlasnik**, do tada
    `*.pages.dev`.
 
 ### F6

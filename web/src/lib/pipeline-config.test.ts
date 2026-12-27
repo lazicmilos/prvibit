@@ -29,6 +29,15 @@ test("vrednost van granica Pydantic šeme se odbija", () => {
                 ConfigError);
 });
 
+test("YAML se čita kao u PyYAML-u, a eksplicitan null se odbija kao u Pydantic-u", () => {
+  const [off] = parseSources("sources:\n  - {name: x, kind: rss, role: news, url: u, enabled: no}\n");
+  assert.equal(off?.enabled, false);
+  assert.throws(() => parseSources("sources:\n  - {name: x, kind: rss, role: news, url: u, weight: null}\n"),
+                ConfigError);
+  assert.throws(() => parseFeedConfig("feed:\n  tau_hours:\n"), ConfigError);
+  assert.throws(() => parseFeedConfig("feed: null\n"), ConfigError);
+});
+
 test("ključ koji nedostaje dobija podrazumevanu vrednost pipeline-a", () => {
   assert.deepEqual(parseFeedConfig("cluster: {}\n"),
                    { tau_hours: 24, max_per_day: 10, max_per_category: 4, min_score: 0.3 });
