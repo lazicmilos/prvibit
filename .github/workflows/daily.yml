@@ -1,8 +1,10 @@
 name: Dnevni pipeline
 
 on:
+  # Glavni okidač je Cloudflare Worker u 05:00 UTC (cron/), preko workflow_dispatch. Ovaj raspored
+  # je rezerva: GitHub ga pušta sa 5–24 h zakašnjenja, pa sam nije dovoljan za 30 od 30 dana.
   schedule:
-    - cron: "0 5 * * *" # 05:00 UTC
+    - cron: "37 5 * * *"
   workflow_dispatch:
 
 # Jedno pokretanje u isto vreme: drugo čeka, pa se commit podataka i deploy ne preklapaju.
@@ -14,11 +16,34 @@ permissions:
   contents: read
 
 jobs:
+  # Rezervno pokretanje se preskače ako je pipeline danas (UTC) već uspeo. `concurrency` ne
+  # preklapa pokretanja, pa je prethodno do ovde već završeno.
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      skip: ${{ steps.today.outputs.skip }}
+    steps:
+      - id: today
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Greška API-ja se računa kao „nije uspeo“: bolje pokretanje viška nego propušten dan.
+          done=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/daily.yml/runs?status=success&created=%3E%3D$(date -u +%F)" --jq .total_count) || done=0
+          echo "uspešnih danas: $done"
+          if [ "$done" -gt 0 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; fi
+
   run:
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # Push podataka ide samo na podrazumevanu granu; ručno pokretanje sa druge grane se odbija.
-    if: github.ref_name == github.event.repository.default_branch
+    if: >-
+      ${{ !cancelled() && needs.gate.outputs.skip != 'true'
+      && github.ref_name == github.event.repository.default_branch }}
     permissions:
       contents: write
     outputs:
@@ -76,7 +101,7 @@ jobs:
   deploy:
     needs: run
     # Uključuje se promenljivom repozitorijuma; dok je nema, pipeline radi kao ranije.
-    if: vars.CLOUDFLARE_PAGES_PROJECT != ''
+    if: ${{ !cancelled() && needs.run.result == 'success' && vars.CLOUDFLARE_PAGES_PROJECT != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Odvojen posao: Cloudflare token ne vidi kod pipeline-a, a `npm ci` nema pravo pisanja u repo.

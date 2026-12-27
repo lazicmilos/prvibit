@@ -3,8 +3,8 @@
 ```
 Naziv dokumenta:  Specifikacija za implementaciju — Prvi bit
 Oznaka:           SPEC-AIT-001
-Verzija:          1.10
-Datum:            09.12.2026.
+Verzija:          1.11
+Datum:            27.12.2026.
 Autor:            Miloš Lazić
 Status:           Odobreno za implementaciju
 ```
@@ -22,6 +22,7 @@ Status:           Odobreno za implementaciju
 | 1.8 | 29.11.2026. | Miloš Lazić | 10: provera sažetka pre objave (ADR-003); 13, 14: vernost za kapiju F4 meri se automatski, kriterijum „nula ozbiljnih grešaka“ u objavljenim sažecima, uz odziv sudije na podmetnutim greškama |
 | 1.9 | 30.11.2026. | Miloš Lazić | 1, 9, 10, 10.3: uzak AI feed: AI sekcije The Verge, Ars Technica i TechCrunch umesto opštih feedova; uže definicije kategorija (`event_summary_v3`; migracija `003` neobjavljene sažetke iz poslednja 72 h šalje na ponovno sažimanje), `null` ne ulazi u feed; feed bira samo aktuelan sažetak (`summarized_at ≥ updated_at`); prozor kandidata 72 h za skor, sažimanje i feed; objavljen događaj zadržava kategoriju i kad dobije nov sažetak (ADR-002); `min_score` = 0,3 |
 | 1.10 | 09.12.2026. | Miloš Lazić | 17: ime proizvoda „Prvi bit“ (odluka vlasnika); Pages projekat `prvibit`; domen ostaje otvoren |
+| 1.11 | 27.12.2026. | Miloš Lazić | 4, 5: dnevno pokretanje okida Cloudflare Worker (`cron/`), a GitHub `schedule` je rezerva, jer je kasnio 5–24 h i preskočio dva dana u decembru |
 
 ---
 
@@ -99,7 +100,7 @@ Spoj: događaj koji pominje model vodi na stranicu tog modela; stranica modela p
 | Frontend | Next.js (App Router), TypeScript strict, `output: 'export'` | statički sajt, bez serverskog koda |
 | Stil | Tailwind CSS | |
 | Kvalitet | `ruff`, `mypy --strict`, `pytest`; ESLint + `tsc --noEmit` | sve u CI-ju |
-| Raspored | GitHub Actions `schedule` | jednom dnevno, 05:00 UTC |
+| Raspored | Cloudflare Worker (Cron Trigger) → `workflow_dispatch`; rezerva GitHub Actions `schedule` | jednom dnevno, 05:00 UTC |
 | Lokalni razvoj | `docker-compose.yml` sa `pgvector/pgvector:pg16` | |
 
 **ADR-001 (već odlučeno):** v1 nema API server. Pipeline posle obrade izvozi statičke JSON fajlove, a sajt ih čita. Filtriranje i poređenje rade u pregledaču. FastAPI se uvodi tek kad izvoz preraste nekoliko MB ili zatreba pretraga arhive. Napiši ovaj ADR u `docs/adr/0001-staticki-izvoz.md` u F1.
@@ -161,6 +162,7 @@ Spoj: događaj koji pominje model vodi na stranicu tog modela; stranica modela p
 ├── web/
 │   ├── public/data/            # generiše export.py, ne menja se ručno
 │   └── src/app/
+├── cron/                       # Cloudflare Worker: dnevni okidač
 └── .github/workflows/
     ├── ci.yml
     └── daily.yml

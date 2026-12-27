@@ -1,0 +1,9 @@
+{
+  "name": "prvibit-cron",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false, // bez javnog URL-a: pokreće ga samo raspored
+  "preview_urls": false,
+  "triggers": { "crons": ["0 5 * * *"] }, // 05:00 UTC (SPEC 4)
+  "observability": { "enabled": true }
+}

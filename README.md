@@ -199,7 +199,8 @@ web/
   src/lib/                tipovi izvoza, čitanje podataka, filteri, formatiranje
   fixtures/data/          mali izvoz za CI build
 eval/                     šabloni i skripte za evaluaciju (oznake unosi vlasnik)
-.github/workflows/        ci.yml (ruff, mypy, pytest; ESLint, tsc, build sajta), daily.yml (cron 05:00 UTC: pipeline, commit izvoza, deploy)
+.github/workflows/        ci.yml (ruff, mypy, pytest; ESLint, tsc, build sajta), daily.yml (pipeline, commit izvoza, deploy, alarm)
+cron/                     Cloudflare Worker koji u 05:00 UTC pokreće daily.yml
 ```
 
 ## Dnevno pokretanje (GitHub Actions)
@@ -223,6 +224,30 @@ Tok jednog pokretanja:
 Pokretanja se ne preklapaju (`concurrency`), pa deploy uvek ide redom. Push sa `GITHUB_TOKEN`
 ne pokreće druge workflow-e (CI se ne vrti nad commitom podataka). Ako je podrazumevana grana
 zaštićena pravilom koje traži PR, `github-actions[bot]` mora biti izuzet, inače push pada.
+
+### Okidač u tačno vreme (jednom, ručno)
+
+GitHub `schedule` kasni 5–24 h i ume da preskoči ceo dan, pa pipeline pokreće Cloudflare Worker iz
+`cron/` u 05:00 UTC. GitHub raspored ostaje kao rezerva i preskače se ako je pipeline tog dana
+(UTC) već uspeo.
+
+1. **GitHub token.** Settings → Developer settings → Personal access tokens → Fine-grained tokens →
+   Generate new token. Repository access: *Only select repositories* → `prvibit`. Permissions:
+   *Actions → Read and write*, ništa drugo. Zapisati datum isteka: posle njega Worker dobija 401 i
+   ostaje samo rezerva.
+2. **Worker** (Node 22+, iz klona repoa). Treća komanda pita za vrednost: nalepiti token.
+
+   ```bash
+   cd cron
+   npx wrangler login
+   npx wrangler deploy
+   npx wrangler secret put GITHUB_TOKEN
+   ```
+
+3. **Provera.** Posle 05:00 UTC u Actions treba da postoji pokretanje sa oznakom
+   *workflow_dispatch*. Ako ga nema, greška je u Cloudflare-u: Workers & Pages → `prvibit-cron` →
+   Logs (`HTTP 401` = neispravan ili istekao token, `HTTP 403` = token nema pravo *Actions: write*,
+   `HTTP 404` = token ne vidi repo).
 
 ### Deploy na Cloudflare Pages (jednom, ručno)
 
