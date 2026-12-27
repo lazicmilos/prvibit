@@ -5,20 +5,18 @@ Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.10); ov
 
 ## Sada: šta blokira i čime se nastavlja
 
-**Produkcija nikad nije objavila nijednu vest.** `OPENROUTER_API_KEY` u GitHub secrets je
-neispravan: svaki LLM poziv od prvog (30. 11.) do 27. 12. vraća `HTTP 401`, pa je 0 sažetaka, prazan
-feed i `partial` u svakom pokretanju. Kod nije uzrok: ceo pipeline lokalno, sa ispravnim ključem,
-daje `ok`, 7 od 7 sažetaka i 4 vesti u feedu (27. 12). Workflow je sve vreme bio zelen, jer `partial` izlazi sa 0; zato je dodat posao `health`.
+**Prve vesti su objavljene 27. 12. 2026.** (run 53: `ok`, 7 sažetaka, 4 vesti). Od 30. 11. do tada je
+svaki LLM poziv vraćao `HTTP 401` zbog neispravnog `OPENROUTER_API_KEY` u GitHub secrets, a workflow
+je bio zelen jer `partial` izlazi sa 0. Ključ je zamenjen; zbog ovoga je dodat posao `health`.
 
 Redom:
 
-1. **Vlasnik:** nov OpenRouter ključ u secret `OPENROUTER_API_KEY`, pa ručno pokrenuti „Dnevni
-   pipeline“ i proveriti da je `status` `ok` i `picked` > 0.
+1. ~~Nov OpenRouter ključ~~ urađeno 27. 12.
 2. **Kapija F5:** sajt je javan na `prvibit.pages.dev`. Ostaje Lighthouse, PR #33: ima konflikte sa
    `main` (grana je odvojena pre squash spajanja #30–#34), a nosi ispravku bez koje je `/modeli/` na
    1000 modela imao Performance 78 (kapija traži 90). Posle spajanja ponoviti merenje na javnom linku.
 3. **PR #37** (DB testovi ne vide `public`): zelen, bez konflikata, čeka odluku vlasnika.
-4. **F6 ne može da počne pre 1. i 2.** Uz to, zakazano pokretanje kasni 5–24 h (cron je 05:00 UTC),
+4. **F6 ne može da počne pre kapije F5.** Uz to, zakazano pokretanje kasni 5–24 h (cron je 05:00 UTC),
    pa 2. 12. i 15. 12. po UTC nemaju nijedno pokretanje. Uz takvo kašnjenje „30 od 30 dana“ nije
    dostižno; treba pouzdaniji okidač (odluka vlasnika).
 
