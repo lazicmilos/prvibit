@@ -1,6 +1,6 @@
 # Stanje projekta (27. 12. 2026.)
 
-Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.10); ovde je samo
+Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.11); ovde je samo
 šta je urađeno, šta je otvoreno i čime se nastavlja.
 
 ## Sada: šta blokira i čime se nastavlja
@@ -16,9 +16,10 @@ Redom:
    27. 12 (369 modela, Fast 4G): `/modeli/` Performance 98 i LCP 0,41 s (medijana 3 merenja), ostalih
    5 strana 99–100 (po jedno merenje), pristupačnost 100 na svih 6 u svetloj i tamnoj temi.
 3. **PR #37** (DB testovi ne vide `public`): zelen, bez konflikata, čeka odluku vlasnika.
-4. **F6: prvo pouzdan okidač.** Zakazano pokretanje kasni 5–24 h (cron je 05:00 UTC),
-   pa 2. 12. i 15. 12. po UTC nemaju nijedno pokretanje. Uz takvo kašnjenje „30 od 30 dana“ nije
-   dostižno; treba pouzdaniji okidač (odluka vlasnika).
+4. **F6: uključiti pouzdan okidač.** GitHub `schedule` kasni 5–24 h (2. 12. i 15. 12. po UTC nemaju
+   nijedno pokretanje), pa pipeline okida Cloudflare Worker iz `cron/`. **Vlasnik:** GitHub token i
+   deploy Worker-a (README, „Okidač u tačno vreme“). Dan 1 od 30 je prvi dan kad Worker sam pokrene
+   pipeline u 05:00 UTC.
 
 ## Pregled po fazama
 

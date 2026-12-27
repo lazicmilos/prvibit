@@ -57,4 +57,5 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: node --test ../cron/worker.test.mjs
       - run: npm run build
