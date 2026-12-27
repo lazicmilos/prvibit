@@ -12,11 +12,11 @@ je bio zelen jer `partial` izlazi sa 0. Ključ je zamenjen; zbog ovoga je dodat 
 Redom:
 
 1. ~~Nov OpenRouter ključ~~ urađeno 27. 12.
-2. **Kapija F5: sve stavke su ispunjene, čeka potvrdu vlasnika.** Merenje na `prvibit.pages.dev`
+2. ~~Kapija F5~~ **prošla, vlasnik potvrdio 27. 12.** Merenje na `prvibit.pages.dev`
    27. 12 (369 modela, Fast 4G): `/modeli/` Performance 98 i LCP 0,41 s (medijana 3 merenja), ostalih
    5 strana 99–100 (po jedno merenje), pristupačnost 100 na svih 6 u svetloj i tamnoj temi.
 3. **PR #37** (DB testovi ne vide `public`): zelen, bez konflikata, čeka odluku vlasnika.
-4. **F6 ne može da počne pre kapije F5.** Uz to, zakazano pokretanje kasni 5–24 h (cron je 05:00 UTC),
+4. **F6: prvo pouzdan okidač.** Zakazano pokretanje kasni 5–24 h (cron je 05:00 UTC),
    pa 2. 12. i 15. 12. po UTC nemaju nijedno pokretanje. Uz takvo kašnjenje „30 od 30 dana“ nije
    dostižno; treba pouzdaniji okidač (odluka vlasnika).
 
@@ -28,8 +28,8 @@ Redom:
 | F2 Tracker modela | prošla |
 | F3 LLM obrada i srpski | **prošla** (vlasnik potvrdio 28. 11.) |
 | F4 Vesti | **prošla delimično** (vlasnik potvrdio 1. 12); klasterisanje otvoreno do F6 |
-| F5 Frontend i deploy | u toku: sajt, dnevni deploy i Lighthouse su spojeni (#28–#36, #38); merenje na javnom linku prolazi; **čeka potvrdu vlasnika** |
-| F6 30 dana u produkciji | nije počela |
+| F5 Frontend i deploy | **prošla** (vlasnik potvrdio 27. 12.) |
+| F6 30 dana u produkciji | sledeća; brojanje dana čeka pouzdan okidač |
 
 ## Istorija: F3 i F4 (zapisano 1. 12.)
 

@@ -4,8 +4,8 @@ Tracker AI modela i dnevni feed tech vesti na srpskom. Pipeline se pokreće jedn
 prikuplja podatke iz izvora, i (od faze F5) izvozi statički sajt. Specifikacija je u
 [SPEC.md](SPEC.md), arhitektonske odluke u [docs/adr/](docs/adr/).
 
-**Stanje:** F1–F3 su prošle, F4 (vesti) delimično (klasterisanje je otvoreno do F6), a F5 (sajt)
-je u toku: sajt je javan na [prvibit.pages.dev](https://prvibit.pages.dev). Detalji i sledeći
+**Stanje:** F1–F3 i F5 su prošle, F4 (vesti) delimično (klasterisanje je otvoreno do F6), a sledi
+F6 (30 dana u produkciji). Sajt je javan na [prvibit.pages.dev](https://prvibit.pages.dev). Detalji i sledeći
 koraci su u [docs/STANJE.md](docs/STANJE.md).
 
 ## Preduslovi
