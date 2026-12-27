@@ -130,7 +130,11 @@ uv run ruff check . && uv run mypy
 
 Testovi ne pristupaju mreži: rade nad stvarnim odgovorima izvora sačuvanim u
 `pipeline/tests/fixtures/`. Testovi označeni sa `db` traže `TEST_DATABASE_URL` (rade u privremenoj
-šemi koju brišu za sobom) i preskaču se ako promenljiva nije postavljena.
+šemi koju brišu za sobom) i preskaču se ako promenljiva nije postavljena. Rade pod privremenom
+ulogom (`SET ROLE`) koja poseduje samo test šeme, pa Postgres odbija svaki upis, `TRUNCATE` ili
+DDL van njih, i u `public`. Zato mogu da dele bazu sa `DATABASE_URL`. Korisnik iz
+`TEST_DATABASE_URL` mora da sme da pravi uloge (`CREATEROLE`). Ako baza daje pravo upisa svima
+(`GRANT ... TO PUBLIC`), testovi padaju i navode te tabele i šeme.
 
 ## Struktura
 

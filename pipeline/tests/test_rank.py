@@ -1,14 +1,14 @@
 import math
-import os
 from datetime import UTC, date, datetime, timedelta
 
 import psycopg
 import pytest
+from conftest import second_connection
 from test_cluster import _doc, vec
 from test_summarize import NOW, T0, _event_with_doc
 
 from aitracker.config import FeedConfig, RankingFile, SourcesFile, load_ranking, load_sources
-from aitracker.db import Conn, connect
+from aitracker.db import Conn
 from aitracker.rank import WINDOW_HOURS, score, score_events, select_feed
 from aitracker.run import Ctx, run
 
@@ -161,10 +161,8 @@ def test_ponovno_pokretanje_istog_dana_dopunjuje_feed(conn: Conn) -> None:
 def test_select_feed_drugo_pokretanje_ceka_prvo(conn: Conn) -> None:
     first, _ = _scored(conn, [("ai", 5), ("ai", 4)])
     params = PARAMS.model_copy(update={"max_per_day": 1})
-    schema = conn.execute("SELECT current_schema()").fetchone()[0]  # type: ignore[index]
 
-    with connect(os.environ["TEST_DATABASE_URL"]) as other:
-        other.execute(f"SET search_path TO {schema}, public")  # noqa: S608 — ime iz fixture-a
+    with second_connection(conn) as other:
         other.execute("SET lock_timeout = '200ms'")
         with conn.transaction():  # prvo pokretanje još nije završilo izbor
             assert select_feed(conn, params, NOW) == [first]
