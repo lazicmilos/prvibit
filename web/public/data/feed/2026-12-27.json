@@ -15,6 +15,21 @@
     "title": "Google DeepMind uvodi zaštitne mere za Gemini usmerene na kriptografske šeme"
   },
   {
+    "category": "ai",
+    "id": 1201,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-27T19:32:22Z",
+        "source": "techcrunch",
+        "title": "Google says it’s adding guardrails to prevent Gemini from weakening cryptography",
+        "url": "https://techcrunch.com/2026/12/27/google-says-its-adding-guardrails-to-prevent-gemini-from-weakening-cryptography"
+      }
+    ],
+    "summary": "Google kaže da dodaje zaštitne mere kako bi sprečio Gemini da oslabi kriptografiju. Ograničavanje mogućnosti AI modela u ime bezbednosti može biti teška odluka za tehnološke kompanije.",
+    "title": "Google kaže da dodaje zaštitne mere kako bi sprečio Gemini da oslabi kriptografiju"
+  },
+  {
     "category": "security",
     "id": 1200,
     "models": [],
