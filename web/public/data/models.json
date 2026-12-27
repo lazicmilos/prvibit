@@ -2827,8 +2827,8 @@
     "open_weights": true,
     "org": "MiniMax",
     "params_b": null,
-    "price_in": 0.15,
-    "price_out": 0.6,
+    "price_in": 0.075,
+    "price_out": 0.3,
     "released_at": "2026-10-19",
     "slug": "minimax-m3.1-flash",
     "verified": false

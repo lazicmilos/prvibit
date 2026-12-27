@@ -5,7 +5,8 @@
     "context_window": "openrouter",
     "price_in": "openrouter",
     "price_out": "openrouter",
-    "released_at": "openrouter"
+    "released_at": "openrouter",
+    "summary_sr": "llm:https://openai.com/index/introducing-gpt-6-2-cyber"
   },
   "license": null,
   "name": "GPT-6.2 Cyber",
@@ -24,6 +25,6 @@
   "released_at": "2026-12-21",
   "slug": "gpt-6.2-cyber",
   "source_url": "https://openrouter.ai/openai/gpt-6.2-cyber",
-  "summary_sr": null,
+  "summary_sr": "GPT-6.2 Cyber je OpenAI-jev model za sajber-bezbednost, namenjen istraživanju ranjivosti i reverznom inženjerstvu binarnih datoteka. Rani pristup dostupan je preko Daybreak Red.",
   "verified": false
 }
