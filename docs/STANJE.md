@@ -1,7 +1,26 @@
-# Stanje projekta (1. 12. 2026.)
+# Stanje projekta (27. 12. 2026.)
 
-Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.9); ovde je samo
+Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.10); ovde je samo
 šta je urađeno, šta je otvoreno i čime se nastavlja.
+
+## Sada: šta blokira i čime se nastavlja
+
+**Produkcija nikad nije objavila nijednu vest.** `OPENROUTER_API_KEY` u GitHub secrets je
+neispravan: svaki LLM poziv od prvog (30. 11.) do 27. 12. vraća `HTTP 401`, pa je 0 sažetaka, prazan
+feed i `partial` u svakom pokretanju. Kod nije uzrok: ceo pipeline lokalno, sa ispravnim ključem,
+daje `ok`, 7 od 7 sažetaka i 4 vesti u feedu (27. 12). Workflow je sve vreme bio zelen, jer `partial` izlazi sa 0; zato je dodat posao `health`.
+
+Redom:
+
+1. **Vlasnik:** nov OpenRouter ključ u secret `OPENROUTER_API_KEY`, pa ručno pokrenuti „Dnevni
+   pipeline“ i proveriti da je `status` `ok` i `picked` > 0.
+2. **Kapija F5:** sajt je javan na `prvibit.pages.dev`. Ostaje Lighthouse, PR #33: ima konflikte sa
+   `main` (grana je odvojena pre squash spajanja #30–#34), a nosi ispravku bez koje je `/modeli/` na
+   1000 modela imao Performance 78 (kapija traži 90). Posle spajanja ponoviti merenje na javnom linku.
+3. **PR #37** (DB testovi ne vide `public`): zelen, bez konflikata, čeka odluku vlasnika.
+4. **F6 ne može da počne pre 1. i 2.** Uz to, zakazano pokretanje kasni 5–24 h (cron je 05:00 UTC),
+   pa 2. 12. i 15. 12. po UTC nemaju nijedno pokretanje. Uz takvo kašnjenje „30 od 30 dana“ nije
+   dostižno; treba pouzdaniji okidač (odluka vlasnika).
 
 ## Pregled po fazama
 
@@ -11,10 +30,10 @@ Predaja za novu sesiju. Izvor istine je [SPEC.md](../SPEC.md) (verzija 1.9); ovd
 | F2 Tracker modela | prošla |
 | F3 LLM obrada i srpski | **prošla** (vlasnik potvrdio 28. 11.) |
 | F4 Vesti | **prošla delimično** (vlasnik potvrdio 1. 12); klasterisanje otvoreno do F6 |
-| F5 Frontend i deploy | u toku: izvoz spojen, sajt na pregledu |
+| F5 Frontend i deploy | u toku: sajt i dnevni deploy rade (#28–#36, #38); ostaje Lighthouse (#33) |
 | F6 30 dana u produkciji | nije počela |
 
-## Urađeno u ovoj sesiji
+## Istorija: F3 i F4 (zapisano 1. 12.)
 
 ### F3 (spojeno u `main`)
 
@@ -89,27 +108,22 @@ sažeci i provera (#19–#22, #24), `rank.py` i uzak feed (#23).
 ### F5
 
 1. ~~`export.py` po SPEC 12.1~~ spojeno (#28, slugovi #29).
-2. Next.js sajt, rute iz 12.2, u dva PR-a: temelj i tracker (`/modeli`, `/modeli/[slug]`,
-   `/uporedi`), pa vesti (`/`, `/arhiva`, `/kako-radi`). Next 16, statički izvoz, CI build nad
+2. ~~Next.js sajt, rute iz 12.2~~ spojeno (#30, #34). Next 16, statički izvoz, CI build nad
    `web/fixtures/data`.
-3. Daily workflow posle izvoza commituje `web/public/data/` i pokreće deploy: na pregledu
-   (grana `claude/f5-deploy`). Posao `run` (pipeline + commit kao `github-actions[bot]`), pa
-   posao `deploy` (build tačno tog commita, `wrangler pages deploy`). Deploy je isključen
-   dok vlasnik ne napravi Pages projekat, token i `CLOUDFLARE_*` secrets/promenljivu
-   (README, „Deploy na Cloudflare Pages“).
+3. ~~Daily workflow posle izvoza commituje `web/public/data/` i pokreće deploy~~ spojeno (#34),
+   radi od 9. 12.
 4. Lighthouse. Hosting je odlučen (Cloudflare Pages, SPEC 17); **domen kupuje vlasnik**, do tada
    `*.pages.dev`.
 
 ### F6
 
-- 30 od 30 dana uspešno; trošak ≤ 5 USD mesečno (procena ~0,40 USD).
+- 30 od 30 dana uspešno; trošak ≤ 5 USD mesečno. Procena 2–3 USD, ne ranijih ~0,40:
+  27. 12. je 7 događaja koštalo 0,050 USD, a produkcija dobija ~15 dokumenata dnevno.
 - README kompletan.
 - Zatvaranje stavke klasterisanja F4.
 
 ## Sitnice i poznati problemi
 
-- **#13** (`run_eval.py` za `models_gold.csv`) je zastareo: F3 meri ekstrakciju popisom.
-  Zatvoriti ga.
 - ~~DB testovi pišu u `public` šemu~~ ispravljeno 1. 12: `migrate()` je tražio
   `schema_migrations` kroz ceo `search_path`, pa je tabela iz `public` preskakala migracije
   test šeme. Posebna test baza i dalje je preporučena, ali više nije uslov.
