@@ -4,9 +4,9 @@ Tracker AI modela i dnevni feed tech vesti na srpskom. Pipeline se pokreće jedn
 prikuplja podatke iz izvora, i (od faze F5) izvozi statički sajt. Specifikacija je u
 [SPEC.md](SPEC.md), arhitektonske odluke u [docs/adr/](docs/adr/).
 
-**Stanje:** F1 (ingest, deduplikacija) radi u produkciji; F2 (tracker modela) je prošao
-kapiju; F3 (LLM obrada) ima rezultat blind testa i provere ekstrakcije i čeka potvrdu kapije.
-Vesti i sajt dolaze u fazama F4–F5.
+**Stanje:** F1–F3 i F5 su prošle, F4 (vesti) delimično (klasterisanje je otvoreno do F6), a sledi
+F6 (30 dana u produkciji). Sajt je javan na [prvibit.pages.dev](https://prvibit.pages.dev). Detalji i sledeći
+koraci su u [docs/STANJE.md](docs/STANJE.md).
 
 ## Preduslovi
 
@@ -215,7 +215,10 @@ Tok jednog pokretanja:
 2. isti posao commituje izmene u `web/public/data/` kao `github-actions[bot]` i pushuje ih na
    podrazumevanu granu (bez izmena nema commita);
 3. posao `deploy`: checkout tačno tog commita, `npm ci && npm run build` (Node 22) i
-   `wrangler pages deploy web/out` na Cloudflare Pages.
+   `wrangler pages deploy web/out` na Cloudflare Pages;
+4. posao `health`: pada kad su tri pokretanja zaredom `partial`, pa GitHub šalje mejl. Podaci i
+   sajt su tada već objavljeni. Uzrok je u polju `errors` poslednjeg reda loga posla `run`
+   (npr. `HTTP 401` = neispravan `OPENROUTER_API_KEY`).
 
 Pokretanja se ne preklapaju (`concurrency`), pa deploy uvek ide redom. Push sa `GITHUB_TOKEN`
 ne pokreće druge workflow-e (CI se ne vrti nad commitom podataka). Ako je podrazumevana grana

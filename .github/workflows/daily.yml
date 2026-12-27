@@ -112,3 +112,32 @@ jobs:
             --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }}
             --branch=${{ github.event.repository.default_branch }}
             --commit-hash=${{ needs.run.outputs.sha }}
+
+  # `partial` ne obara `run` (podaci i sajt idu dalje), pa trajan kvar niko ne vidi: neispravan
+  # OPENROUTER_API_KEY je od 30. 11. do 27. 12. 2026. davao zelen workflow i prazan feed.
+  # Treći `partial` zaredom obara ovaj posao, a GitHub tada šalje mejl.
+  health:
+    needs: [run, deploy]
+    if: ${{ !cancelled() && needs.run.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.run.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      # Svako pokretanje commituje meta.json (`generated_at`), pa je istorija fajla dnevnik statusa.
+      - name: Tri uzastopna partial statusa
+        run: |
+          meta=web/public/data/meta.json
+          statuses=$(for c in $(git log -3 --format=%H -- "$meta"); do
+            git show "$c:$meta" | jq -r .last_run_status
+          done)
+          echo "$statuses"
+          if [ "$(grep -cx partial <<< "$statuses")" -eq 3 ]; then
+            echo "::error::Tri pokretanja zaredom su partial. Uzrok: polje errors na kraju loga posla run."
+            exit 1
+          fi
