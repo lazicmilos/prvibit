@@ -1,0 +1,77 @@
+[
+  {
+    "category": "security",
+    "id": 1206,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-28T13:00:38Z",
+        "source": "ars-technica",
+        "title": "2026 was the year that AI changed security forever",
+        "url": "https://arstechnica.com/security/2026/12/2026-was-the-year-that-ai-changed-security-forever"
+      }
+    ],
+    "summary": "Tekst navodi da su bezbednosne priče iz 2026. bile uglavnom povezane sa AI-jem: AI sistemi su bili meta napada, pomagali u otkrivanju ranjivosti i doprinosili pokretanju napada. Kao primer se navodi Muse, asistent kompanije Meta, za koji je istraživač Patrick Wardle otkrio ranjivost nultog dana koja je instaliranim aplikacijama i terminalskim komandama davala potpunu kontrolu nad agentom.",
+    "title": "Tekst izdvaja bezbednosne priče o AI-ju iz 2026. godine"
+  },
+  {
+    "category": "ai",
+    "id": 1205,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-28T13:00:00Z",
+        "source": "the-verge",
+        "title": "I’m ready to hand my inbox over to AI",
+        "url": "https://theverge.com/ai-artificial-intelligence/1062169/gmail-ai-inbox-meta-muse-chatgpt-dots-agents"
+      }
+    ],
+    "summary": "Autor teksta navodi da bi voleo da više ne mora direktno da pregledava prijemno sanduče i da upravljanje prepusti AI-ju. Ovog leta, AI agenti koje je testirao označili su mu nekoliko zanimljivih imejlova koji bi mu inače promakli.",
+    "title": "Autor želi da upravljanje prijemnim sandučetom prepusti AI-ju"
+  },
+  {
+    "category": "ai",
+    "id": 1204,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-28T12:30:00Z",
+        "source": "the-verge",
+        "title": "The year AI broke our faith in the written world",
+        "url": "https://theverge.com/tech/1062023/pangram-ai-writing-2026"
+      }
+    ],
+    "summary": "AI tekstovi pojavljuju se na fanfikcijskim sajtovima, u novinama, književnim časopisima i magazinima. Izdavači povlače knjige čiji su autori verodostojno optuženi da su koristili AI, a književne nagrade dobijaju priče za koje se smatra da su verovatno nastale uz pomoć velikih jezičkih modela. Pangram, startup za detekciju AI sadržaja osnovan 2023. godine, navodi da mu je misija da obnovi poverenje usred porasta generativnog AI sadržaja.",
+    "title": "Pangram je u središtu rasprave o AI tekstovima"
+  },
+  {
+    "category": "ai",
+    "id": 1203,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-28T12:00:00Z",
+        "source": "the-verge",
+        "title": "The AI race to where?",
+        "url": "https://theverge.com/ai-artificial-intelligence/1061012/ai-race-rush-openai-anthropic-win"
+      }
+    ],
+    "summary": "Tekst preispituje pojam „AI trke“ i pita ka kom cilju ona vodi. Navodi da kompanije koje se bave AI-jem, investitori i političari predstavljaju razvoj kao hitan, uz primere velikih ulaganja u računarsku infrastrukturu, širenja nekvalitetnog sadržaja i ublažavanja bezbednosnih standarda.",
+    "title": "Tekst postavlja pitanje ka čemu vodi trka u razvoju AI-ja"
+  },
+  {
+    "category": "hardware",
+    "id": 1202,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-27T22:15:00Z",
+        "source": "techcrunch",
+        "title": "Trump warns Republicans that chip export bill would make attack on Taiwan ‘inevitable’",
+        "url": "https://techcrunch.com/2026/12/27/trump-warns-republicans-that-chip-export-bill-would-make-attack-on-taiwan-inevitable"
+      }
+    ],
+    "summary": "Poruka poslata u ime predsednika Donalda Trampa navodno je upozorila republikance u Kongresu da bi nove kontrole izvoza čipova „mogle doslovno da dovedu do Trećeg svetskog rata“.",
+    "title": "Tramp upozorio na moguće posledice zakona o izvozu čipova"
+  }
+]

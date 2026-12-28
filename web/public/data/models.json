@@ -552,8 +552,8 @@
     "open_weights": true,
     "org": "Venice",
     "params_b": null,
-    "price_in": 0.1,
-    "price_out": 0.45,
+    "price_in": 0.2,
+    "price_out": 0.9,
     "released_at": "2025-07-09",
     "slug": "dolphin-mistral-24b-venice-edition",
     "verified": false
@@ -1098,8 +1098,8 @@
     "open_weights": true,
     "org": "Google",
     "params_b": null,
-    "price_in": 0.05625,
-    "price_out": 0.16875,
+    "price_in": 0.075,
+    "price_out": 0.225,
     "released_at": "2026-04-03",
     "slug": "gemma-4-26b-a4b-it",
     "verified": false
@@ -1111,8 +1111,8 @@
     "open_weights": true,
     "org": "Google",
     "params_b": null,
-    "price_in": 0.069,
-    "price_out": 0.116,
+    "price_in": 0.06,
+    "price_out": 0.1,
     "released_at": "2026-04-02",
     "slug": "gemma-4-31b-it",
     "verified": false
@@ -2827,8 +2827,8 @@
     "open_weights": true,
     "org": "MiniMax",
     "params_b": null,
-    "price_in": 0.075,
-    "price_out": 0.3,
+    "price_in": 0.15,
+    "price_out": 0.6,
     "released_at": "2026-10-19",
     "slug": "minimax-m3.1-flash",
     "verified": false
@@ -3113,7 +3113,7 @@
     "open_weights": true,
     "org": "Meta",
     "params_b": null,
-    "price_in": 0.29,
+    "price_in": 0.3,
     "price_out": 1.2,
     "released_at": "2026-12-18",
     "slug": "muse-glimmer-1.5",
@@ -3282,8 +3282,8 @@
     "open_weights": true,
     "org": "NVIDIA",
     "params_b": null,
-    "price_in": 0.025,
-    "price_out": 0.1,
+    "price_in": 0.05,
+    "price_out": 0.16,
     "released_at": "2026-08-11",
     "slug": "nemotron-3.5-lightning",
     "verified": false
@@ -3299,6 +3299,19 @@
     "price_out": 0.47,
     "released_at": "2026-10-15",
     "slug": "nemotron-3.5-super-vl",
+    "verified": false
+  },
+  {
+    "context_window": null,
+    "license": "other",
+    "name": "Nemotron-Labs-Cascade-3-30B-A3B",
+    "open_weights": true,
+    "org": "nvidia",
+    "params_b": 31.578,
+    "price_in": null,
+    "price_out": null,
+    "released_at": null,
+    "slug": "nemotron-labs-cascade-3-30b-a3b",
     "verified": false
   },
   {

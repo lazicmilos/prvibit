@@ -23,9 +23,14 @@
       "observed_at": "2026-12-27T11:29:09.136823Z",
       "price_in": 0.29,
       "price_out": 1.2
+    },
+    {
+      "observed_at": "2026-12-28T14:49:18.465752Z",
+      "price_in": 0.3,
+      "price_out": 1.2
     }
   ],
-  "price_in": 0.29,
+  "price_in": 0.3,
   "price_out": 1.2,
   "released_at": "2026-12-18",
   "slug": "muse-glimmer-1.5",
