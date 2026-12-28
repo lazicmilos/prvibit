@@ -500,8 +500,8 @@
     "open_weights": true,
     "org": "DeepSeek",
     "params_b": 1598.84,
-    "price_in": 0.89,
-    "price_out": 1.5069,
+    "price_in": 0.8688,
+    "price_out": 1.5217,
     "released_at": "2026-04-24",
     "slug": "deepseek-v4-pro",
     "verified": false
@@ -1098,8 +1098,8 @@
     "open_weights": true,
     "org": "Google",
     "params_b": null,
-    "price_in": 0.075,
-    "price_out": 0.225,
+    "price_in": 0.06375,
+    "price_out": 0.19125,
     "released_at": "2026-04-03",
     "slug": "gemma-4-26b-a4b-it",
     "verified": false
@@ -1111,8 +1111,8 @@
     "open_weights": true,
     "org": "Google",
     "params_b": null,
-    "price_in": 0.06,
-    "price_out": 0.1,
+    "price_in": 0.2,
+    "price_out": 0.4,
     "released_at": "2026-04-02",
     "slug": "gemma-4-31b-it",
     "verified": false
@@ -2827,8 +2827,8 @@
     "open_weights": true,
     "org": "MiniMax",
     "params_b": null,
-    "price_in": 0.15,
-    "price_out": 0.6,
+    "price_in": 0.075,
+    "price_out": 0.3,
     "released_at": "2026-10-19",
     "slug": "minimax-m3.1-flash",
     "verified": false

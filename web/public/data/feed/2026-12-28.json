@@ -61,6 +61,21 @@
   },
   {
     "category": "hardware",
+    "id": 1207,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-28T15:13:10Z",
+        "source": "the-verge",
+        "title": "Trump refuses to sign tougher AI export control bill — but will let it become law",
+        "url": "https://theverge.com/ai-artificial-intelligence/1062867/trump-export-controls-modernization-act"
+      }
+    ],
+    "summary": "Donald Tramp je rekao da neće potpisati zakon o kontroli izvoza koji ograničava pristup Kine naprednim AI čipovima, ali da će dozvoliti da stupi na snagu. U objavi na Truth Socialu nazvao je zakon „pogrešno usmerenim“ i rekao da će ozbiljno naštetiti odnosima sa Kinom. Kongres je prošle nedelje jednoglasno usvojio Zakon o modernizaciji kontrole izvoza iz 2026. godine; paket pravila zabranjuje prodaju najnaprednijih Nvidia Blackwell čipova Kini.",
+    "title": "Tramp neće potpisati zakon o kontroli izvoza AI čipova"
+  },
+  {
+    "category": "hardware",
     "id": 1202,
     "models": [],
     "sources": [
