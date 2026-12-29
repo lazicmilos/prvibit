@@ -1,0 +1,77 @@
+[
+  {
+    "category": "ai",
+    "id": 1211,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-29T11:11:29Z",
+        "source": "the-verge",
+        "title": "Anthropic removes Claude feature that silently scanned your devices",
+        "url": "https://theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner"
+      }
+    ],
+    "summary": "Anthropic je uklonio modul „Umber Finch“ iz aplikacije Claude Desktop nakon kritika u kojima je opisan kao „špijunski softver“. Kineski programer WildVariable otkrio je da je modul obavio 153 sistemska upita o njegovom računaru i napravio izveštaj sa 136 polja. Prikupljeni podaci obuhvatali su specifikacije hardvera, bezbednosni softver i aktivnost korisnika. Anthropic je u ažuriranom članku podrške naveo da je modul bio „test za sprečavanje prevare“; tekst se tu prekida.",
+    "title": "Anthropic uklonio modul za prikupljanje podataka iz Claude Desktopa"
+  },
+  {
+    "category": "big_tech",
+    "id": 1214,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-29T13:57:14Z",
+        "source": "the-verge",
+        "title": "PlayStation has been training AI on your personal data for months",
+        "url": "https://theverge.com/games/1063188/sony-playstation-policy-update-ai-training"
+      }
+    ],
+    "summary": "Sony je možda koristio lične podatke koje automatski prikuplja sa PlayStation naloga za obuku AI sistema tokom proteklih nekoliko meseci, iako je korisnike o promeni obavestio tek prošle nedelje. Prema obaveštenju poslatom vlasnicima PlayStationa, ažurirana politika privatnosti od 26. decembra dozvoljava korišćenje ličnih podataka za razvoj i obuku modela veštačke inteligencije i mašinskog učenja. Promene stupaju na snagu 29. septembra 2026.",
+    "title": "Sony možda koristi lične podatke sa PlayStation naloga za obuku AI sistema"
+  },
+  {
+    "category": "ai",
+    "id": 1212,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-29T13:00:00Z",
+        "source": "the-verge",
+        "title": "Claude’s office suite is a logical step toward workplace slopification",
+        "url": "https://theverge.com/ai-artificial-intelligence/1058674/claude-docs-slides-office-suite-ai-slop"
+      }
+    ],
+    "summary": "Claude nudi dokumente, tabele i prezentacije na kartici biblioteke, uz četbot. Autor teksta navodi da takav pristup može voditi ka „slopifikaciji“ radnog mesta.",
+    "title": "Claude uvodi kancelarijski paket sa dokumentima, tabelama i prezentacijama"
+  },
+  {
+    "category": "ai",
+    "id": 1213,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-29T13:00:00Z",
+        "source": "the-verge",
+        "title": "A guide to Congress’ big plans for Big Tech",
+        "url": "https://theverge.com/policy/1062287/democrats-congress-tech-policy-ai-data-centers"
+      }
+    ],
+    "summary": "Demokrate su tokom izbora za Kongres 2026. govorile o odgovornosti velikih tehnoloških kompanija i regulaciji AI-ja. Prema tekstu, osvojile su većinu u oba doma Kongresa i od 3. januara imaće priliku da pokušaju da svoje planove sprovedu kroz zakone, koji bi mogli stići na sto predsednika Donalda Trampa, bez obzira na to da li će ih potpisati.",
+    "title": "Demokrate planiraju regulaciju velikih tehnoloških kompanija i AI-ja"
+  },
+  {
+    "category": "ai",
+    "id": 1209,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-28T21:27:00Z",
+        "source": "techcrunch",
+        "title": "Can a word-guessing game keep AI under control?",
+        "url": "https://techcrunch.com/2026/12/28/openai-thinks-perplexity-could-help-put-a-speed-limit-on-ai-researchers-see-some-blind-spots"
+      }
+    ],
+    "summary": "Perplexity nudi način za precizno merenje sposobnosti naprednih AI modela. Tekst navodi da merenje nije tako jednostavno kao što zvuči.",
+    "title": "Perplexity nudi način za merenje sposobnosti naprednih AI modela"
+  }
+]

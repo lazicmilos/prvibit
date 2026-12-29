@@ -3,16 +3,18 @@
   "events": [],
   "field_sources": {
     "context_window": "openrouter",
+    "license": "huggingface",
     "open_weights": "openrouter",
+    "params_b": "huggingface",
     "price_in": "openrouter",
     "price_out": "openrouter",
     "released_at": "openrouter"
   },
-  "license": null,
+  "license": "other",
   "name": "GLM 5.4",
   "open_weights": true,
   "org": "Z.ai",
-  "params_b": null,
+  "params_b": 753.986,
   "price_history": [
     {
       "observed_at": "2026-12-03T04:25:07.666572Z",
