@@ -185,9 +185,14 @@
       "observed_at": "2026-12-29T13:56:47.566762Z",
       "price_in": 0.89,
       "price_out": 1.5069
+    },
+    {
+      "observed_at": "2026-12-29T19:33:54.112598Z",
+      "price_in": 0.87894,
+      "price_out": 1.5069
     }
   ],
-  "price_in": 0.89,
+  "price_in": 0.87894,
   "price_out": 1.5069,
   "released_at": "2026-04-24",
   "slug": "deepseek-v4-pro",
