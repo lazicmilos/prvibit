@@ -30,6 +30,41 @@
     "title": "Google uklanja Camera Coach sa uređaja Pixel 10 i Pixel 11"
   },
   {
+    "category": "security",
+    "id": 1224,
+    "models": [
+      {
+        "name": "Gemini 4 Hydrogen",
+        "slug": "gemini-4-hydrogen"
+      }
+    ],
+    "sources": [
+      {
+        "published_at": "2026-12-30T14:28:47Z",
+        "source": "the-verge",
+        "title": "Google’s Gemini AI code breach is being investigated by the FBI",
+        "url": "https://theverge.com/tech/1063534/google-gemini-hydrogen-carbon-ai-code-theft-fbi"
+      }
+    ],
+    "summary": "FBI navodno istražuje sajber napad na Google, u kojem su hakeri ukrali kod iz dva nedavno objavljena Gemini AI modela. Prema izveštaju Financial Timesa, pozivajući se na osobu upoznatu sa slučajem, Google sarađuje sa agencijom na rešavanju incidenta; obim ukradenog materijala nije potvrđen. Na mrežama X i Reddit pojavile su se spekulacije da je možda reč i o krađi težina modela.",
+    "title": "FBI navodno istražuje sajber napad na Google i krađu koda Gemini modela"
+  },
+  {
+    "category": "hardware",
+    "id": 1223,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-30T13:00:00Z",
+        "source": "the-verge",
+        "title": "Nvidia funded an explosion of AI companies — now it might leave them hanging",
+        "url": "https://theverge.com/ai-artificial-intelligence/1063028/nvidia-neocloud-coreweave-financing"
+      }
+    ],
+    "summary": "Neocloud kompanije, koje kupuju Nvidia čipove i iznajmljuju računarske kapacitete firmama koje razvijaju i pokreću AI modele, suočavaju se sa turbulentnom 2027. godinom. Prema podacima Pitchbooka, Nvidia je ulagala u kompanije CoreWeave, Crusoe, Lambda, Nebius, Nscale, GMI Cloud, Volta i IREN, između ostalih. U tekstu se navodi da je Nvidia bila investitor u CoreWeaveu i njegov četvrti najveći kupac u vreme IPO-a, kao i da je pomogla da se IPO održi kada je bio u opasnosti da propadne.",
+    "title": "Nvidia je ulagala u neocloud kompanije koje kupuju njene čipove"
+  },
+  {
     "category": "ai",
     "id": 1219,
     "models": [],

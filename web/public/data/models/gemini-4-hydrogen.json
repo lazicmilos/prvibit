@@ -1,6 +1,12 @@
 {
   "context_window": 1048576,
-  "events": [],
+  "events": [
+    {
+      "date": "2026-12-30",
+      "id": 1224,
+      "title": "FBI navodno istražuje sajber napad na Google i krađu koda Gemini modela"
+    }
+  ],
   "field_sources": {
     "context_window": "openrouter",
     "price_in": "openrouter",
