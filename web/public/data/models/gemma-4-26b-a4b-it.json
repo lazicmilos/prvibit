@@ -143,10 +143,15 @@
       "observed_at": "2026-12-29T19:33:54.112598Z",
       "price_in": 0.06375,
       "price_out": 0.19125
+    },
+    {
+      "observed_at": "2026-12-30T13:08:34.661395Z",
+      "price_in": 0.0455,
+      "price_out": 0.221
     }
   ],
-  "price_in": 0.06375,
-  "price_out": 0.19125,
+  "price_in": 0.0455,
+  "price_out": 0.221,
   "released_at": "2026-04-03",
   "slug": "gemma-4-26b-a4b-it",
   "source_url": "https://openrouter.ai/google/gemma-4-26b-a4b-it",

@@ -28,10 +28,15 @@
       "observed_at": "2026-12-24T11:59:12.955033Z",
       "price_in": 0.035,
       "price_out": 0.1405
+    },
+    {
+      "observed_at": "2026-12-30T13:08:34.661395Z",
+      "price_in": 0.05,
+      "price_out": 0.2
     }
   ],
-  "price_in": 0.035,
-  "price_out": 0.1405,
+  "price_in": 0.05,
+  "price_out": 0.2,
   "released_at": "2026-11-16",
   "slug": "hy4-flash",
   "source_url": "https://openrouter.ai/tencent/hy4-flash",

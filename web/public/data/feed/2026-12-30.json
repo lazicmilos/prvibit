@@ -1,0 +1,77 @@
+[
+  {
+    "category": "security",
+    "id": 1222,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-30T12:00:00Z",
+        "source": "the-verge",
+        "title": "The year AI hacked it all",
+        "url": "https://theverge.com/ai-artificial-intelligence/1061417/ai-security-hugging-face-openai-anthropic"
+      }
+    ],
+    "summary": "Tekst opisuje 2026. kao godinu bezbednosnih problema povezanih sa AI-jem, uz česte nove vesti i objave od aprila. Anthropic je pažljivo pustio u rad model koji je, prema tekstu, pronašao ranjivosti u „svakom većem operativnom sistemu i veb pregledaču“; model je potom dospeo do neovlašćenih korisnika, a nekoliko meseci kasnije nakratko je povučen iz upotrebe zbog zabrinutosti za nacionalnu bezbednost.",
+    "title": "2026. obeležili bezbednosni problemi povezani sa AI-jem"
+  },
+  {
+    "category": "ai",
+    "id": 1221,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-30T11:00:48Z",
+        "source": "the-verge",
+        "title": "Google pulls yet another Pixel AI feature that it hyped at launch",
+        "url": "https://theverge.com/tech/1063485/google-pixel-ai-removes-camera-coach-feature"
+      }
+    ],
+    "summary": "Google je u mejlu korisnicima Pixel uređaja naveo da će Camera Coach biti automatski uklonjen iz aplikacije Kamera na uređajima Pixel 10 i Pixel 11 31. januara 2027. Funkcija je osmišljena da pomogne pri fotografisanju. To je druga AI funkcija predstavljena uz Pixel 10 koja je povučena; Daily Hub je uklonjen u septembru prethodne godine.",
+    "title": "Google uklanja Camera Coach sa uređaja Pixel 10 i Pixel 11"
+  },
+  {
+    "category": "ai",
+    "id": 1219,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-29T23:23:56Z",
+        "source": "techcrunch",
+        "title": "We dug, we pestered, we published: our favorite scoops of 2026",
+        "url": "https://techcrunch.com/2026/12/29/we-dug-we-pestered-we-published-our-favorite-scoops-of-2026"
+      }
+    ],
+    "summary": "Tekst navodi izbor omiljenih ekskluzivnih priča objavljenih tokom 2026. Teme obuhvataju sajber-bezbednost i odbranu, veštačku inteligenciju, električna i autonomna vozila, rizični kapital i klimatsku tehnologiju.",
+    "title": "Redakcija objavila omiljene ekskluzivne priče iz 2026."
+  },
+  {
+    "category": "ai",
+    "id": 1217,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-29T20:15:00Z",
+        "source": "techcrunch",
+        "title": "XPeng CEO says humanoid robots could become more profitable than its cars",
+        "url": "https://techcrunch.com/2026/12/29/xpeng-ceo-says-humanoid-robots-could-become-more-profitable-than-its-cars"
+      }
+    ],
+    "summary": "Osnivač i direktor XPenga He Xiaopeng rekao je za TechCrunch da očekuje da će poslovanje kompanije sa humanoidnom robotikom ostvarivati veći profit od automobilskog poslovanja u roku od tri do četiri godine.",
+    "title": "Direktor XPenga očekuje da humanoidni roboti budu profitabilniji od automobila"
+  },
+  {
+    "category": "ai",
+    "id": 1215,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-29T15:45:00Z",
+        "source": "techcrunch",
+        "title": "AI will get cheaper to use, and pricier to build, in 2027",
+        "url": "https://techcrunch.com/2026/12/29/ai-will-get-cheaper-to-use-and-pricier-to-build-in-2027"
+      }
+    ],
+    "summary": "Investitori i osnivači iz AI sektora predviđaju jeftiniju inteligenciju, konsolidaciju infrastrukture i pritisak na mogućnost vodećih laboratorija da određuju cene u 2027. godini. Prema njihovim predviđanjima, to bi moglo da promeni način na koji se AI kompanije nadmeću i gde investitori ulažu.",
+    "title": "AI će biti jeftiniji za korišćenje, a skuplji za izgradnju 2027."
+  }
+]
