@@ -98,10 +98,15 @@
       "observed_at": "2026-12-30T19:33:50.347000Z",
       "price_in": 0.075,
       "price_out": 0.3
+    },
+    {
+      "observed_at": "2026-12-31T13:28:19.990979Z",
+      "price_in": 0.15,
+      "price_out": 0.6
     }
   ],
-  "price_in": 0.075,
-  "price_out": 0.3,
+  "price_in": 0.15,
+  "price_out": 0.6,
   "released_at": "2026-10-19",
   "slug": "minimax-m3.1-flash",
   "source_url": "https://openrouter.ai/minimax/minimax-m3.1-flash",

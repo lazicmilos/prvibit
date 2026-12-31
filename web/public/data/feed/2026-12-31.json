@@ -1,0 +1,32 @@
+[
+  {
+    "category": "hardware",
+    "id": 1226,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-31T12:00:00Z",
+        "source": "the-verge",
+        "title": "2026’s biggest power play",
+        "url": "https://theverge.com/report/1057753/ai-tech-data-center-influence-energy-electricity-grids"
+      }
+    ],
+    "summary": "Početkom godine očekivalo se da će novi Metin AI data centar u ruralnoj Luizijani godišnje trošiti trostruko više električne energije nego što troši grad Nju Orleans. Lokalni snabdevač električnom energijom Entergy nameravao je da izgradi tri nove gasne elektrane za potrebe projekta vrednog 27 milijardi dolara. Planovi su izazvali zabrinutost zbog mogućeg rasta računa za struju, a gradnja je remetila život porodica koje su generacijama živele i obrađivale zemlju u tom području.",
+    "title": "Metin AI data centar u Luizijani i očekivana potrošnja struje"
+  },
+  {
+    "category": "ai",
+    "id": 1225,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-30T15:27:00Z",
+        "source": "techcrunch",
+        "title": "How to get the AI pop-ups in your Google Docs to go away",
+        "url": "https://techcrunch.com/2026/12/30/how-to-turn-off-ai-in-your-google-docs"
+      }
+    ],
+    "summary": "Tekst se bavi iskačućim prozorima „write with Gemini“ u Google Docs-u i najavljuje uputstvo za njihovo uklanjanje.",
+    "title": "Kako ukloniti iskačuće prozore „write with Gemini“ u Google Docs-u"
+  }
+]
