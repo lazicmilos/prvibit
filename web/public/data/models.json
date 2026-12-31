@@ -1085,8 +1085,8 @@
     "open_weights": true,
     "org": "Google",
     "params_b": null,
-    "price_in": 0.04,
-    "price_out": 0.05,
+    "price_in": 0.05,
+    "price_out": 0.1,
     "released_at": "2025-03-13",
     "slug": "gemma-3-4b-it",
     "verified": false
@@ -1111,8 +1111,8 @@
     "open_weights": true,
     "org": "Google",
     "params_b": null,
-    "price_in": 0.059,
-    "price_out": 0.098,
+    "price_in": 0.079,
+    "price_out": 0.132,
     "released_at": "2026-04-02",
     "slug": "gemma-4-31b-it",
     "verified": false
@@ -2827,8 +2827,8 @@
     "open_weights": true,
     "org": "MiniMax",
     "params_b": null,
-    "price_in": 0.15,
-    "price_out": 0.6,
+    "price_in": 0.075,
+    "price_out": 0.3,
     "released_at": "2026-10-19",
     "slug": "minimax-m3.1-flash",
     "verified": false

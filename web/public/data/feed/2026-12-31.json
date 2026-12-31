@@ -1,5 +1,20 @@
 [
   {
+    "category": "ai",
+    "id": 1227,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2026-12-31T19:27:58Z",
+        "source": "techcrunch",
+        "title": "AI is coming up with math that even experts find strange",
+        "url": "https://techcrunch.com/2026/12/31/ai-is-coming-up-with-math-that-even-experts-find-strange"
+      }
+    ],
+    "summary": "Prema tekstu, AI možda dolazi do ideja koje deluju kao njegove sopstvene, uključujući neobičnu novu vrstu matematike. Tekst navodi da je ta matematika neobična čak i stručnjacima.",
+    "title": "AI možda dolazi do neobične nove vrste matematike"
+  },
+  {
     "category": "hardware",
     "id": 1226,
     "models": [],
