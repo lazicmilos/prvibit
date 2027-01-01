@@ -1,6 +1,21 @@
 [
   {
     "category": "ai",
+    "id": 1230,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2027-01-01T16:56:47Z",
+        "source": "the-verge",
+        "title": "Anthropic says it ‘unintentionally’ sent chat and location data to a third party",
+        "url": "https://theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift"
+      }
+    ],
+    "summary": "Anthropic je saopštio da je „nenamerno“ slao platformi Sift naslove Claude razgovora i podatke o lokaciji duže od dve godine. U ažuriranju u petak kompanija je navela da Siftu nisu potrebni svi ti podaci i da nije trebalo da ih šalje.",
+    "title": "Anthropic kaže da je „nenamerno“ slao podatke platformi Sift"
+  },
+  {
+    "category": "ai",
     "id": 1229,
     "models": [],
     "sources": [

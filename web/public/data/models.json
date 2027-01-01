@@ -1098,8 +1098,8 @@
     "open_weights": true,
     "org": "Google",
     "params_b": null,
-    "price_in": 0.032878,
-    "price_out": 0.120553,
+    "price_in": 0.0455,
+    "price_out": 0.221,
     "released_at": "2026-04-03",
     "slug": "gemma-4-26b-a4b-it",
     "verified": false
@@ -1111,8 +1111,8 @@
     "open_weights": true,
     "org": "Google",
     "params_b": null,
-    "price_in": 0.059,
-    "price_out": 0.098,
+    "price_in": 0.079,
+    "price_out": 0.132,
     "released_at": "2026-04-02",
     "slug": "gemma-4-31b-it",
     "verified": false
@@ -2827,8 +2827,8 @@
     "open_weights": true,
     "org": "MiniMax",
     "params_b": null,
-    "price_in": 0.15,
-    "price_out": 0.6,
+    "price_in": 0.075,
+    "price_out": 0.3,
     "released_at": "2026-10-19",
     "slug": "minimax-m3.1-flash",
     "verified": false
@@ -2853,8 +2853,8 @@
     "open_weights": true,
     "org": "Mistral",
     "params_b": null,
-    "price_in": 0.084,
-    "price_out": 0.24,
+    "price_in": 0.168,
+    "price_out": 0.48,
     "released_at": "2026-12-17",
     "slug": "mistral-5-flash",
     "verified": false
@@ -2866,8 +2866,8 @@
     "open_weights": true,
     "org": "Mistral",
     "params_b": null,
-    "price_in": 0.042,
-    "price_out": 0.12,
+    "price_in": 0.084,
+    "price_out": 0.24,
     "released_at": "2026-12-17",
     "slug": "mistral-5-nano",
     "verified": false
@@ -4274,6 +4274,19 @@
     "price_out": 0.6,
     "released_at": "2026-11-04",
     "slug": "ripple-65b-preview",
+    "verified": false
+  },
+  {
+    "context_window": 1048576,
+    "license": null,
+    "name": "River-1 Base",
+    "open_weights": true,
+    "org": "River",
+    "params_b": null,
+    "price_in": 1.0,
+    "price_out": 5.0,
+    "released_at": "2027-01-01",
+    "slug": "river-1-base",
     "verified": false
   },
   {

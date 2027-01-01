@@ -18,10 +18,15 @@
       "observed_at": "2026-12-18T10:51:32.915618Z",
       "price_in": 0.084,
       "price_out": 0.24
+    },
+    {
+      "observed_at": "2027-01-01T19:33:42.519678Z",
+      "price_in": 0.168,
+      "price_out": 0.48
     }
   ],
-  "price_in": 0.084,
-  "price_out": 0.24,
+  "price_in": 0.168,
+  "price_out": 0.48,
   "released_at": "2026-12-17",
   "slug": "mistral-5-flash",
   "source_url": "https://openrouter.ai/mistralai/mistral-5-flash",
