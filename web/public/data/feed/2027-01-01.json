@@ -1,0 +1,32 @@
+[
+  {
+    "category": "ai",
+    "id": 1229,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2027-01-01T13:00:00Z",
+        "source": "the-verge",
+        "title": "Meet the new tech laws of 2027",
+        "url": "https://theverge.com/policy/1062472/state-tech-ai-laws-2027"
+      }
+    ],
+    "summary": "Od 1. januara stupila su na snagu nova pravila u mnogim saveznim državama. Ona obuhvataju zabrane algoritamskih fidova na društvenim mrežama za decu, zahteve za transparentnost kompanija koje razvijaju frontier AI modele i ograničenja interakcije AI četbotova sa decom. Nova pravila Njujorka o algoritamskim fidovima na društvenim mrežama stupaju na snagu 25. januara.",
+    "title": "Nova tehnološka pravila stupila na snagu u mnogim saveznim državama"
+  },
+  {
+    "category": "ai",
+    "id": 1228,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2027-01-01T12:00:59Z",
+        "source": "ars-technica",
+        "title": "Physical AI’s big year came with warning signs of a possible slowdown",
+        "url": "https://arstechnica.com/ai/2027/01/physical-ais-big-year-came-with-flashing-warning-signs-for-robotmaxxing"
+      }
+    ],
+    "summary": "Roboti i dronovi imali su, prema tekstu, dosad nezabeleženu primenu tokom 2026, od ratnih misija u Ukrajini do sortiranja i dostave paketa za Amazon. Mnogi su postali autonomniji i oslanjaju se na AI modele za opažanje uslova u stvarnom svetu i obavljanje sve većeg broja zadataka na kopnu, moru i u vazduhu. Tekst upozorava na moguće znake usporavanja, ali ne navodi detalje o njima.",
+    "title": "Roboti i dronovi postali su rasprostranjeniji tokom 2026."
+  }
+]
