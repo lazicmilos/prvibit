@@ -1,0 +1,17 @@
+[
+  {
+    "category": "security",
+    "id": 1232,
+    "models": [],
+    "sources": [
+      {
+        "published_at": "2027-01-01T21:08:31Z",
+        "source": "the-verge",
+        "title": "Plaud says a hacker may have accessed your private recordings and conversations",
+        "url": "https://theverge.com/tech/1064085/plaud-data-breach-december-2026-ai-recorder"
+      }
+    ],
+    "summary": "Plaud je saopštio da je otkrio „bezbednosni incident“ i da je haker pristupio podacima. To znači da su možda bili dostupni snimci, transkripti i/ili AI sažeci razgovora snimljenih Plaud uređajima. Kompanija kaže da ima više od 3 miliona korisnika širom sveta.",
+    "title": "Plaud kaže da je haker možda pristupio privatnim snimcima i razgovorima"
+  }
+]

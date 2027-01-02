@@ -18,10 +18,15 @@
       "observed_at": "2027-01-01T19:33:42.519678Z",
       "price_in": 1.0,
       "price_out": 5.0
+    },
+    {
+      "observed_at": "2027-01-02T12:37:44.140000Z",
+      "price_in": 0.5,
+      "price_out": 2.5
     }
   ],
-  "price_in": 1.0,
-  "price_out": 5.0,
+  "price_in": 0.5,
+  "price_out": 2.5,
   "released_at": "2027-01-01",
   "slug": "river-1-base",
   "source_url": "https://openrouter.ai/river/river-1-base",
